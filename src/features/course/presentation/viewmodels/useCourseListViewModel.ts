@@ -10,6 +10,12 @@ import {
 import type { Deadline } from '../../../deadline/domain/entities/Deadline'
 import { nextDeadlines } from '../../../deadline/domain/usecases/NextDeadlines'
 import type { Definition } from '../../../definition/domain/entities/Definition'
+import type { Flashcard } from '../../../flashcard/domain/entities/Flashcard'
+import {
+  EMPTY_STATS,
+  reviewStatsByCourse,
+  type ReviewStats,
+} from '../../../learning/domain/usecases/reviewStats'
 import {
   EMPTY_PROGRESS,
   type LearningProgress,
@@ -33,6 +39,7 @@ export interface CourseListItem {
   readonly course: Course
   readonly progress: LearningProgress
   readonly nextDeadline: Deadline | undefined
+  readonly stats: ReviewStats
 }
 
 export type CourseListUiState =
@@ -56,6 +63,7 @@ export function useCourseListViewModel(userId: string, place: YearPlace) {
     courseRepository,
     chapterRepository,
     definitionRepository,
+    flashcardRepository,
     deadlineRepository,
     recentColorRepository,
   } = container
@@ -78,6 +86,7 @@ export function useCourseListViewModel(userId: string, place: YearPlace) {
   const [courses, setCourses] = useState<readonly Course[] | null>(null)
   const [chapters, setChapters] = useState<readonly Chapter[] | null>(null)
   const [definitions, setDefinitions] = useState<readonly Definition[] | null>(null)
+  const [flashcards, setFlashcards] = useState<readonly Flashcard[] | null>(null)
   const [deadlines, setDeadlines] = useState<readonly Deadline[] | null>(null)
   const [recentColors, setRecentColors] = useState(() => actions.getRecentColors.execute())
   // Read once: the countdowns do not change while the page is open
@@ -94,6 +103,10 @@ export function useCourseListViewModel(userId: string, place: YearPlace) {
     [definitionRepository, userId],
   )
   useEffect(
+    () => flashcardRepository.observeFlashcards(userId, setFlashcards),
+    [flashcardRepository, userId],
+  )
+  useEffect(
     () => deadlineRepository.observeDeadlines(userId, setDeadlines),
     [deadlineRepository, userId],
   )
@@ -104,6 +117,7 @@ export function useCourseListViewModel(userId: string, place: YearPlace) {
     if (year === undefined) return { status: 'NOT_FOUND' }
     const progress = coursesProgress(chapters ?? [], definitions ?? [])
     const next = nextDeadlines(deadlines ?? [], today)
+    const stats = reviewStatsByCourse(chapters ?? [], definitions ?? [], flashcards ?? [])
     const inPlace = (course: Course) =>
       place.yearId === ''
         ? course.yearId === ''
@@ -116,9 +130,20 @@ export function useCourseListViewModel(userId: string, place: YearPlace) {
         course,
         progress: progress.get(course.id) ?? EMPTY_PROGRESS,
         nextDeadline: next.get(course.id),
+        stats: stats.get(course.id) ?? EMPTY_STATS,
       })),
     }
-  }, [years, courses, chapters, definitions, deadlines, today, place.yearId, place.period])
+  }, [
+    years,
+    courses,
+    chapters,
+    definitions,
+    flashcards,
+    deadlines,
+    today,
+    place.yearId,
+    place.period,
+  ])
 
   const rememberColor = (color: ArgbColor) => {
     actions.addRecentColor.execute(color)

@@ -1,0 +1,200 @@
+import { useCallback, useState } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { flashcardTrainingPath, Routes, type ExerciseState } from '../../../../navigation/routes'
+import { Button } from '../../../../shared/components/Button'
+import { TopBar } from '../../../../shared/components/TopBar'
+import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
+import { shuffled } from '../../../learning/domain/usecases/random'
+import type { FlashcardResult } from '../../domain/entities/Flashcard'
+import { BigFlashcard } from '../components/BigFlashcard'
+import { EditFlashcardDialog } from '../components/EditFlashcardDialog'
+import { RESULT_COLORS, RESULT_LABELS } from '../components/resultLabels'
+import { ResultBadge } from '../components/ResultMark'
+import { useFlashcardTrainingViewModel } from '../viewmodels/useFlashcardTrainingViewModel'
+import styles from './FlashcardScreens.module.css'
+
+const JUDGE_LABELS: Record<FlashcardResult, string> = {
+  WRONG: 'Non',
+  ALMOST: 'Un peu',
+  RIGHT: 'Oui',
+}
+// The card leaves to the left when wrong, down when almost, right when right
+const LEAVE: Record<FlashcardResult, 'left' | 'down' | 'right'> = {
+  WRONG: 'left',
+  ALMOST: 'down',
+  RIGHT: 'right',
+}
+
+// A round of flashcards, like FlashcardTrainingScreen.kt: write the answer,
+// turn the card over, judge it. An exact answer only gets "Oui", an empty one
+// only "Non". At the end, the recap and "Refaire les ratées".
+export function FlashcardTrainingScreen() {
+  const user = useCurrentUser()
+  const [params] = useSearchParams()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const ids = (params.get('ids') ?? '').split(',').filter((it) => it !== '')
+  const index = Math.min(
+    Math.max(Number(params.get('i') ?? 0) || 0, 0),
+    Math.max(ids.length - 1, 0),
+  )
+  const from = (location.state as ExerciseState | null)?.from ?? Routes.home
+  const idsParam = params.get('ids') ?? ''
+  const goTo = useCallback(
+    (roundIds: readonly string[], position: number) =>
+      void navigate(flashcardTrainingPath(roundIds, position), {
+        replace: true,
+        state: location.state,
+      }),
+    [navigate, location.state],
+  )
+  const onNext = useCallback(() => goTo(idsParam.split(','), index + 1), [goTo, idsParam, index])
+  const vm = useFlashcardTrainingViewModel(user.id, ids, index, onNext)
+  const [editing, setEditing] = useState(false)
+  const finish = () => void navigate(from)
+
+  if (vm.showRecap) {
+    const right = vm.outcomes.filter((it) => it.result === 'RIGHT').length
+    return (
+      <>
+        <TopBar title="Récapitulatif" backTo={from} />
+        <main className={styles.content}>
+          <p className={styles.score}>
+            Vrai : {right} sur {vm.outcomes.length}
+          </p>
+          <ul className={styles.recapList}>
+            {vm.outcomes.map((outcome, position) => (
+              <li key={position} className={styles.recapItem}>
+                <ResultBadge
+                  result={outcome.result}
+                  label={RESULT_LABELS[outcome.result]}
+                  size={24}
+                />
+                <span>{outcome.question}</span>
+              </li>
+            ))}
+          </ul>
+          {vm.missedIds.length > 0 && (
+            <Button
+              variant="outlined"
+              fullWidth
+              onClick={() => {
+                vm.restart()
+                goTo(shuffled(vm.missedIds, Math.random), 0)
+              }}
+            >
+              Refaire les ratées ({vm.missedIds.length})
+            </Button>
+          )}
+          <Button fullWidth onClick={finish}>
+            Terminer
+          </Button>
+        </main>
+      </>
+    )
+  }
+  if (vm.loading) return <TopBar title="" backTo={from} />
+  const flashcard = vm.flashcard
+  if (!flashcard) {
+    return (
+      <>
+        <TopBar title="Flashcards" backTo={from} />
+        <p className={styles.notFound}>Cette flashcard n’existe plus.</p>
+      </>
+    )
+  }
+
+  const choices: FlashcardResult[] = vm.exact
+    ? ['RIGHT']
+    : vm.answer.trim() === ''
+      ? ['WRONG']
+      : ['WRONG', 'ALMOST', 'RIGHT']
+  return (
+    <>
+      <TopBar
+        title="Flashcards"
+        backTo={from}
+        actions={
+          vm.checked &&
+          vm.leaving === null && (
+            <Button variant="text" onClick={() => setEditing(true)}>
+              Modifier
+            </Button>
+          )
+        }
+      />
+      <main className={styles.content}>
+        {vm.total > 1 && (
+          <p className={styles.position}>
+            Carte {vm.position} sur {vm.total}
+          </p>
+        )}
+        <BigFlashcard
+          key={`${index}-${flashcard.id}`}
+          flipped={vm.checked}
+          leaving={vm.leaving ? LEAVE[vm.leaving] : null}
+          glow={vm.checked ? (vm.exact ? RESULT_COLORS.RIGHT : RESULT_COLORS.WRONG) : undefined}
+          front={
+            <>
+              <span className={styles.side}>Question</span>
+              <p className={styles.cardText}>{flashcard.question}</p>
+              <textarea
+                className={styles.answerField}
+                aria-label="Ma réponse"
+                placeholder="Écrire ici"
+                value={vm.answer}
+                disabled={vm.checked}
+                onChange={(event) => vm.setAnswer(event.target.value)}
+              />
+            </>
+          }
+          back={
+            <>
+              <span className={styles.side}>Réponse</span>
+              <p className={styles.cardText}>{flashcard.answer}</p>
+              <p className={styles.mine}>
+                Ma réponse : {vm.answer.trim() === '' ? '—' : vm.answer}
+              </p>
+            </>
+          }
+        />
+        {!vm.checked ? (
+          <Button fullWidth onClick={vm.validate}>
+            Retourner la carte
+          </Button>
+        ) : (
+          <section className={styles.judge} aria-label="Ton verdict">
+            {!vm.exact && vm.answer.trim() !== '' && (
+              <h2>Pas tout à fait la réponse attendue. Tu la connaissais ?</h2>
+            )}
+            <div className={styles.judgeButtons}>
+              {choices.map((result) => (
+                <button
+                  key={result}
+                  type="button"
+                  className={styles.judgeButton}
+                  style={{ background: RESULT_COLORS[result] }}
+                  disabled={vm.leaving !== null}
+                  onClick={() => vm.judge(result)}
+                >
+                  {JUDGE_LABELS[result]}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
+      {editing && (
+        <EditFlashcardDialog
+          question={flashcard.question}
+          answer={flashcard.answer}
+          onConfirm={(question, answer) => {
+            setEditing(false)
+            vm.editFlashcard(question, answer)
+          }}
+          onDismiss={() => setEditing(false)}
+        />
+      )}
+    </>
+  )
+}

@@ -4,6 +4,7 @@ import { toHexColor } from '../../../../core/utils/color'
 import {
   coursesPath,
   exercisePath,
+  flashcardTrainingPath,
   Routes,
   type ExerciseState,
 } from '../../../../navigation/routes'
@@ -75,7 +76,7 @@ export function ChapterListScreen() {
         actions={
           state.reorder === null && (
             <>
-              {state.definitions.length > 0 && (
+              {(state.definitions.length > 0 || state.flashcards.length > 0) && (
                 <Button variant="text" onClick={() => setDialog({ kind: 'exercise' })}>
                   Exercice
                 </Button>
@@ -132,6 +133,7 @@ export function ChapterListScreen() {
                 chapter={item.chapter}
                 number={item.number}
                 progress={item.progress}
+                stats={item.stats}
                 teacherNames={item.teacherNames}
                 highlighted={toRevise.has(item.chapter.id)}
                 onRename={() => setDialog({ kind: 'rename', chapterId: item.chapter.id })}
@@ -196,6 +198,7 @@ export function ChapterListScreen() {
       {dialog?.kind === 'exercise' && (
         <ExerciseDialog
           definitions={state.definitions}
+          flashcards={state.flashcards}
           chapters={state.chapters.map((item) => ({
             id: item.chapter.id,
             title: chapterTitle(item.chapter, item.number),
@@ -203,6 +206,10 @@ export function ChapterListScreen() {
           onStart={(ids) => {
             const exerciseState: ExerciseState = { from: location.pathname }
             void navigate(exercisePath(ids), { state: exerciseState })
+          }}
+          onStartFlashcards={(ids) => {
+            const exerciseState: ExerciseState = { from: location.pathname }
+            void navigate(flashcardTrainingPath(ids), { state: exerciseState })
           }}
           onDismiss={() => setDialog(null)}
         />
