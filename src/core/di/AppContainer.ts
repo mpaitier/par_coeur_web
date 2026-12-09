@@ -2,8 +2,13 @@ import { createContext, useContext } from 'react'
 import type { ProfileRepository } from '../../features/account/domain/repositories/ProfileRepository'
 import type { SchoolRepository } from '../../features/account/domain/repositories/SchoolRepository'
 import type { AuthRepository } from '../../features/auth/domain/repositories/AuthRepository'
+import type { ChapterRepository } from '../../features/chapter/domain/repositories/ChapterRepository'
 import type { RecentColorRepository } from '../../features/color/domain/repositories/RecentColorRepository'
 import type { CourseRepository } from '../../features/course/domain/repositories/CourseRepository'
+import type { DeadlineRepository } from '../../features/deadline/domain/repositories/DeadlineRepository'
+import type { DefinitionRepository } from '../../features/definition/domain/repositories/DefinitionRepository'
+import type { FlashcardRepository } from '../../features/flashcard/domain/repositories/FlashcardRepository'
+import type { LibraryEntryRepository } from '../../features/library/domain/repositories/LibraryEntryRepository'
 import type { LastPlaceRepository } from '../../features/year/domain/repositories/LastPlaceRepository'
 import type { YearRepository } from '../../features/year/domain/repositories/YearRepository'
 
@@ -16,6 +21,11 @@ export interface AppContainer {
   readonly schoolRepository: SchoolRepository
   readonly yearRepository: YearRepository
   readonly courseRepository: CourseRepository
+  readonly chapterRepository: ChapterRepository
+  readonly definitionRepository: DefinitionRepository
+  readonly flashcardRepository: FlashcardRepository
+  readonly deadlineRepository: DeadlineRepository
+  readonly libraryEntryRepository: LibraryEntryRepository
   readonly lastPlaceRepository: LastPlaceRepository
   readonly recentColorRepository: RecentColorRepository
 }

@@ -4,9 +4,25 @@ import { App } from '../App'
 import type { AppContainer } from '../core/di/AppContainer'
 import { InMemoryListStore } from '../core/storage/InMemoryListStore'
 import type { User } from '../features/auth/domain/entities/User'
+import { ChapterRepositoryImpl } from '../features/chapter/data/repositories/ChapterRepositoryImpl'
+import type { Chapter } from '../features/chapter/domain/entities/Chapter'
 import { LocalStorageRecentColorRepository } from '../features/color/data/repositories/LocalStorageRecentColorRepository'
 import { CourseRepositoryImpl } from '../features/course/data/repositories/CourseRepositoryImpl'
 import type { Course } from '../features/course/domain/entities/Course'
+import { DeadlineRepositoryImpl } from '../features/deadline/data/repositories/DeadlineRepositoryImpl'
+import type { Deadline } from '../features/deadline/domain/entities/Deadline'
+import type {
+  DefinitionProgress,
+  DefinitionText,
+} from '../features/definition/data/models/DefinitionModels'
+import { DefinitionRepositoryImpl } from '../features/definition/data/repositories/DefinitionRepositoryImpl'
+import type {
+  FlashcardProgress,
+  FlashcardText,
+} from '../features/flashcard/data/models/FlashcardModels'
+import { FlashcardRepositoryImpl } from '../features/flashcard/data/repositories/FlashcardRepositoryImpl'
+import type { LibraryEntryRef } from '../features/library/data/models/LibraryEntryModel'
+import { LibraryEntryRepositoryImpl } from '../features/library/data/repositories/LibraryEntryRepositoryImpl'
 import { LocalStorageLastPlaceRepository } from '../features/year/data/repositories/LocalStorageLastPlaceRepository'
 import { YearRepositoryImpl } from '../features/year/data/repositories/YearRepositoryImpl'
 import type { StudyYear } from '../features/year/domain/entities/StudyYear'
@@ -14,7 +30,52 @@ import { FakeAuthRepository } from './FakeAuthRepository'
 import { FakeProfileRepository } from './FakeProfileRepository'
 import { FakeSchoolRepository } from './FakeSchoolRepository'
 
-interface RenderAppOptions {
+// Every test user has the id user-1 (see testUser)
+export const TEST_USER_ID = 'user-1'
+
+// Documents of the test user in each collection
+export interface TestData {
+  readonly years?: StudyYear[]
+  readonly courses?: Course[]
+  readonly chapters?: Chapter[]
+  readonly definitions?: DefinitionText[]
+  readonly progress?: DefinitionProgress[]
+  readonly flashcards?: FlashcardText[]
+  readonly flashcardProgress?: FlashcardProgress[]
+  readonly deadlines?: Deadline[]
+  readonly library?: LibraryEntryRef[]
+}
+
+const memory = <T,>(items: T[] = []) => new InMemoryListStore<T>({ [TEST_USER_ID]: items })
+
+// The real repositories over memory stores, for the tests of use cases
+export function createTestRepositories(data: TestData = {}) {
+  const stores = {
+    years: memory(data.years),
+    courses: memory(data.courses),
+    chapters: memory(data.chapters),
+    definitions: memory(data.definitions),
+    progress: memory(data.progress),
+    flashcards: memory(data.flashcards),
+    flashcardProgress: memory(data.flashcardProgress),
+    deadlines: memory(data.deadlines),
+    library: memory(data.library),
+  }
+  return {
+    stores,
+    yearRepository: new YearRepositoryImpl(stores.years),
+    courseRepository: new CourseRepositoryImpl(stores.courses),
+    chapterRepository: new ChapterRepositoryImpl(stores.chapters),
+    definitionRepository: new DefinitionRepositoryImpl(stores.definitions, stores.progress),
+    flashcardRepository: new FlashcardRepositoryImpl(stores.flashcards, stores.flashcardProgress),
+    deadlineRepository: new DeadlineRepositoryImpl(stores.deadlines),
+    libraryEntryRepository: new LibraryEntryRepositoryImpl(stores.library),
+    lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
+    recentColorRepository: new LocalStorageRecentColorRepository(localStorage),
+  }
+}
+
+interface RenderAppOptions extends TestData {
   readonly path?: string
   readonly user?: User | null
   // Username given to every user who signs in; empty: the profile step shows
@@ -22,12 +83,7 @@ interface RenderAppOptions {
   readonly schools?: string[]
   // The server never says whether the profile step is needed (offline)
   readonly setupUnknown?: boolean
-  readonly years?: StudyYear[]
-  readonly courses?: Course[]
 }
-
-// Every test user has the id user-1 (see testUser)
-export const TEST_USER_ID = 'user-1'
 
 // Renders the whole app at the given address. The repositories are the real
 // ones over memory stores, except auth and profile which are fakes.
@@ -37,35 +93,29 @@ export function renderApp({
   username = 'Marie',
   schools = [],
   setupUnknown = false,
-  years = [],
-  courses = [],
+  ...data
 }: RenderAppOptions = {}) {
   window.history.replaceState(null, '', path)
   const authRepository = new FakeAuthRepository(user)
   const profileRepository = new FakeProfileRepository()
   profileRepository.unknownSetup = setupUnknown
   if (username !== '') profileRepository.setProfile(TEST_USER_ID, { username })
-  const yearStore = new InMemoryListStore({ [TEST_USER_ID]: years })
-  const courseStore = new InMemoryListStore({ [TEST_USER_ID]: courses })
   const schoolRepository = new FakeSchoolRepository(schools)
+  const { stores, ...repositories } = createTestRepositories(data)
   const container: AppContainer = {
     authRepository,
     profileRepository,
     schoolRepository,
-    yearRepository: new YearRepositoryImpl(yearStore),
-    courseRepository: new CourseRepositoryImpl(courseStore),
-    lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
-    recentColorRepository: new LocalStorageRecentColorRepository(localStorage),
+    ...repositories,
   }
   const events = userEvent.setup()
   render(<App container={container} />)
   return {
-    ...container,
+    ...repositories,
     authRepository,
     profileRepository,
     schoolRepository,
-    yearStore,
-    courseStore,
+    stores,
     user: events,
   }
 }

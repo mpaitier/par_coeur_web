@@ -1,4 +1,5 @@
 import type { CourseRepository } from '../../../course/domain/repositories/CourseRepository'
+import type { DeleteCoursesUseCase } from '../../../course/domain/usecases/DeleteCoursesUseCase'
 import { convertPeriod } from '../entities/PeriodType'
 import type { StudyYear } from '../entities/StudyYear'
 import type { LastPlaceRepository } from '../repositories/LastPlaceRepository'
@@ -66,31 +67,33 @@ export class UpdateYearUseCase {
   }
 }
 
-export type DeleteYearResult = 'DELETED' | 'HAS_COURSES'
-
-// On Android, deleting a year deletes its courses with their chapters,
-// definitions, flashcards and deadlines. The site cannot delete a course
-// yet: until it can, only a year without courses is deleted.
+// Deleting a year deletes its courses, with their chapters, definitions,
+// flashcards and deadlines, like DeleteYearUseCase.kt
 export class DeleteYearUseCase {
   readonly #repository: YearRepository
   readonly #courseRepository: CourseRepository
+  readonly #deleteCourses: DeleteCoursesUseCase
   readonly #lastPlaceRepository: LastPlaceRepository
 
   constructor(
     repository: YearRepository,
     courseRepository: CourseRepository,
+    deleteCourses: DeleteCoursesUseCase,
     lastPlaceRepository: LastPlaceRepository,
   ) {
     this.#repository = repository
     this.#courseRepository = courseRepository
+    this.#deleteCourses = deleteCourses
     this.#lastPlaceRepository = lastPlaceRepository
   }
 
-  async execute(userId: string, id: string): Promise<DeleteYearResult> {
+  async execute(userId: string, id: string): Promise<void> {
     const courses = await this.#courseRepository.getCourses(userId)
-    if (courses.some((course) => course.yearId === id)) return 'HAS_COURSES'
+    await this.#deleteCourses.execute(
+      userId,
+      new Set(courses.filter((course) => course.yearId === id).map((course) => course.id)),
+    )
     await this.#repository.deleteYear(userId, id)
     if (this.#lastPlaceRepository.get()?.yearId === id) this.#lastPlaceRepository.clear()
-    return 'DELETED'
   }
 }
