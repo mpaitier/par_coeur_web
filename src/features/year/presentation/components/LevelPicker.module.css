@@ -1,0 +1,48 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 0 12px 0 16px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-medium);
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 20px;
+  background: var(--surface-container);
+}
+
+.cell {
+  padding: 10px 0;
+  border: none;
+  border-radius: var(--radius-medium);
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cell:hover {
+  background: color-mix(in srgb, var(--on-surface) 8%, transparent);
+}
+
+.cell[aria-checked='true'] {
+  background: var(--rose-container);
+  color: var(--on-rose-container);
+}

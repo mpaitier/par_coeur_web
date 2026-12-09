@@ -21,7 +21,7 @@ test('a new account goes through the profile step, then home', async () => {
   await user.type(screen.getByLabelText('Promo'), '2026')
   await user.click(screen.getByRole('button', { name: 'Terminer' }))
 
-  expect(await screen.findByText('Bonjour Marie !')).toBeInTheDocument()
+  expect(await screen.findByText(/Aucune année pour l’instant/)).toBeInTheDocument()
   expect(window.location.pathname).toBe('/')
   expect(profileRepository.calls).toEqual(['saveProfile:ISEN Nantes|2026', 'claimUsername:Marie'])
   expect(schoolRepository.schools).toEqual(['ISEN Nantes'])
@@ -91,7 +91,7 @@ test('known schools are suggested and can be picked', async () => {
 
 test('a user with a username cannot open the profile step', async () => {
   renderApp({ path: '/profile-setup', user: testUser() })
-  expect(await screen.findByText('Bonjour Marie !')).toBeInTheDocument()
+  expect(await screen.findByText(/Aucune année pour l’instant/)).toBeInTheDocument()
   expect(window.location.pathname).toBe('/')
 })
 
@@ -99,9 +99,9 @@ test('without an answer from the server, the app opens after the wait', async ()
   vi.useFakeTimers()
   try {
     renderApp({ path: '/', user: testUser(), username: '', setupUnknown: true })
-    expect(screen.queryByText(/Connecté avec/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Aucune année pour l’instant/)).not.toBeInTheDocument()
     await act(() => vi.advanceTimersByTimeAsync(PROFILE_SETUP_WAIT_MILLIS))
-    expect(screen.getByText('Connecté avec marie@example.com')).toBeInTheDocument()
+    expect(screen.getByText(/Aucune année pour l’instant/)).toBeInTheDocument()
   } finally {
     vi.useRealTimers()
   }
