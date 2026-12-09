@@ -1,0 +1,68 @@
+import { toHexColor } from '../../../../core/utils/color'
+import { countdownLabel } from '../../../../core/utils/dates'
+import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
+import { VisibilityLabel } from '../../../../shared/components/VisibilityLabel'
+import type { Deadline } from '../../../deadline/domain/entities/Deadline'
+import type { LearningProgress } from '../../../learning/domain/entities/LearningLevel'
+import type { Course } from '../../domain/entities/Course'
+import styles from './CourseCard.module.css'
+
+interface CourseCardProps {
+  readonly course: Course
+  readonly progress: LearningProgress
+  readonly nextDeadline: Deadline | undefined
+  readonly today: string
+  readonly onEdit: () => void
+  readonly onTeachers: () => void
+  readonly onMove: () => void
+  readonly onDelete: () => void
+}
+
+// Colored stripe, name, learned definitions, visibility and next deadline of
+// a course, like CourseCard.kt. Flashcards and last review come with the
+// flashcard feature.
+export function CourseCard({
+  course,
+  progress,
+  nextDeadline,
+  today,
+  onEdit,
+  onTeachers,
+  onMove,
+  onDelete,
+}: CourseCardProps) {
+  return (
+    <article className={styles.card} aria-label={course.name}>
+      <div className={styles.stripe} style={{ background: toHexColor(course.color) }} />
+      <div className={styles.body}>
+        <h2 className={styles.name}>{course.name}</h2>
+        <p className={styles.line}>
+          Définitions apprises : {progress.learned} / {progress.total}
+        </p>
+        {course.teachers.length > 0 && (
+          <p className={styles.line}>Profs : {course.teachers.map((it) => it.name).join(', ')}</p>
+        )}
+        <div className={styles.footer}>
+          <VisibilityLabel isShared={course.isPublic} isPublic={course.isPublic} />
+        </div>
+        {nextDeadline && (
+          <p className={styles.deadline}>
+            <span className={styles.deadlineTitle}>{nextDeadline.title}</span>
+            <span className={styles.countdown}>{countdownLabel(nextDeadline.date, today)}</span>
+          </p>
+        )}
+      </div>
+      <div className={styles.actions}>
+        <ActionsMenu
+          label={`Plus d’actions pour ${course.name}`}
+          actions={[
+            { label: 'Modifier', onSelect: onEdit },
+            { label: 'Profs', onSelect: onTeachers },
+            { label: 'Déplacer', onSelect: onMove },
+            { label: 'Supprimer', onSelect: onDelete },
+          ]}
+        />
+      </div>
+    </article>
+  )
+}

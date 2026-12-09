@@ -4,33 +4,7 @@
   gap: 8px;
   max-width: 720px;
   margin: 0 auto;
-  padding: 8px 16px 32px;
-}
-
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.course {
-  display: flex;
-  overflow: hidden;
-  border-radius: var(--radius-medium);
-  background: var(--surface-container-low);
-}
-
-.stripe {
-  flex: none;
-  width: 8px;
-}
-
-.name {
-  padding: 16px;
-  font-size: 1.125rem;
+  padding: 8px 16px 104px;
 }
 
 .empty,
@@ -41,5 +15,7 @@
 }
 
 .info {
+  margin: 0 0 8px;
   font-size: 0.875rem;
+  text-align: left;
 }

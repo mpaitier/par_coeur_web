@@ -1,0 +1,15 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--on-surface);
+  cursor: pointer;
+}
+
+.row input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--rose);
+  cursor: pointer;
+}

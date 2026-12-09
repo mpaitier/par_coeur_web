@@ -108,7 +108,7 @@ test('a period opens its courses and becomes the last place', async () => {
   })
   await user.click(await screen.findByRole('link', { name: 'L1 · S1' }))
   expect(await screen.findByRole('heading', { name: 'L1 · S1' })).toBeInTheDocument()
-  const names = screen.getAllByRole('listitem').map((item) => item.textContent)
+  const names = screen.getAllByRole('heading', { level: 2 }).map((item) => item.textContent)
   expect(names).toEqual(['algèbre', 'Mécanique'])
   expect(JSON.parse(localStorage.getItem('last_place') ?? 'null')).toEqual({
     yearId: 'year-1',

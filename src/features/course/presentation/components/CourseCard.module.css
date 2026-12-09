@@ -1,0 +1,70 @@
+.card {
+  display: flex;
+  border-radius: var(--radius-medium);
+  background: var(--surface-container-low);
+}
+
+.stripe {
+  flex: none;
+  width: 12px;
+  border-radius: var(--radius-medium) 0 0 var(--radius-medium);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 0 12px 12px;
+}
+
+.name {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.line {
+  margin: 0;
+  overflow: hidden;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 4px;
+}
+
+.footer:empty {
+  display: none;
+}
+
+.deadline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.deadlineTitle {
+  flex: 1;
+  overflow: hidden;
+  color: var(--on-surface-variant);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.countdown {
+  color: var(--rose);
+  font-weight: 500;
+}
+
+.actions {
+  padding-top: 4px;
+}
