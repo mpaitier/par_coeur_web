@@ -14,6 +14,8 @@ export const Routes = {
   // A chapter and its definitions
   chapter: '/chapters/:chapterId',
   definition: '/definitions/:definitionId',
+  // A series of exercises: ?ids=a,b,c&i=0
+  exercise: '/exercise',
 } as const
 
 export const coursesPath = (place: YearPlace): string =>
@@ -28,3 +30,12 @@ export const chapterPath = (chapterId: string): string =>
 
 export const definitionPath = (definitionId: string): string =>
   `/definitions/${encodeURIComponent(definitionId)}`
+
+// The series is in the address, so a reload goes on from the same definition
+export const exercisePath = (definitionIds: readonly string[], index = 0): string =>
+  `/exercise?${new URLSearchParams({ ids: definitionIds.join(','), i: String(index) }).toString()}`
+
+// Where to go back after an exercise, kept in the history entry
+export interface ExerciseState {
+  readonly from?: string
+}

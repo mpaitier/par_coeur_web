@@ -1,3 +1,4 @@
+import type { LearningLevel } from '../../../learning/domain/entities/LearningLevel'
 import type { Definition } from '../entities/Definition'
 
 export interface DefinitionRepository {
@@ -11,6 +12,14 @@ export interface DefinitionRepository {
   addDefinition(userId: string, definition: Definition): Promise<void>
   // Changes the term and the content; the progress is kept
   updateDefinition(userId: string, id: string, term: string, content: string): Promise<void>
+  // Result of an exercise: new level, and the exercise time added to the
+  // history. Creates the progress document on the first exercise.
+  recordExercise(
+    userId: string,
+    id: string,
+    level: LearningLevel,
+    practicedAt: number,
+  ): Promise<void>
   // Deletes the texts and their progress
   deleteDefinitions(userId: string, ids: ReadonlySet<string>): Promise<void>
 }

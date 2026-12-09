@@ -1,11 +1,17 @@
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
-import { chapterPath, Routes } from '../../../../navigation/routes'
+import { useLocation, useNavigate, useParams } from 'react-router'
+import {
+  chapterPath,
+  exercisePath,
+  Routes,
+  type ExerciseState,
+} from '../../../../navigation/routes'
 import { Button } from '../../../../shared/components/Button'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { VisibilityLabel } from '../../../../shared/components/VisibilityLabel'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
+import { isLearned } from '../../../learning/domain/entities/LearningLevel'
 import {
   lastPracticeLabel,
   levelLabel,
@@ -23,13 +29,13 @@ interface Draft {
 }
 
 // A definition: hidden content to reveal, level and last practice; edit and
-// delete. Same as DefinitionDetailScreen.kt; the exercise button comes with
-// the learning games.
+// delete, and the exercise of its next step. Same as DefinitionDetailScreen.kt.
 export function DefinitionDetailScreen() {
   const user = useCurrentUser()
   const { definitionId = '' } = useParams()
   const vm = useDefinitionDetailViewModel(user.id, definitionId)
   const navigate = useNavigate()
+  const location = useLocation()
   const [revealed, setRevealed] = useState(false)
   const [draft, setDraft] = useState<Draft | null>(null)
   const [deleting, setDeleting] = useState(false)
@@ -109,6 +115,15 @@ export function DefinitionDetailScreen() {
               <p className={styles.levelLabel}>{levelLabel(definition.level)}</p>
               <p className={styles.practice}>{lastPracticeLabel(lastPracticedAt(definition))}</p>
             </section>
+            <Button
+              fullWidth
+              onClick={() => {
+                const exerciseState: ExerciseState = { from: location.pathname }
+                void navigate(exercisePath([definition.id]), { state: exerciseState })
+              }}
+            >
+              {isLearned(definition.level) ? 'S’entraîner' : 'Passer au niveau suivant'}
+            </Button>
             <VisibilityLabel isShared={definition.isShared} isPublic={definition.isPublic} />
           </>
         )}
