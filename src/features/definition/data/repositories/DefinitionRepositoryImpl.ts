@@ -1,4 +1,5 @@
 import type { ListStore } from '../../../../core/storage/ListStore'
+import type { LearningLevel } from '../../../learning/domain/entities/LearningLevel'
 import type { Definition } from '../../domain/entities/Definition'
 import type { DefinitionRepository } from '../../domain/repositories/DefinitionRepository'
 import type { DefinitionProgress, DefinitionText } from '../models/DefinitionModels'
@@ -69,6 +70,25 @@ export class DefinitionRepositoryImpl implements DefinitionRepository {
     return this.#texts.update(userId, (texts) =>
       texts.map((text) => (text.id === id ? { ...text, term, content } : text)),
     )
+  }
+
+  recordExercise(
+    userId: string,
+    id: string,
+    level: LearningLevel,
+    practicedAt: number,
+  ): Promise<void> {
+    return this.#progress.update(userId, (progress) => {
+      const current = progress.find((it) => it.definitionId === id)
+      const updated: DefinitionProgress = {
+        definitionId: id,
+        level,
+        practiceDates: [...(current?.practiceDates ?? []), practicedAt],
+      }
+      return current
+        ? progress.map((it) => (it.definitionId === id ? updated : it))
+        : [...progress, updated]
+    })
   }
 
   async deleteDefinitions(userId: string, ids: ReadonlySet<string>): Promise<void> {
