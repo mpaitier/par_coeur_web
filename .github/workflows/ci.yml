@@ -1,0 +1,55 @@
+# Format, lint, types, tests, puis build, à chaque push sur main et sur
+# chaque pull request. Aucun secret nécessaire.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Le workflow ne fait que lire le code.
+permissions:
+  contents: read
+
+# Un nouveau push sur une PR annule l'exécution précédente.
+# Sur main, chaque exécution va au bout.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Format, lint, types, tests et build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # npm ci installe exactement ce que dit package-lock.json
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Format (Prettier)
+        run: npm run format:check
+
+      # --deny-warnings : zéro avertissement
+      - name: Lint (oxlint)
+        run: npm run lint
+
+      - name: Types (tsc)
+        run: npm run typecheck
+
+      - name: Tests (Vitest)
+        run: npm run test
+
+      - name: Build
+        run: npx vite build
