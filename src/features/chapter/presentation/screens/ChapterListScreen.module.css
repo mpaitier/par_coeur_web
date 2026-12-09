@@ -1,0 +1,29 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 16px 104px;
+}
+
+.teachers {
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  color: var(--on-surface-variant);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.teachers:hover {
+  color: var(--on-surface);
+}
+
+.empty {
+  margin: 32px 16px;
+  color: var(--on-surface-variant);
+  text-align: center;
+}
