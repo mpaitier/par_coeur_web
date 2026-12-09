@@ -1,0 +1,61 @@
+import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
+import { VisibilityLabel } from '../../../../shared/components/VisibilityLabel'
+import type { LearningProgress } from '../../../learning/domain/entities/LearningLevel'
+import type { Chapter } from '../../domain/entities/Chapter'
+import { chapterTitle } from '../../domain/usecases/ChapterOrder'
+import styles from './ChapterCard.module.css'
+
+interface ChapterCardProps {
+  readonly chapter: Chapter
+  // Shown before the title when the course numbers its chapters
+  readonly number: number | undefined
+  readonly progress: LearningProgress
+  readonly teacherNames: readonly string[]
+  // Thick border: the chapter is to revise for the deadline shown
+  readonly highlighted: boolean
+  readonly onRename: () => void
+  readonly onTeachers: () => void
+  readonly onDelete: () => void
+}
+
+// Title, learned definitions, visibility and teachers of a chapter, like
+// ChapterCard.kt. Flashcards and last review come with the flashcard feature.
+export function ChapterCard({
+  chapter,
+  number,
+  progress,
+  teacherNames,
+  highlighted,
+  onRename,
+  onTeachers,
+  onDelete,
+}: ChapterCardProps) {
+  const title = chapterTitle(chapter, number)
+  return (
+    <article
+      className={highlighted ? `${styles.card} ${styles.highlighted}` : styles.card}
+      aria-label={title}
+    >
+      <div className={styles.body}>
+        <h2 className={styles.title}>{title}</h2>
+        <p className={styles.line}>
+          Définitions apprises : {progress.learned} / {progress.total}
+        </p>
+        <div className={styles.footer}>
+          <span className={styles.line}>
+            {teacherNames.length > 0 ? `Profs : ${teacherNames.join(', ')}` : ''}
+          </span>
+          <VisibilityLabel isShared={chapter.isShared} isPublic={chapter.isPublic} />
+        </div>
+      </div>
+      <ActionsMenu
+        label={`Plus d’actions pour ${title}`}
+        actions={[
+          { label: 'Renommer', onSelect: onRename },
+          { label: 'Profs', onSelect: onTeachers },
+          { label: 'Supprimer', onSelect: onDelete },
+        ]}
+      />
+    </article>
+  )
+}

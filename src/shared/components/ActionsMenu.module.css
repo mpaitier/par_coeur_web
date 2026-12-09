@@ -25,6 +25,7 @@
   right: 0;
   z-index: 30;
   min-width: 160px;
+  white-space: nowrap;
   margin: 4px 0 0;
   padding: 8px 0;
   list-style: none;
@@ -48,4 +49,9 @@
 .item:focus-visible {
   outline: none;
   background: color-mix(in srgb, var(--on-surface) 8%, transparent);
+}
+
+.item[aria-checked='true'] {
+  color: var(--rose);
+  font-weight: 500;
 }

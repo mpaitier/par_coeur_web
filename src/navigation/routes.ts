@@ -9,9 +9,13 @@ export const Routes = {
   // Courses of a period, or of no year
   coursesOfPeriod: '/years/:yearId/:period',
   unplacedCourses: '/unplaced',
+  // A course and its chapters
+  course: '/courses/:courseId',
 } as const
 
 export const coursesPath = (place: YearPlace): string =>
   place.yearId === ''
     ? Routes.unplacedCourses
     : `/years/${encodeURIComponent(place.yearId)}/${place.period}`
+
+export const coursePath = (courseId: string): string => `/courses/${encodeURIComponent(courseId)}`

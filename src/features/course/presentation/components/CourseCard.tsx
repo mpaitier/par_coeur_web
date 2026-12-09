@@ -1,3 +1,5 @@
+import { Link } from 'react-router'
+import { coursePath } from '../../../../navigation/routes'
 import { toHexColor } from '../../../../core/utils/color'
 import { countdownLabel } from '../../../../core/utils/dates'
 import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
@@ -18,7 +20,7 @@ interface CourseCardProps {
   readonly onDelete: () => void
 }
 
-// Colored stripe, name, learned definitions, visibility and next deadline of
+// The name opens the course. Colored stripe, name, learned definitions, visibility and next deadline of
 // a course, like CourseCard.kt. Flashcards and last review come with the
 // flashcard feature.
 export function CourseCard({
@@ -35,7 +37,11 @@ export function CourseCard({
     <article className={styles.card} aria-label={course.name}>
       <div className={styles.stripe} style={{ background: toHexColor(course.color) }} />
       <div className={styles.body}>
-        <h2 className={styles.name}>{course.name}</h2>
+        <h2 className={styles.name}>
+          <Link to={coursePath(course.id)} className={styles.link}>
+            {course.name}
+          </Link>
+        </h2>
         <p className={styles.line}>
           Définitions apprises : {progress.learned} / {progress.total}
         </p>

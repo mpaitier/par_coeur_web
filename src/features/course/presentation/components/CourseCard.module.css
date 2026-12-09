@@ -1,4 +1,5 @@
 .card {
+  position: relative;
   display: flex;
   border-radius: var(--radius-medium);
   background: var(--surface-container-low);
@@ -67,4 +68,34 @@
 
 .actions {
   padding-top: 4px;
+}
+
+/* The whole card opens the course; the menu stays above the link */
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-medium);
+}
+
+.card:hover {
+  background: var(--surface-container);
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.link:focus-visible::after {
+  outline: 2px solid var(--rose);
+}
+
+.actions {
+  position: relative;
+  z-index: 1;
 }
