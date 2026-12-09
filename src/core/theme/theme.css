@@ -1,0 +1,80 @@
+/*
+ * Same palette as the Android app (core/theme/Color.kt): a muted rose, for "cœur".
+ * Each "on" color is the content color used on top of its counterpart.
+ */
+:root {
+  color-scheme: light dark;
+
+  --rose: #9a4050;
+  --on-rose: #ffffff;
+  --rose-container: #ffd9de;
+  --on-rose-container: #3f0016;
+  --mauve: #75565b;
+  --on-mauve: #ffffff;
+  --amber: #7a5733;
+  --on-amber: #ffffff;
+  --surface: #fff8f7;
+  --on-surface: #22191a;
+  --surface-variant: #f3dde0;
+  --on-surface-variant: #524345;
+  --outline: #847374;
+  --outline-variant: #d6c2c4;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #fff0f1;
+  --surface-container: #fceaeb;
+  --surface-container-high: #f6e4e5;
+  --error: #ba1a1a;
+
+  --radius-small: 8px;
+  --radius-medium: 12px;
+  --radius-large: 28px;
+
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  color: var(--on-surface);
+  background: var(--surface);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --rose: #ffb2be;
+    --on-rose: #5f1124;
+    --rose-container: #7c2939;
+    --on-rose-container: #ffd9de;
+    --mauve: #e5bdc2;
+    --on-mauve: #43292d;
+    --amber: #ebbe90;
+    --on-amber: #462a09;
+    --surface: #1a1112;
+    --on-surface: #f0dedf;
+    --surface-variant: #524345;
+    --on-surface-variant: #d6c2c4;
+    --outline: #9f8c8e;
+    --outline-variant: #524345;
+    --surface-container-lowest: #140c0d;
+    --surface-container-low: #22191a;
+    --surface-container: #271d1e;
+    --surface-container-high: #322828;
+    --error: #ffb4ab;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+#root {
+  min-height: 100dvh;
+}
