@@ -7,7 +7,7 @@ test('signing in opens the home', async () => {
   await user.type(screen.getByLabelText('Adresse e-mail'), 'marie@example.com')
   await user.type(screen.getByLabelText('Mot de passe'), 'secret')
   await user.click(screen.getByRole('button', { name: 'Se connecter' }))
-  expect(await screen.findByText('Connecté avec marie@example.com')).toBeInTheDocument()
+  expect(await screen.findByText(/Aucune année pour l’instant/)).toBeInTheDocument()
   expect(window.location.pathname).toBe('/')
 })
 
@@ -47,13 +47,13 @@ test('sign up checks that both passwords match', async () => {
   expect(authRepository.calls).toEqual([])
 })
 
-test('a new account lands on the home with the verification notice', async () => {
+test('a new account with a username lands on the home', async () => {
   const { user } = renderApp({ path: '/sign-up' })
   await user.type(screen.getByLabelText('Adresse e-mail'), 'marie@example.com')
   await user.type(screen.getByLabelText('Mot de passe'), 'secret1')
   await user.type(screen.getByLabelText('Confirmer le mot de passe'), 'secret1')
   await user.click(screen.getByRole('button', { name: 'Créer mon compte' }))
-  expect(await screen.findByText(/Adresse pas encore vérifiée/)).toBeInTheDocument()
+  expect(await screen.findByText(/Aucune année pour l’instant/)).toBeInTheDocument()
 })
 
 test('a signed-in user skips the sign in, and can sign out', async () => {

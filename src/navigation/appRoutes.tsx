@@ -2,7 +2,8 @@ import { Navigate, type RouteObject } from 'react-router'
 import { ProfileSetupScreen } from '../features/account/presentation/screens/ProfileSetupScreen'
 import { SignInScreen } from '../features/auth/presentation/screens/SignInScreen'
 import { SignUpScreen } from '../features/auth/presentation/screens/SignUpScreen'
-import { HomeScreen } from '../features/home/presentation/screens/HomeScreen'
+import { CourseListScreen } from '../features/course/presentation/screens/CourseListScreen'
+import { YearListScreen } from '../features/year/presentation/screens/YearListScreen'
 import { ProfileSetupOnly, RedirectIfSignedIn, RequireAuth, RequireProfile } from './guards'
 import { Routes } from './routes'
 
@@ -23,7 +24,11 @@ export const appRoutes: RouteObject[] = [
       },
       {
         element: <RequireProfile />,
-        children: [{ path: Routes.home, element: <HomeScreen /> }],
+        children: [
+          { path: Routes.home, element: <YearListScreen /> },
+          { path: Routes.coursesOfPeriod, element: <CourseListScreen /> },
+          { path: Routes.unplacedCourses, element: <CourseListScreen /> },
+        ],
       },
     ],
   },

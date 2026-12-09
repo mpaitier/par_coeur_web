@@ -1,0 +1,55 @@
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.choice {
+  padding: 2px 4px;
+  border: none;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--on-surface-variant);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    font-size 0.2s;
+}
+
+.choice[aria-checked='true'] {
+  color: var(--rose);
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.track {
+  position: relative;
+  width: 64px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--outline-variant);
+  border-radius: 16px;
+  background: var(--surface-container-high);
+  cursor: pointer;
+}
+
+/* Drawn pointing right, mirrored to point left */
+.triangle {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  background: var(--rose);
+  clip-path: polygon(20% 15%, 90% 50%, 20% 85%);
+  transform: scaleX(-1);
+  transition: left 0.2s;
+}
+
+.right {
+  left: 34px;
+  transform: none;
+}
