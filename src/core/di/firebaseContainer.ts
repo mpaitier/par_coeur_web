@@ -1,18 +1,34 @@
-import { collection } from 'firebase/firestore'
+import { collection, type Firestore } from 'firebase/firestore'
 import { FirestoreProfileDataSource } from '../../features/account/data/datasources/FirestoreProfileDataSource'
 import { FirestoreSchoolDataSource } from '../../features/account/data/datasources/FirestoreSchoolDataSource'
 import { ProfileRepositoryImpl } from '../../features/account/data/repositories/ProfileRepositoryImpl'
 import { SchoolRepositoryImpl } from '../../features/account/data/repositories/SchoolRepositoryImpl'
 import { FirebaseAuthDataSource } from '../../features/auth/data/datasources/FirebaseAuthDataSource'
 import { AuthRepositoryImpl } from '../../features/auth/data/repositories/AuthRepositoryImpl'
+import { chapterMapping } from '../../features/chapter/data/models/ChapterModel'
+import { ChapterRepositoryImpl } from '../../features/chapter/data/repositories/ChapterRepositoryImpl'
 import { LocalStorageRecentColorRepository } from '../../features/color/data/repositories/LocalStorageRecentColorRepository'
 import { courseMapping } from '../../features/course/data/models/CourseModel'
 import { CourseRepositoryImpl } from '../../features/course/data/repositories/CourseRepositoryImpl'
+import { deadlineMapping } from '../../features/deadline/data/models/DeadlineModel'
+import { DeadlineRepositoryImpl } from '../../features/deadline/data/repositories/DeadlineRepositoryImpl'
+import {
+  definitionProgressMapping,
+  definitionTextMapping,
+} from '../../features/definition/data/models/DefinitionModels'
+import { DefinitionRepositoryImpl } from '../../features/definition/data/repositories/DefinitionRepositoryImpl'
+import {
+  flashcardProgressMapping,
+  flashcardTextMapping,
+} from '../../features/flashcard/data/models/FlashcardModels'
+import { FlashcardRepositoryImpl } from '../../features/flashcard/data/repositories/FlashcardRepositoryImpl'
+import { libraryEntryRefMapping } from '../../features/library/data/models/LibraryEntryModel'
+import { LibraryEntryRepositoryImpl } from '../../features/library/data/repositories/LibraryEntryRepositoryImpl'
 import { yearMapping } from '../../features/year/data/models/YearModel'
 import { LocalStorageLastPlaceRepository } from '../../features/year/data/repositories/LocalStorageLastPlaceRepository'
 import { YearRepositoryImpl } from '../../features/year/data/repositories/YearRepositoryImpl'
 import { auth, firestore } from '../firebase/firebase'
-import { FirestoreListStore } from '../firebase/FirestoreListStore'
+import { FirestoreListStore, type FirestoreMapping } from '../firebase/FirestoreListStore'
 import type { AppContainer } from './AppContainer'
 
 // Collection names shared with the Android app (AppContainer.kt)
@@ -22,6 +38,16 @@ const USERNAMES = 'usernames'
 const SCHOOLS = 'schools'
 const YEARS = 'years'
 const COURSES = 'courses'
+const CHAPTERS = 'chapters'
+const DEFINITIONS = 'definitions'
+const PROGRESS = 'progress'
+const FLASHCARDS = 'flashcards'
+const FLASHCARD_PROGRESS = 'flashcardProgress'
+const DEADLINES = 'deadlines'
+const LIBRARY = 'library'
+
+const store = <T>(db: Firestore, name: string, mapping: FirestoreMapping<T>) =>
+  new FirestoreListStore(collection(db, name), mapping)
 
 // The real container, only imported by main.tsx: importing it starts Firebase
 export function createFirebaseContainer(): AppContainer {
@@ -37,11 +63,20 @@ export function createFirebaseContainer(): AppContainer {
     schoolRepository: new SchoolRepositoryImpl(
       new FirestoreSchoolDataSource(collection(firestore, SCHOOLS)),
     ),
-    yearRepository: new YearRepositoryImpl(
-      new FirestoreListStore(collection(firestore, YEARS), yearMapping),
+    yearRepository: new YearRepositoryImpl(store(firestore, YEARS, yearMapping)),
+    courseRepository: new CourseRepositoryImpl(store(firestore, COURSES, courseMapping)),
+    chapterRepository: new ChapterRepositoryImpl(store(firestore, CHAPTERS, chapterMapping)),
+    definitionRepository: new DefinitionRepositoryImpl(
+      store(firestore, DEFINITIONS, definitionTextMapping),
+      store(firestore, PROGRESS, definitionProgressMapping),
     ),
-    courseRepository: new CourseRepositoryImpl(
-      new FirestoreListStore(collection(firestore, COURSES), courseMapping),
+    flashcardRepository: new FlashcardRepositoryImpl(
+      store(firestore, FLASHCARDS, flashcardTextMapping),
+      store(firestore, FLASHCARD_PROGRESS, flashcardProgressMapping),
+    ),
+    deadlineRepository: new DeadlineRepositoryImpl(store(firestore, DEADLINES, deadlineMapping)),
+    libraryEntryRepository: new LibraryEntryRepositoryImpl(
+      store(firestore, LIBRARY, libraryEntryRefMapping),
     ),
     lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
     recentColorRepository: new LocalStorageRecentColorRepository(localStorage),

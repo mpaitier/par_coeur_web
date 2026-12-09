@@ -2,7 +2,8 @@ import { InMemoryListStore } from '../../../core/storage/InMemoryListStore'
 import { testCourse, testYear } from '../../../test/builders'
 import { CourseRepositoryImpl } from '../../course/data/repositories/CourseRepositoryImpl'
 import type { Course } from '../../course/domain/entities/Course'
-import { LocalStorageLastPlaceRepository } from '../data/repositories/LocalStorageLastPlaceRepository'
+import { DeleteCoursesUseCase } from '../../course/domain/usecases/DeleteCoursesUseCase'
+import { createTestRepositories, TEST_USER_ID } from '../../../test/renderApp'
 import { YearRepositoryImpl } from '../data/repositories/YearRepositoryImpl'
 import { convertPeriod, periodsOf, seasonOf } from './entities/PeriodType'
 import type { StudyYear } from './entities/StudyYear'
@@ -105,21 +106,25 @@ describe('UpdateYearUseCase', () => {
 })
 
 describe('DeleteYearUseCase', () => {
-  test('refuses a year that still has courses', async () => {
-    const { years, courses } = setup([testYear()], [testCourse()])
-    const lastPlace = new LocalStorageLastPlaceRepository(localStorage)
-    const result = await new DeleteYearUseCase(years, courses, lastPlace).execute(U, 'year-1')
-    expect(result).toBe('HAS_COURSES')
-    expect(await years.getYears(U)).toHaveLength(1)
-  })
-
-  test('deletes an empty year and forgets it as last place', async () => {
-    const { years, courses } = setup([testYear()], [testCourse({ yearId: 'year-2' })])
-    const lastPlace = new LocalStorageLastPlaceRepository(localStorage)
+  test('deletes the year with its courses and forgets it as last place', async () => {
+    const repositories = createTestRepositories({
+      years: [testYear(), testYear({ id: 'year-2' })],
+      courses: [testCourse(), testCourse({ id: 'kept', yearId: 'year-2' })],
+    })
+    const lastPlace = repositories.lastPlaceRepository
     lastPlace.set({ yearId: 'year-1', period: 2 })
-    const result = await new DeleteYearUseCase(years, courses, lastPlace).execute(U, 'year-1')
-    expect(result).toBe('DELETED')
-    expect(await years.getYears(U)).toEqual([])
+    await new DeleteYearUseCase(
+      repositories.yearRepository,
+      repositories.courseRepository,
+      new DeleteCoursesUseCase(repositories),
+      lastPlace,
+    ).execute(TEST_USER_ID, 'year-1')
+    expect((await repositories.yearRepository.getYears(TEST_USER_ID)).map((y) => y.id)).toEqual([
+      'year-2',
+    ])
+    expect((await repositories.courseRepository.getCourses(TEST_USER_ID)).map((c) => c.id)).toEqual(
+      ['kept'],
+    )
     expect(lastPlace.get()).toBeNull()
   })
 })

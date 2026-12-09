@@ -7,6 +7,7 @@ import {
   GetRecentColorsUseCase,
 } from '../../../color/domain/usecases/RecentColorUseCases'
 import type { Course } from '../../../course/domain/entities/Course'
+import { DeleteCoursesUseCase } from '../../../course/domain/usecases/DeleteCoursesUseCase'
 import type { StudyYear } from '../../domain/entities/StudyYear'
 import type { YearChanges } from '../../domain/repositories/YearRepository'
 import {
@@ -14,7 +15,6 @@ import {
   DeleteYearUseCase,
   ObserveYearsUseCase,
   UpdateYearUseCase,
-  type DeleteYearResult,
 } from '../../domain/usecases/YearUseCases'
 
 // A year and the number of courses in each of its periods
@@ -33,18 +33,23 @@ export interface YearListUiState {
 
 // Same as YearListViewModel on Android
 export function useYearListViewModel(userId: string) {
-  const { yearRepository, courseRepository, lastPlaceRepository, recentColorRepository } =
-    useAppContainer()
+  const container = useAppContainer()
+  const { yearRepository, courseRepository, lastPlaceRepository, recentColorRepository } = container
   const actions = useMemo(
     () => ({
       observeYears: new ObserveYearsUseCase(yearRepository),
       addYear: new AddYearUseCase(yearRepository),
       updateYear: new UpdateYearUseCase(yearRepository, courseRepository),
-      deleteYear: new DeleteYearUseCase(yearRepository, courseRepository, lastPlaceRepository),
+      deleteYear: new DeleteYearUseCase(
+        yearRepository,
+        courseRepository,
+        new DeleteCoursesUseCase(container),
+        lastPlaceRepository,
+      ),
       getRecentColors: new GetRecentColorsUseCase(recentColorRepository),
       addRecentColor: new AddRecentColorUseCase(recentColorRepository),
     }),
-    [yearRepository, courseRepository, lastPlaceRepository, recentColorRepository],
+    [container, yearRepository, courseRepository, lastPlaceRepository, recentColorRepository],
   )
   const [years, setYears] = useState<readonly StudyYear[] | null>(null)
   const [courses, setCourses] = useState<readonly Course[] | null>(null)
@@ -92,6 +97,6 @@ export function useYearListViewModel(userId: string) {
       rememberColor(draft.color)
       await actions.updateYear.execute(userId, id, draft)
     },
-    deleteYear: (id: string): Promise<DeleteYearResult> => actions.deleteYear.execute(userId, id),
+    deleteYear: (id: string): Promise<void> => actions.deleteYear.execute(userId, id),
   }
 }

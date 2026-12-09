@@ -21,7 +21,6 @@ type OpenDialog =
   | { readonly kind: 'create' }
   | { readonly kind: 'edit'; readonly yearId: string }
   | { readonly kind: 'delete'; readonly yearId: string }
-  | { readonly kind: 'cannotDelete'; readonly yearId: string }
 
 // Home screen: the years of study. Each year shows its periods: a click on
 // one opens its courses.
@@ -77,12 +76,7 @@ export function YearListScreen() {
             courseCounts={item.courseCounts}
             periodPath={(period) => coursesPath({ yearId: item.year.id, period })}
             onEdit={() => setDialog({ kind: 'edit', yearId: item.year.id })}
-            onDelete={() =>
-              setDialog({
-                kind: item.courseCount > 0 ? 'cannotDelete' : 'delete',
-                yearId: item.year.id,
-              })
-            }
+            onDelete={() => setDialog({ kind: 'delete', yearId: item.year.id })}
           />
         ))}
         {state.unplacedCourseCount > 0 && (
@@ -118,21 +112,11 @@ export function YearListScreen() {
       {dialog?.kind === 'delete' && dialogYear && (
         <ConfirmDialog
           title="Supprimer cette année ?"
-          message={`« ${yearLabel(dialogYear.year)} » sera supprimée.`}
+          message={`« ${yearLabel(dialogYear.year)} » sera supprimée, avec ses ${dialogYear.courseCount} cours, leurs chapitres, définitions et échéances.`}
           onConfirm={() => {
             setDialog(null)
             void deleteYear(dialogYear.year.id)
           }}
-          onDismiss={() => setDialog(null)}
-        />
-      )}
-      {dialog?.kind === 'cannotDelete' && dialogYear && (
-        <ConfirmDialog
-          title="Année pas encore supprimable"
-          message={`« ${yearLabel(dialogYear.year)} » contient ${dialogYear.courseCount} cours. Le site ne sait pas encore supprimer les cours : supprime l’année depuis l’app, ou attends la prochaine version du site.`}
-          confirmLabel="OK"
-          showCancel={false}
-          onConfirm={() => setDialog(null)}
           onDismiss={() => setDialog(null)}
         />
       )}

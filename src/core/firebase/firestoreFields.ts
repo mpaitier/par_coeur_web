@@ -11,6 +11,14 @@ export const intField = (value: unknown, fallback = 0): number =>
 export const booleanField = (value: unknown, fallback = false): boolean =>
   typeof value === 'boolean' ? value : fallback
 
+export const textListField = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((it): it is string => typeof it === 'string') : []
+
+export const intListField = (value: unknown, fallback: number[] = []): number[] =>
+  Array.isArray(value)
+    ? value.filter((it): it is number => typeof it === 'number' && Number.isInteger(it))
+    : fallback
+
 // Name of an enum stored as text; an unknown value (written by a newer
 // version) falls back to the first one, like the mappers on Android
 export function enumField<T extends string>(value: unknown, values: readonly T[]): T {

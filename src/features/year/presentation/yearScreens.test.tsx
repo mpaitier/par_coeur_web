@@ -81,17 +81,19 @@ test('an empty year is deleted after confirmation', async () => {
   expect(await screen.findByText(/Aucune année pour l’instant/)).toBeInTheDocument()
 })
 
-test('a year with courses is not deleted yet', async () => {
-  const { user, yearRepository } = renderApp({
+test('a year with courses is deleted with them', async () => {
+  const { user, yearRepository, courseRepository } = renderApp({
     ...signedIn,
     years: [testYear()],
     courses: [testCourse()],
   })
   await user.click(await screen.findByRole('button', { name: 'Plus d’actions pour L1' }))
   await user.click(screen.getByRole('menuitem', { name: 'Supprimer' }))
-  expect(screen.getByRole('dialog', { name: 'Année pas encore supprimable' })).toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: 'OK' }))
-  expect(await yearRepository.getYears(TEST_USER_ID)).toHaveLength(1)
+  expect(screen.getByText(/avec ses 1 cours/)).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Supprimer' }))
+  expect(await screen.findByText(/Aucune année pour l’instant/)).toBeInTheDocument()
+  expect(await yearRepository.getYears(TEST_USER_ID)).toEqual([])
+  expect(await courseRepository.getCourses(TEST_USER_ID)).toEqual([])
 })
 
 test('a period opens its courses and becomes the last place', async () => {
@@ -106,7 +108,7 @@ test('a period opens its courses and becomes the last place', async () => {
   })
   await user.click(await screen.findByRole('link', { name: 'L1 · S1' }))
   expect(await screen.findByRole('heading', { name: 'L1 · S1' })).toBeInTheDocument()
-  const names = screen.getAllByRole('listitem').map((item) => item.textContent)
+  const names = screen.getAllByRole('heading', { level: 2 }).map((item) => item.textContent)
   expect(names).toEqual(['algèbre', 'Mécanique'])
   expect(JSON.parse(localStorage.getItem('last_place') ?? 'null')).toEqual({
     yearId: 'year-1',
