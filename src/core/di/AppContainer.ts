@@ -1,4 +1,6 @@
 import { createContext, useContext } from 'react'
+import type { ProfileRepository } from '../../features/account/domain/repositories/ProfileRepository'
+import type { SchoolRepository } from '../../features/account/domain/repositories/SchoolRepository'
 import type { AuthRepository } from '../../features/auth/domain/repositories/AuthRepository'
 
 // Repositories shared by the whole app, like AppContainer.kt on Android.
@@ -6,6 +8,8 @@ import type { AuthRepository } from '../../features/auth/domain/repositories/Aut
 // Firebase.
 export interface AppContainer {
   readonly authRepository: AuthRepository
+  readonly profileRepository: ProfileRepository
+  readonly schoolRepository: SchoolRepository
 }
 
 export const AppContainerContext = createContext<AppContainer | null>(null)
