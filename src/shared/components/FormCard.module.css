@@ -71,3 +71,15 @@
 .link:hover {
   text-decoration: underline;
 }
+
+.intro {
+  margin: 0;
+  align-self: stretch;
+}
+
+.hint {
+  margin: 0;
+  align-self: stretch;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}

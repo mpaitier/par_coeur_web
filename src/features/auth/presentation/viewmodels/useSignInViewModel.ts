@@ -27,7 +27,7 @@ const INITIAL_STATE: SignInUiState = {
 // own because it follows the session (see navigation/guards.tsx)
 export function useSignInViewModel() {
   const { authRepository } = useAppContainer()
-  const useCases = useMemo(
+  const actions = useMemo(
     () => ({
       signInWithEmail: new SignInWithEmailUseCase(authRepository),
       signInWithGoogle: new SignInWithGoogleUseCase(authRepository),
@@ -54,11 +54,11 @@ export function useSignInViewModel() {
     state,
     onEmailChange: (email: string) => setState((s) => ({ ...s, email, error: null })),
     onPasswordChange: (password: string) => setState((s) => ({ ...s, password, error: null })),
-    signIn: () => submit(() => useCases.signInWithEmail.execute(state.email, state.password)),
-    signInWithGoogle: () => submit(() => useCases.signInWithGoogle.execute()),
+    signIn: () => submit(() => actions.signInWithEmail.execute(state.email, state.password)),
+    signInWithGoogle: () => submit(() => actions.signInWithGoogle.execute()),
     sendPasswordReset: () =>
       submit(
-        () => useCases.sendPasswordReset.execute(state.email),
+        () => actions.sendPasswordReset.execute(state.email),
         () => setState((s) => ({ ...s, resetEmailSentTo: state.email.trim() })),
       ),
   }

@@ -26,7 +26,7 @@ const INITIAL_STATE: SignUpUiState = {
 
 export function useSignUpViewModel() {
   const { authRepository } = useAppContainer()
-  const useCases = useMemo(
+  const actions = useMemo(
     () => ({
       signUpWithEmail: new SignUpWithEmailUseCase(authRepository),
       signInWithGoogle: new SignInWithGoogleUseCase(authRepository),
@@ -57,8 +57,8 @@ export function useSignUpViewModel() {
         setState((s) => ({ ...s, passwordsMismatch: true }))
         return Promise.resolve()
       }
-      return submit(() => useCases.signUpWithEmail.execute(state.email, state.password))
+      return submit(() => actions.signUpWithEmail.execute(state.email, state.password))
     },
-    signInWithGoogle: () => submit(() => useCases.signInWithGoogle.execute()),
+    signInWithGoogle: () => submit(() => actions.signInWithGoogle.execute()),
   }
 }

@@ -3,8 +3,8 @@ import { Routes } from '../../../../navigation/routes'
 import { Button } from '../../../../shared/components/Button'
 import { TextField } from '../../../../shared/components/TextField'
 import { AuthErrorMessage } from '../components/AuthErrorMessage'
-import { AuthLayout, OrDivider } from '../components/AuthLayout'
-import styles from '../components/AuthLayout.module.css'
+import { FormCard, OrDivider } from '../../../../shared/components/FormCard'
+import styles from '../../../../shared/components/FormCard.module.css'
 import { GoogleSignInButton } from '../components/GoogleSignInButton'
 import { useSignInViewModel } from '../viewmodels/useSignInViewModel'
 
@@ -13,7 +13,7 @@ export function SignInScreen() {
     useSignInViewModel()
 
   return (
-    <AuthLayout
+    <FormCard
       title="Par cœur"
       onSubmit={() => void signIn()}
       footer={
@@ -52,6 +52,6 @@ export function SignInScreen() {
       <Button variant="text" onClick={() => void sendPasswordReset()} disabled={state.isLoading}>
         Mot de passe oublié ?
       </Button>
-    </AuthLayout>
+    </FormCard>
   )
 }

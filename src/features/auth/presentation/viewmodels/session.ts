@@ -1,11 +1,16 @@
 import { createContext, useContext } from 'react'
 import type { User } from '../../domain/entities/User'
 
-// LOADING lasts the few milliseconds Firebase takes to restore the session
+// LOADING lasts the few milliseconds Firebase takes to restore the session.
+// needsProfileSetup: true until a username is chosen, null while unknown.
 export type SessionState =
   | { readonly status: 'LOADING' }
   | { readonly status: 'SIGNED_OUT' }
-  | { readonly status: 'SIGNED_IN'; readonly user: User }
+  | {
+      readonly status: 'SIGNED_IN'
+      readonly user: User
+      readonly needsProfileSetup: boolean | null
+    }
 
 export const SessionContext = createContext<SessionState | null>(null)
 

@@ -1,16 +1,18 @@
 import type { FormEvent, ReactNode } from 'react'
-import styles from './AuthLayout.module.css'
+import styles from './FormCard.module.css'
 
-interface AuthLayoutProps {
+interface FormCardProps {
   readonly title: string
+  // Text under the title
+  readonly intro?: ReactNode
   readonly onSubmit: () => void
   readonly children: ReactNode
-  // Under the form: "or", Google, link to the other screen
-  readonly footer: ReactNode
+  // Under the form: "or", Google, link to the other screen...
+  readonly footer?: ReactNode
 }
 
-// Centered card shared by the sign in and sign up screens
-export function AuthLayout({ title, onSubmit, children, footer }: AuthLayoutProps) {
+// Centered card with a form: sign in, sign up, profile step
+export function FormCard({ title, intro, onSubmit, children, footer }: FormCardProps) {
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     onSubmit()
@@ -19,6 +21,7 @@ export function AuthLayout({ title, onSubmit, children, footer }: AuthLayoutProp
     <main className={styles.page}>
       <div className={styles.card}>
         <h1 className={styles.title}>{title}</h1>
+        {intro}
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
           {children}
         </form>
