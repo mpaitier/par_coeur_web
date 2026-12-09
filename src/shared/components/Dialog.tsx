@@ -1,0 +1,58 @@
+import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import styles from './Dialog.module.css'
+
+interface DialogProps {
+  readonly title: string
+  readonly onDismiss: () => void
+  readonly children: ReactNode
+  // Buttons at the bottom, right aligned
+  readonly actions: ReactNode
+}
+
+// Modal window, like AlertDialog on Android: Escape or a click outside
+// closes it, the focus goes to its first field or button
+export function Dialog({ title, onDismiss, children, actions }: DialogProps) {
+  const titleId = useId()
+  const panel = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const previous = document.activeElement
+    panel.current
+      ?.querySelector<HTMLElement>('input, select, textarea, button:not([disabled])')
+      ?.focus()
+    return () => {
+      if (previous instanceof HTMLElement) previous.focus()
+    }
+  }, [])
+
+  return createPortal(
+    <div
+      className={styles.backdrop}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onDismiss()
+      }}
+    >
+      <div
+        ref={panel}
+        className={styles.panel}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            event.stopPropagation()
+            onDismiss()
+          }
+        }}
+      >
+        <h2 id={titleId} className={styles.title}>
+          {title}
+        </h2>
+        <div className={styles.content}>{children}</div>
+        <div className={styles.actions}>{actions}</div>
+      </div>
+    </div>,
+    document.body,
+  )
+}
