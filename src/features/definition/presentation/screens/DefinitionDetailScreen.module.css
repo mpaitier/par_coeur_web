@@ -1,0 +1,42 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.level {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.levelLabel {
+  margin: 0;
+}
+
+.practice {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.notFound {
+  margin: 48px 16px;
+  color: var(--on-surface-variant);
+  text-align: center;
+}

@@ -1,3 +1,5 @@
+import { Link } from 'react-router'
+import { chapterPath } from '../../../../navigation/routes'
 import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
 import { VisibilityLabel } from '../../../../shared/components/VisibilityLabel'
 import type { LearningProgress } from '../../../learning/domain/entities/LearningLevel'
@@ -18,7 +20,7 @@ interface ChapterCardProps {
   readonly onDelete: () => void
 }
 
-// Title, learned definitions, visibility and teachers of a chapter, like
+// The title opens the chapter. Title, learned definitions, visibility and teachers of a chapter, like
 // ChapterCard.kt. Flashcards and last review come with the flashcard feature.
 export function ChapterCard({
   chapter,
@@ -37,7 +39,11 @@ export function ChapterCard({
       aria-label={title}
     >
       <div className={styles.body}>
-        <h2 className={styles.title}>{title}</h2>
+        <h2 className={styles.title}>
+          <Link to={chapterPath(chapter.id)} className={styles.link}>
+            {title}
+          </Link>
+        </h2>
         <p className={styles.line}>
           Définitions apprises : {progress.learned} / {progress.total}
         </p>
@@ -48,14 +54,16 @@ export function ChapterCard({
           <VisibilityLabel isShared={chapter.isShared} isPublic={chapter.isPublic} />
         </div>
       </div>
-      <ActionsMenu
-        label={`Plus d’actions pour ${title}`}
-        actions={[
-          { label: 'Renommer', onSelect: onRename },
-          { label: 'Profs', onSelect: onTeachers },
-          { label: 'Supprimer', onSelect: onDelete },
-        ]}
-      />
+      <div className={styles.actions}>
+        <ActionsMenu
+          label={`Plus d’actions pour ${title}`}
+          actions={[
+            { label: 'Renommer', onSelect: onRename },
+            { label: 'Profs', onSelect: onTeachers },
+            { label: 'Supprimer', onSelect: onDelete },
+          ]}
+        />
+      </div>
     </article>
   )
 }
