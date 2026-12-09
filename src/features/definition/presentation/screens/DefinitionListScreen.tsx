@@ -1,23 +1,36 @@
 import { useState } from 'react'
-import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
+import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { toHexColor } from '../../../../core/utils/color'
-import { coursePath, exercisePath, Routes, type ExerciseState } from '../../../../navigation/routes'
+import {
+  coursePath,
+  exercisePath,
+  flashcardTrainingPath,
+  Routes,
+  type ExerciseState,
+} from '../../../../navigation/routes'
 import { Button } from '../../../../shared/components/Button'
 import { Fab } from '../../../../shared/components/Fab'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { chapterTitle } from '../../../chapter/domain/usecases/ChapterOrder'
+import { FlashcardGridCard } from '../../../flashcard/presentation/components/FlashcardGridCard'
+import { NewFlashcardDialog } from '../../../flashcard/presentation/components/NewFlashcardDialog'
 import { ExerciseDialog } from '../../../learning/presentation/components/ExerciseDialog'
 import { DefinitionCard } from '../components/DefinitionCard'
 import { NewDefinitionDialog } from '../components/NewDefinitionDialog'
 import { useDefinitionListViewModel } from '../viewmodels/useDefinitionListViewModel'
 import styles from './DefinitionListScreen.module.css'
 
-// A chapter and its definitions, like DefinitionListScreen.kt. The
-// flashcards tab comes with the flashcards.
+type Tab = 'definitions' | 'flashcards'
+
+// A chapter and its two tabs, definitions and flashcards in a grid of fixed
+// size cards, like DefinitionListScreen.kt. The tab is in the address, so the
+// back arrow of a flashcard comes back to it.
 export function DefinitionListScreen() {
   const user = useCurrentUser()
   const { chapterId = '' } = useParams()
+  const [params, setParams] = useSearchParams()
+  const tab: Tab = params.get('tab') === 'flashcards' ? 'flashcards' : 'definitions'
   const vm = useDefinitionListViewModel(user.id, chapterId)
   const [creating, setCreating] = useState(false)
   const [exercising, setExercising] = useState(false)
@@ -28,6 +41,8 @@ export function DefinitionListScreen() {
   if (state.status === 'LOADING') return <TopBar title="" backTo={Routes.home} />
   if (state.status === 'NOT_FOUND') return <Navigate to={Routes.home} replace />
 
+  const exerciseState: ExerciseState = { from: location.pathname + location.search }
+  const hasItems = state.definitions.length > 0 || state.flashcards.length > 0
   return (
     <>
       <TopBar
@@ -35,34 +50,72 @@ export function DefinitionListScreen() {
         backTo={coursePath(state.course.id)}
         accentColor={toHexColor(state.course.color)}
         actions={
-          state.definitions.length > 0 && (
+          hasItems && (
             <Button variant="text" onClick={() => setExercising(true)}>
               Exercice
             </Button>
           )
         }
       />
-      <main className={styles.content}>
-        {state.definitions.length === 0 && (
-          <p className={styles.empty}>Aucune définition dans ce chapitre.</p>
-        )}
-        {state.definitions.map((definition) => (
-          <DefinitionCard key={definition.id} definition={definition} />
+      <div className={styles.tabs} role="tablist" aria-label="Contenu du chapitre">
+        {(['definitions', 'flashcards'] as const).map((value) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            className={styles.tab}
+            aria-selected={tab === value}
+            onClick={() =>
+              setParams(value === 'flashcards' ? { tab: value } : {}, { replace: true })
+            }
+          >
+            {value === 'definitions' ? 'Définitions' : 'Flashcards'}
+          </button>
         ))}
-      </main>
-      <Fab label="Nouvelle définition" onClick={() => setCreating(true)} />
+      </div>
+      {tab === 'definitions' ? (
+        <main className={styles.content} role="tabpanel" aria-label="Définitions">
+          {state.definitions.length === 0 && (
+            <p className={styles.empty}>Aucune définition dans ce chapitre.</p>
+          )}
+          {state.definitions.map((definition) => (
+            <DefinitionCard key={definition.id} definition={definition} />
+          ))}
+        </main>
+      ) : (
+        <main className={styles.content} role="tabpanel" aria-label="Flashcards">
+          {state.flashcards.length === 0 ? (
+            <p className={styles.empty}>Aucune flashcard dans ce chapitre.</p>
+          ) : (
+            <div className={styles.grid}>
+              {state.flashcards.map((flashcard) => (
+                <FlashcardGridCard key={flashcard.id} flashcard={flashcard} />
+              ))}
+            </div>
+          )}
+        </main>
+      )}
+      <Fab
+        label={tab === 'definitions' ? 'Nouvelle définition' : 'Nouvelle flashcard'}
+        onClick={() => setCreating(true)}
+      />
       {exercising && (
         <ExerciseDialog
           definitions={state.definitions}
-          onStart={(ids) => {
-            const exerciseState: ExerciseState = { from: location.pathname }
-            void navigate(exercisePath(ids), { state: exerciseState })
-          }}
+          flashcards={state.flashcards}
+          initialTab={tab === 'flashcards' ? 'flashcards' : 'cloze'}
+          onStart={(ids) => void navigate(exercisePath(ids), { state: exerciseState })}
+          onStartFlashcards={(ids) =>
+            void navigate(flashcardTrainingPath(ids), { state: exerciseState })
+          }
           onDismiss={() => setExercising(false)}
         />
       )}
-      {creating && (
+      {creating && tab === 'definitions' && (
         <NewDefinitionDialog onAdd={vm.addDefinition} onDismiss={() => setCreating(false)} />
+      )}
+      {creating && tab === 'flashcards' && (
+        <NewFlashcardDialog onAdd={vm.addFlashcard} onDismiss={() => setCreating(false)} />
       )}
     </>
   )

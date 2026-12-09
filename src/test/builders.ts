@@ -5,6 +5,10 @@ import type {
   DefinitionText,
 } from '../features/definition/data/models/DefinitionModels'
 import type { Deadline } from '../features/deadline/domain/entities/Deadline'
+import type {
+  FlashcardProgress,
+  FlashcardText,
+} from '../features/flashcard/data/models/FlashcardModels'
 import type { StudyYear } from '../features/year/domain/entities/StudyYear'
 
 export const testYear = (overrides: Partial<StudyYear> = {}): StudyYear => ({
@@ -69,5 +73,24 @@ export const testDeadline = (overrides: Partial<Deadline> = {}): Deadline => ({
   date: '2027-01-12',
   chapterIds: [],
   reminderDays: [7],
+  ...overrides,
+})
+
+export const testFlashcardText = (overrides: Partial<FlashcardText> = {}): FlashcardText => ({
+  id: 'flashcard-1',
+  chapterId: 'chapter-1',
+  question: 'Unité de la tension ?',
+  answer: 'Le volt',
+  isPublic: true,
+  isShared: false,
+  sourceId: '',
+  ...overrides,
+})
+
+export const testFlashcardProgress = (
+  overrides: Partial<FlashcardProgress> = {},
+): FlashcardProgress => ({
+  flashcardId: 'flashcard-1',
+  reviews: [{ result: 'RIGHT', reviewedAt: 1 }],
   ...overrides,
 })

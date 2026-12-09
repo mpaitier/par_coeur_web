@@ -14,8 +14,11 @@ export const Routes = {
   // A chapter and its definitions
   chapter: '/chapters/:chapterId',
   definition: '/definitions/:definitionId',
+  flashcard: '/flashcards/:flashcardId',
   // A series of exercises: ?ids=a,b,c&i=0
   exercise: '/exercise',
+  // A round of flashcards, same parameters
+  flashcardTraining: '/flashcard-training',
 } as const
 
 export const coursesPath = (place: YearPlace): string =>
@@ -39,3 +42,13 @@ export const exercisePath = (definitionIds: readonly string[], index = 0): strin
 export interface ExerciseState {
   readonly from?: string
 }
+
+export const flashcardPath = (flashcardId: string): string =>
+  `/flashcards/${encodeURIComponent(flashcardId)}`
+
+export const flashcardTrainingPath = (flashcardIds: readonly string[], index = 0): string =>
+  `/flashcard-training?${new URLSearchParams({ ids: flashcardIds.join(','), i: String(index) }).toString()}`
+
+// A chapter opened on one of its tabs
+export const chapterTabPath = (chapterId: string, tab: 'definitions' | 'flashcards'): string =>
+  tab === 'definitions' ? chapterPath(chapterId) : `${chapterPath(chapterId)}?tab=flashcards`

@@ -6,12 +6,15 @@ import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
 import { VisibilityLabel } from '../../../../shared/components/VisibilityLabel'
 import type { Deadline } from '../../../deadline/domain/entities/Deadline'
 import type { LearningProgress } from '../../../learning/domain/entities/LearningLevel'
+import type { ReviewStats } from '../../../learning/domain/usecases/reviewStats'
+import { groupReviewLabel } from '../../../learning/presentation/components/levelLabels'
 import type { Course } from '../../domain/entities/Course'
 import styles from './CourseCard.module.css'
 
 interface CourseCardProps {
   readonly course: Course
   readonly progress: LearningProgress
+  readonly stats: ReviewStats
   readonly nextDeadline: Deadline | undefined
   readonly today: string
   readonly onEdit: () => void
@@ -21,11 +24,11 @@ interface CourseCardProps {
 }
 
 // The name opens the course. Colored stripe, name, learned definitions, visibility and next deadline of
-// a course, like CourseCard.kt. Flashcards and last review come with the
-// flashcard feature.
+// a course, like CourseCard.kt, with the flashcards learned and the last review.
 export function CourseCard({
   course,
   progress,
+  stats,
   nextDeadline,
   today,
   onEdit,
@@ -45,6 +48,12 @@ export function CourseCard({
         <p className={styles.line}>
           Définitions apprises : {progress.learned} / {progress.total}
         </p>
+        {stats.flashcards.total > 0 && (
+          <p className={styles.line}>
+            Flashcards apprises : {stats.flashcards.learned} / {stats.flashcards.total}
+          </p>
+        )}
+        <p className={styles.line}>{groupReviewLabel(stats.lastReviewedAt)}</p>
         {course.teachers.length > 0 && (
           <p className={styles.line}>Profs : {course.teachers.map((it) => it.name).join(', ')}</p>
         )}
