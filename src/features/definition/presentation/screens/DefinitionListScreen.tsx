@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { Navigate, useParams } from 'react-router'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { toHexColor } from '../../../../core/utils/color'
-import { coursePath, Routes } from '../../../../navigation/routes'
+import { coursePath, exercisePath, Routes, type ExerciseState } from '../../../../navigation/routes'
+import { Button } from '../../../../shared/components/Button'
 import { Fab } from '../../../../shared/components/Fab'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { chapterTitle } from '../../../chapter/domain/usecases/ChapterOrder'
+import { ExerciseDialog } from '../../../learning/presentation/components/ExerciseDialog'
 import { DefinitionCard } from '../components/DefinitionCard'
 import { NewDefinitionDialog } from '../components/NewDefinitionDialog'
 import { useDefinitionListViewModel } from '../viewmodels/useDefinitionListViewModel'
@@ -18,6 +20,9 @@ export function DefinitionListScreen() {
   const { chapterId = '' } = useParams()
   const vm = useDefinitionListViewModel(user.id, chapterId)
   const [creating, setCreating] = useState(false)
+  const [exercising, setExercising] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
   const { state } = vm
 
   if (state.status === 'LOADING') return <TopBar title="" backTo={Routes.home} />
@@ -29,6 +34,13 @@ export function DefinitionListScreen() {
         title={chapterTitle(state.chapter, state.number)}
         backTo={coursePath(state.course.id)}
         accentColor={toHexColor(state.course.color)}
+        actions={
+          state.definitions.length > 0 && (
+            <Button variant="text" onClick={() => setExercising(true)}>
+              Exercice
+            </Button>
+          )
+        }
       />
       <main className={styles.content}>
         {state.definitions.length === 0 && (
@@ -39,6 +51,16 @@ export function DefinitionListScreen() {
         ))}
       </main>
       <Fab label="Nouvelle définition" onClick={() => setCreating(true)} />
+      {exercising && (
+        <ExerciseDialog
+          definitions={state.definitions}
+          onStart={(ids) => {
+            const exerciseState: ExerciseState = { from: location.pathname }
+            void navigate(exercisePath(ids), { state: exerciseState })
+          }}
+          onDismiss={() => setExercising(false)}
+        />
+      )}
       {creating && (
         <NewDefinitionDialog onAdd={vm.addDefinition} onDismiss={() => setCreating(false)} />
       )}

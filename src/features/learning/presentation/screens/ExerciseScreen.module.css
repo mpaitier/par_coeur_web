@@ -1,0 +1,46 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px 48px;
+}
+
+.position {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.level {
+  margin: 0;
+  color: var(--rose);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.instruction {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.exercise {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.notFound {
+  margin: 48px 16px;
+  color: var(--on-surface-variant);
+  text-align: center;
+}

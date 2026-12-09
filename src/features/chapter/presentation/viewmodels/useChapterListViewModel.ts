@@ -48,6 +48,8 @@ export type ChapterListUiState =
       readonly deadlines: readonly Deadline[]
       // Not null while the user reorders the chapters, in the order being built
       readonly reorder: readonly Chapter[] | null
+      // Definitions of every chapter of the course, for the exercises
+      readonly definitions: readonly Definition[]
     }
 
 // Same as ChapterListViewModel on Android
@@ -98,6 +100,7 @@ export function useChapterListViewModel(userId: string, courseId: string) {
     const progress = chaptersProgress(definitions ?? [])
     const teacherNames = new Map(course.teachers.map((it) => [it.id, it.name]))
     const byId = new Map(ofCourse.map((it) => [it.id, it]))
+    const chapterIds = new Set(ofCourse.map((it) => it.id))
     return {
       status: 'READY',
       course,
@@ -111,6 +114,7 @@ export function useChapterListViewModel(userId: string, courseId: string) {
         }),
       })),
       deadlines: upcomingDeadlines(deadlines ?? [], courseId, today),
+      definitions: (definitions ?? []).filter((it) => chapterIds.has(it.chapterId)),
       reorder:
         reorderIds?.flatMap((id) => {
           const chapter = byId.get(id)
