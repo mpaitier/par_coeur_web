@@ -15,3 +15,14 @@ export function nextDeadlines(
   }
   return next
 }
+
+// Deadlines of one course from today on, the closest first
+export function upcomingDeadlines(
+  deadlines: readonly Deadline[],
+  courseId: string,
+  today: string,
+): Deadline[] {
+  return deadlines
+    .filter((it) => it.courseId === courseId && it.date >= today)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+}

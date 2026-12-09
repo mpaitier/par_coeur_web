@@ -17,13 +17,38 @@ export class ChapterRepositoryImpl implements ChapterRepository {
     return this.#store.getAll(userId)
   }
 
-  setTeachers(userId: string, chapterId: string, teacherIds: readonly string[]): Promise<void> {
+  addChapter(userId: string, chapter: Chapter): Promise<void> {
+    return this.#store.update(userId, (chapters) => [...chapters, chapter])
+  }
+
+  renameChapter(userId: string, id: string, title: string): Promise<void> {
+    return this.#change(userId, id, (chapter) => ({ ...chapter, title }))
+  }
+
+  reorderChapters(userId: string, orderedIds: readonly string[]): Promise<void> {
+    const positions = new Map(orderedIds.map((id, index) => [id, index + 1]))
     return this.#store.update(userId, (chapters) =>
-      chapters.map((chapter) => (chapter.id === chapterId ? { ...chapter, teacherIds } : chapter)),
+      chapters.map((chapter) => {
+        const position = positions.get(chapter.id)
+        return position === undefined || position === chapter.position
+          ? chapter
+          : { ...chapter, position }
+      }),
     )
   }
 
+  setTeachers(userId: string, chapterId: string, teacherIds: readonly string[]): Promise<void> {
+    return this.#change(userId, chapterId, (chapter) => ({ ...chapter, teacherIds }))
+  }
+
   deleteChapters(userId: string, ids: ReadonlySet<string>): Promise<void> {
+    if (ids.size === 0) return Promise.resolve()
     return this.#store.update(userId, (chapters) => chapters.filter((it) => !ids.has(it.id)))
+  }
+
+  #change(userId: string, id: string, transform: (chapter: Chapter) => Chapter): Promise<void> {
+    return this.#store.update(userId, (chapters) =>
+      chapters.map((chapter) => (chapter.id === id ? transform(chapter) : chapter)),
+    )
   }
 }
