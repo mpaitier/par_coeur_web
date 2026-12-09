@@ -4,6 +4,8 @@ import { SignInScreen } from '../features/auth/presentation/screens/SignInScreen
 import { SignUpScreen } from '../features/auth/presentation/screens/SignUpScreen'
 import { ChapterListScreen } from '../features/chapter/presentation/screens/ChapterListScreen'
 import { CourseListScreen } from '../features/course/presentation/screens/CourseListScreen'
+import { DefinitionDetailScreen } from '../features/definition/presentation/screens/DefinitionDetailScreen'
+import { DefinitionListScreen } from '../features/definition/presentation/screens/DefinitionListScreen'
 import { YearListScreen } from '../features/year/presentation/screens/YearListScreen'
 import { ProfileSetupOnly, RedirectIfSignedIn, RequireAuth, RequireProfile } from './guards'
 import { Routes } from './routes'
@@ -30,6 +32,8 @@ export const appRoutes: RouteObject[] = [
           { path: Routes.coursesOfPeriod, element: <CourseListScreen /> },
           { path: Routes.unplacedCourses, element: <CourseListScreen /> },
           { path: Routes.course, element: <ChapterListScreen /> },
+          { path: Routes.chapter, element: <DefinitionListScreen /> },
+          { path: Routes.definition, element: <DefinitionDetailScreen /> },
         ],
       },
     ],

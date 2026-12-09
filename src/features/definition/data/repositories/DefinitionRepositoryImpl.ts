@@ -18,7 +18,8 @@ function join(
   })
 }
 
-// Puts the two collections back together, like DefinitionWithProgressDataSource.kt
+// Puts the two collections back together, like DefinitionWithProgressDataSource.kt.
+// Like on Android, a progress document only exists once there is progress.
 export class DefinitionRepositoryImpl implements DefinitionRepository {
   readonly #texts: ListStore<DefinitionText>
   readonly #progress: ListStore<DefinitionProgress>
@@ -57,6 +58,17 @@ export class DefinitionRepositoryImpl implements DefinitionRepository {
       this.#progress.getAll(userId),
     ])
     return join(texts, progress)
+  }
+
+  addDefinition(userId: string, definition: Definition): Promise<void> {
+    const { level: _level, practiceDates: _dates, ...text } = definition
+    return this.#texts.update(userId, (texts) => [...texts, text])
+  }
+
+  updateDefinition(userId: string, id: string, term: string, content: string): Promise<void> {
+    return this.#texts.update(userId, (texts) =>
+      texts.map((text) => (text.id === id ? { ...text, term, content } : text)),
+    )
   }
 
   async deleteDefinitions(userId: string, ids: ReadonlySet<string>): Promise<void> {
