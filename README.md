@@ -5,6 +5,7 @@ Version web de [Par cœur](https://github.com/mpaitier/par_coeur), l'application
 ## Stack
 
 - React 19 et TypeScript 7, construits avec Vite
+- Firebase (Authentication et Firestore), le même projet que l'app Android
 - Tests avec Vitest et Testing Library
 - Style avec Prettier, lint avec oxlint
 
@@ -16,6 +17,31 @@ Node 22.12 minimum (la CI tourne sur Node 24, version notée dans `.nvmrc`).
 npm install
 npm run dev          # serveur local sur http://localhost:5173
 ```
+
+## Configuration Firebase
+
+Le site se connecte au projet Firebase `par-coeur-83`, le même que l'app Android. Sa configuration web vient d'un fichier `.env.local` qui n'est pas versionné :
+
+1. Dans la console Firebase, _Paramètres du projet > Vos applications_, ajouter une application Web (une seule fois pour le projet).
+2. Copier `.env.example` en `.env.local` et y reporter les valeurs affichées par la console.
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+Ces valeurs ne sont pas des secrets au sens strict (elles finissent dans le JavaScript servi au navigateur) : ce sont les règles Firestore, versionnées dans le dépôt Android, qui protègent les données. Elles restent hors du dépôt par cohérence avec `google-services.json` côté Android.
+
+## Déploiement
+
+Le site est hébergé sur Firebase Hosting, dans le même projet, à l'adresse <https://par-coeur-83.web.app>. Ce domaine et `localhost` sont autorisés d'office pour la connexion Google.
+
+```powershell
+npm install -g firebase-tools   # une seule fois
+firebase login                  # une seule fois
+npm run deploy                  # build puis mise en ligne
+```
+
+`firebase.json` renvoie toutes les adresses vers `index.html` pour que la navigation côté navigateur marche aussi après un rechargement de page. Les fichiers de `assets/`, dont le nom change à chaque build, sont mis en cache un an ; `index.html` est revérifié à chaque visite.
 
 ## Vérifications
 
