@@ -1,0 +1,44 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label {
+  font-size: 0.875rem;
+  color: var(--on-surface-variant);
+}
+
+.input {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--rose);
+  box-shadow: inset 0 0 0 1px var(--rose);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.support,
+.error {
+  font-size: 0.75rem;
+  padding: 0 16px;
+}
+
+.support {
+  color: var(--on-surface-variant);
+}
+
+.error {
+  color: var(--error);
+}

@@ -9,6 +9,26 @@ Version web de [Par cœur](https://github.com/mpaitier/par_coeur), l'application
 - Tests avec Vitest et Testing Library
 - Style avec Prettier, lint avec oxlint
 
+## Architecture
+
+Même organisation que l'app Android : clean architecture et MVVM, découpée par feature.
+
+```
+src
+├── core/            Firebase, injection de dépendances, thème, utilitaires
+├── navigation/      routes et gardes de connexion
+├── shared/          composants réutilisés par plusieurs features
+└── features/
+    └── <feature>/
+        ├── data/            datasources, models, mappers, repositories
+        ├── domain/          entities, interfaces des repositories, use cases
+        └── presentation/    components, screens, viewmodels
+```
+
+- Le dossier `domain` n'importe ni React ni Firebase.
+- Les viewmodels sont des hooks (`useSignInViewModel`) qui passent par les use cases.
+- Les repositories arrivent par un contexte React (`AppContainerContext`) : les tests donnent des faux à la place de Firebase.
+
 ## Lancer le projet
 
 Node 22.12 minimum (la CI tourne sur Node 24, version notée dans `.nvmrc`).

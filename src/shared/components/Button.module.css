@@ -1,0 +1,56 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    opacity 0.15s;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 2px;
+}
+
+.filled {
+  background: var(--rose);
+  color: var(--on-rose);
+}
+
+.filled:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--rose) 88%, var(--on-rose));
+}
+
+.outlined {
+  background: transparent;
+  color: var(--on-surface);
+  border: 1px solid var(--outline);
+}
+
+.outlined:hover:not(:disabled),
+.text:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--rose) 8%, transparent);
+}
+
+.text {
+  background: transparent;
+  color: var(--rose);
+  padding: 0 12px;
+}
+
+.fullWidth {
+  width: 100%;
+}

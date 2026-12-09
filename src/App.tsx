@@ -1,8 +1,18 @@
-// Placeholder until the first screens arrive
-export function App() {
+import { useState } from 'react'
+import { createBrowserRouter } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
+import { AppContainerContext, type AppContainer } from './core/di/AppContainer'
+import { SessionProvider } from './features/auth/presentation/viewmodels/SessionProvider'
+import { appRoutes } from './navigation/appRoutes'
+
+export function App({ container }: { readonly container: AppContainer }) {
+  // Created once, on the first render
+  const [router] = useState(() => createBrowserRouter(appRoutes))
   return (
-    <main style={{ display: 'grid', placeItems: 'center', minHeight: '100dvh' }}>
-      <h1>Par cœur</h1>
-    </main>
+    <AppContainerContext value={container}>
+      <SessionProvider>
+        <RouterProvider router={router} />
+      </SessionProvider>
+    </AppContainerContext>
   )
 }
