@@ -1,0 +1,29 @@
+.suggestions {
+  margin: -8px 0 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border-radius: var(--radius-medium);
+  background: var(--surface-container-high);
+}
+
+.suggestions li + li {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.suggestion {
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.suggestion:hover,
+.suggestion:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--rose) 8%, transparent);
+}

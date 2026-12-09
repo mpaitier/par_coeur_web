@@ -4,8 +4,8 @@ import { Button } from '../../../../shared/components/Button'
 import { TextField } from '../../../../shared/components/TextField'
 import { MIN_PASSWORD_LENGTH } from '../../domain/usecases/authValidation'
 import { AuthErrorMessage } from '../components/AuthErrorMessage'
-import { AuthLayout, OrDivider } from '../components/AuthLayout'
-import styles from '../components/AuthLayout.module.css'
+import { FormCard, OrDivider } from '../../../../shared/components/FormCard'
+import styles from '../../../../shared/components/FormCard.module.css'
 import { GoogleSignInButton } from '../components/GoogleSignInButton'
 import { useSignUpViewModel } from '../viewmodels/useSignUpViewModel'
 
@@ -14,7 +14,7 @@ export function SignUpScreen() {
     useSignUpViewModel()
 
   return (
-    <AuthLayout
+    <FormCard
       title="Créer un compte"
       onSubmit={() => void signUp()}
       footer={
@@ -58,6 +58,6 @@ export function SignUpScreen() {
       <Button type="submit" fullWidth disabled={state.isLoading}>
         Créer mon compte
       </Button>
-    </AuthLayout>
+    </FormCard>
   )
 }
