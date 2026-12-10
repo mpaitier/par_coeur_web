@@ -1,6 +1,7 @@
 .card {
   display: flex;
-  overflow: hidden;
+  /* No overflow: hidden, the menu of the year must be able to go past the
+     card; the stripe rounds its own corners instead */
   border-radius: var(--radius-medium);
   background: var(--surface-container-low);
 }
@@ -17,6 +18,7 @@
 .stripe {
   flex: none;
   width: 12px;
+  border-radius: var(--radius-medium) 0 0 var(--radius-medium);
 }
 
 .body {
