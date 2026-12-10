@@ -5,6 +5,7 @@ import { addDays } from '../../../../core/utils/dates'
 import { coursePath, Routes } from '../../../../navigation/routes'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { Fab } from '../../../../shared/components/Fab'
+import { FabStack } from '../../../../shared/components/FabStack'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { DEFAULT_DAYS_AHEAD } from '../../domain/entities/Deadline'
@@ -55,7 +56,9 @@ export function DeadlineListScreen() {
           />
         ))}
       </main>
-      <Fab label="Nouvelle échéance" onClick={() => setDialog({ kind: 'add' })} />
+      <FabStack>
+        <Fab label="Nouvelle échéance" onClick={() => setDialog({ kind: 'add' })} />
+      </FabStack>
       {dialog?.kind === 'add' && (
         <DeadlineDialog
           title="Nouvelle échéance"
