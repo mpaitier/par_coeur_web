@@ -1,3 +1,4 @@
+import { applyVisibility, type VisibilityChange } from '../../../../core/utils/visibility'
 import type { ListStore } from '../../../../core/storage/ListStore'
 import type { Chapter } from '../../domain/entities/Chapter'
 import type { ChapterRepository } from '../../domain/repositories/ChapterRepository'
@@ -39,6 +40,11 @@ export class ChapterRepositoryImpl implements ChapterRepository {
 
   setTeachers(userId: string, chapterId: string, teacherIds: readonly string[]): Promise<void> {
     return this.#change(userId, chapterId, (chapter) => ({ ...chapter, teacherIds }))
+  }
+
+  updateVisibility(userId: string, changes: readonly VisibilityChange[]): Promise<void> {
+    if (changes.length === 0) return Promise.resolve()
+    return this.#store.update(userId, (items) => applyVisibility(items, changes))
   }
 
   deleteChapters(userId: string, ids: ReadonlySet<string>): Promise<void> {

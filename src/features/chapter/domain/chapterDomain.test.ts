@@ -1,4 +1,10 @@
-import { testChapter, testCourse, testDeadline, testDefinitionText } from '../../../test/builders'
+import {
+  testChapter,
+  testCourse,
+  testDeadline,
+  testDefinitionText,
+  testLibraryEntry,
+} from '../../../test/builders'
 import { createTestRepositories, TEST_USER_ID as U } from '../../../test/renderApp'
 import { upcomingDeadlines } from '../../deadline/domain/usecases/NextDeadlines'
 import { chapterNumbers, chapterTitle, moveInOrder, sortChapters } from './usecases/ChapterOrder'
@@ -92,7 +98,7 @@ test('deleting a chapter deletes its definitions and leaves the deadlines', asyn
     chapters: [testChapter(), testChapter({ id: 'kept' })],
     definitions: [testDefinitionText(), testDefinitionText({ id: 'kept-def', chapterId: 'kept' })],
     deadlines: [testDeadline({ chapterIds: ['chapter-1', 'kept'] })],
-    library: [{ id: 'CHAPTER-chapter-1', type: 'CHAPTER', itemId: 'chapter-1' }],
+    library: [testLibraryEntry({ id: 'CHAPTER-chapter-1', type: 'CHAPTER', itemId: 'chapter-1' })],
   })
   await new DeleteChaptersUseCase(repositories).execute(U, new Set(['chapter-1']))
   expect((await repositories.chapterRepository.getChapters(U)).map((it) => it.id)).toEqual(['kept'])

@@ -1,6 +1,11 @@
+import {
+  useVisibilityActions,
+  visibilityActionLabel,
+} from '../../../library/presentation/viewmodels/useVisibilityActions'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { chapterTabPath, Routes } from '../../../../navigation/routes'
+import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
 import { Button } from '../../../../shared/components/Button'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { TopBar } from '../../../../shared/components/TopBar'
@@ -18,6 +23,7 @@ import styles from './FlashcardScreens.module.css'
 // delete. Same as FlashcardDetailScreen.kt.
 export function FlashcardDetailScreen() {
   const user = useCurrentUser()
+  const visibility = useVisibilityActions(user.id)
   const { flashcardId = '' } = useParams()
   const vm = useFlashcardDetailViewModel(user.id, flashcardId)
   const navigate = useNavigate()
@@ -48,9 +54,16 @@ export function FlashcardDetailScreen() {
             <Button variant="text" onClick={() => setEditing(true)}>
               Modifier
             </Button>
-            <Button variant="text" onClick={() => setDeleting(true)}>
-              Supprimer
-            </Button>
+            <ActionsMenu
+              label="Plus d’actions"
+              actions={[
+                {
+                  label: visibilityActionLabel(flashcard.isPublic),
+                  onSelect: () => visibility.setFlashcard(flashcard.id, !flashcard.isPublic),
+                },
+                { label: 'Supprimer', onSelect: () => setDeleting(true) },
+              ]}
+            />
           </>
         }
       />

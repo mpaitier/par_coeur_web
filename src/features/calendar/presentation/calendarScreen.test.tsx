@@ -9,6 +9,11 @@ beforeEach(() => {
 })
 afterEach(() => vi.useRealTimers())
 
+// The calendar draws more than a thousand days: looking for a button by its
+// name among all of them is slow in jsdom, so the search stays in one month
+const dayButton = async (month: string, name: string) =>
+  within(await screen.findByRole('region', { name: month })).findByRole('button', { name })
+
 const base = {
   user: testUser(),
   years: [testYear()],
@@ -23,10 +28,9 @@ test('the menu opens the calendar, where today is marked and the past is closed'
   const { user } = renderApp({ ...base, path: '/' })
   await user.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }))
   await user.click(screen.getByRole('link', { name: 'Calendrier' }))
-  const today = screen.getByRole('button', { name: 'mercredi 9 décembre 2026' })
+  const today = await dayButton('Décembre 2026', 'mercredi 9 décembre 2026')
   expect(today).toHaveAttribute('aria-current', 'date')
-  expect(screen.getByRole('button', { name: 'mardi 8 décembre 2026' })).toBeDisabled()
-  expect(screen.getByRole('region', { name: 'Décembre 2026' })).toBeInTheDocument()
+  expect(await dayButton('Décembre 2026', 'mardi 8 décembre 2026')).toBeDisabled()
 })
 
 test('a day with deadlines lists them, and one opens in edition', async () => {
@@ -38,9 +42,7 @@ test('a day with deadlines lists them, and one opens in edition', async () => {
       testDeadline({ id: 'd2', courseId: 'course-2', title: 'Oral', date: '2027-01-12' }),
     ],
   })
-  await user.click(
-    await screen.findByRole('button', { name: 'mardi 12 janvier 2027, 2 échéances' }),
-  )
+  await user.click(await dayButton('Janvier 2027', 'mardi 12 janvier 2027, 2 échéances'))
   const day = screen.getByRole('dialog', { name: 'Mardi 12 janvier 2027' })
   expect(within(day).getByText('• Diodes')).toBeInTheDocument()
   expect(within(day).getByText('Aucun chapitre associé')).toBeInTheDocument()
@@ -58,7 +60,7 @@ test('a day with deadlines lists them, and one opens in edition', async () => {
 
 test('a free day to come creates a deadline once a course is chosen', async () => {
   const { user, deadlineRepository } = renderApp({ ...base, path: '/calendar' })
-  await user.click(await screen.findByRole('button', { name: 'vendredi 18 décembre 2026' }))
+  await user.click(await dayButton('Décembre 2026', 'vendredi 18 décembre 2026'))
   const dialog = screen.getByRole('dialog', { name: 'Nouvelle échéance' })
   expect(within(dialog).getByLabelText('Date')).toHaveValue('2026-12-18')
   expect(within(dialog).getByText('Ce cours n’a pas encore de chapitre.')).toBeInTheDocument()
@@ -72,7 +74,7 @@ test('a free day to come creates a deadline once a course is chosen', async () =
   await user.click(create)
 
   expect(
-    await screen.findByRole('button', { name: 'vendredi 18 décembre 2026, 1 échéance' }),
+    await dayButton('Décembre 2026', 'vendredi 18 décembre 2026, 1 échéance'),
   ).toBeInTheDocument()
   expect(await deadlineRepository.getDeadlines(TEST_USER_ID)).toEqual([
     expect.objectContaining({
@@ -86,7 +88,7 @@ test('a free day to come creates a deadline once a course is chosen', async () =
 
 test('the floating button proposes a date a week ahead, and a single course is already chosen', async () => {
   const { user } = renderApp({ ...base, courses: [testCourse()], path: '/calendar' })
-  await user.click(await screen.findByRole('button', { name: 'Nouvelle échéance' }))
+  await user.click(await screen.findByText('Nouvelle échéance'))
   const dialog = screen.getByRole('dialog', { name: 'Nouvelle échéance' })
   expect(within(dialog).getByLabelText('Date')).toHaveValue('2026-12-16')
   expect(within(dialog).getByRole('button', { name: 'Électronique' })).toHaveAttribute(

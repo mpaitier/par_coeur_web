@@ -23,7 +23,8 @@ import {
   flashcardTextMapping,
 } from '../../features/flashcard/data/models/FlashcardModels'
 import { FlashcardRepositoryImpl } from '../../features/flashcard/data/repositories/FlashcardRepositoryImpl'
-import { libraryEntryRefMapping } from '../../features/library/data/models/LibraryEntryModel'
+import { libraryEntryMapping } from '../../features/library/data/models/LibraryEntryModel'
+import { FirestoreLibraryRepository } from '../../features/library/data/repositories/FirestoreLibraryRepository'
 import { LibraryEntryRepositoryImpl } from '../../features/library/data/repositories/LibraryEntryRepositoryImpl'
 import { LocalStorageSettingsRepository } from '../../features/settings/data/repositories/LocalStorageSettingsRepository'
 import { yearMapping } from '../../features/year/data/models/YearModel'
@@ -81,6 +82,13 @@ export function createFirebaseContainer(): AppContainer {
       ].map((name) => collection(firestore, name)),
       collection(firestore, USERS),
     ),
+    libraryRepository: new FirestoreLibraryRepository({
+      library: collection(firestore, LIBRARY),
+      courses: collection(firestore, COURSES),
+      chapters: collection(firestore, CHAPTERS),
+      definitions: collection(firestore, DEFINITIONS),
+      flashcards: collection(firestore, FLASHCARDS),
+    }),
     yearRepository: new YearRepositoryImpl(store(firestore, YEARS, yearMapping)),
     courseRepository: new CourseRepositoryImpl(store(firestore, COURSES, courseMapping)),
     chapterRepository: new ChapterRepositoryImpl(store(firestore, CHAPTERS, chapterMapping)),
@@ -94,7 +102,7 @@ export function createFirebaseContainer(): AppContainer {
     ),
     deadlineRepository: new DeadlineRepositoryImpl(store(firestore, DEADLINES, deadlineMapping)),
     libraryEntryRepository: new LibraryEntryRepositoryImpl(
-      store(firestore, LIBRARY, libraryEntryRefMapping),
+      store(firestore, LIBRARY, libraryEntryMapping),
     ),
     lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
     recentColorRepository: new LocalStorageRecentColorRepository(localStorage),

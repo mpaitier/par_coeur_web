@@ -28,5 +28,8 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     // Each test starts from fresh mocks
     restoreMocks: true,
+    // The screen tests click through several pages: 5 s is too short on a
+    // slower computer, or when every test file runs at the same time
+    testTimeout: 20_000,
   },
 })

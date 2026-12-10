@@ -1,3 +1,4 @@
+import type { LibraryEntry } from '../features/library/domain/entities/LibraryEntry'
 import type { Chapter } from '../features/chapter/domain/entities/Chapter'
 import type { Course } from '../features/course/domain/entities/Course'
 import type {
@@ -92,5 +93,25 @@ export const testFlashcardProgress = (
 ): FlashcardProgress => ({
   flashcardId: 'flashcard-1',
   reviews: [{ result: 'RIGHT', reviewedAt: 1 }],
+  ...overrides,
+})
+
+export const testLibraryEntry = (overrides: Partial<LibraryEntry> = {}): LibraryEntry => ({
+  id: 'course-course-1',
+  type: 'COURSE',
+  itemId: 'course-1',
+  title: 'Électronique',
+  courseName: '',
+  chapterTitle: '',
+  detail: '',
+  teachers: [],
+  school: 'ISEN',
+  promo: '2026',
+  author: 'Lucie',
+  level: 'FIRST',
+  naming: 'DEGREE',
+  periodType: 'SEMESTER',
+  period: 1,
+  keywords: [],
   ...overrides,
 })

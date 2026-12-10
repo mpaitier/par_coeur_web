@@ -1,3 +1,4 @@
+import { visibilityActionLabel } from '../../../library/presentation/viewmodels/useVisibilityActions'
 import { Link } from 'react-router'
 import { coursePath } from '../../../../navigation/routes'
 import { toHexColor } from '../../../../core/utils/color'
@@ -20,6 +21,7 @@ interface CourseCardProps {
   readonly onEdit: () => void
   readonly onTeachers: () => void
   readonly onMove: () => void
+  readonly onToggleVisibility: () => void
   readonly onDelete: () => void
 }
 
@@ -34,6 +36,7 @@ export function CourseCard({
   onEdit,
   onTeachers,
   onMove,
+  onToggleVisibility,
   onDelete,
 }: CourseCardProps) {
   return (
@@ -74,6 +77,7 @@ export function CourseCard({
             { label: 'Modifier', onSelect: onEdit },
             { label: 'Profs', onSelect: onTeachers },
             { label: 'Déplacer', onSelect: onMove },
+            { label: visibilityActionLabel(course.isPublic), onSelect: onToggleVisibility },
             { label: 'Supprimer', onSelect: onDelete },
           ]}
         />

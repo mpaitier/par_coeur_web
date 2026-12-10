@@ -10,6 +10,7 @@ import type { DeadlineRepository } from '../../features/deadline/domain/reposito
 import type { DefinitionRepository } from '../../features/definition/domain/repositories/DefinitionRepository'
 import type { FlashcardRepository } from '../../features/flashcard/domain/repositories/FlashcardRepository'
 import type { LibraryEntryRepository } from '../../features/library/domain/repositories/LibraryEntryRepository'
+import type { LibraryRepository } from '../../features/library/domain/repositories/LibraryRepository'
 import type { SettingsRepository } from '../../features/settings/domain/repositories/SettingsRepository'
 import type { LastPlaceRepository } from '../../features/year/domain/repositories/LastPlaceRepository'
 import type { YearRepository } from '../../features/year/domain/repositories/YearRepository'
@@ -29,6 +30,8 @@ export interface AppContainer {
   readonly flashcardRepository: FlashcardRepository
   readonly deadlineRepository: DeadlineRepository
   readonly libraryEntryRepository: LibraryEntryRepository
+  // What the other users shared
+  readonly libraryRepository: LibraryRepository
   readonly lastPlaceRepository: LastPlaceRepository
   readonly recentColorRepository: RecentColorRepository
   readonly settingsRepository: SettingsRepository

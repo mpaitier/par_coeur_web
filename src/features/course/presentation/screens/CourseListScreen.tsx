@@ -1,3 +1,4 @@
+import { useVisibilityActions } from '../../../library/presentation/viewmodels/useVisibilityActions'
 import { useEffect, useMemo, useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { useAppContainer } from '../../../../core/di/AppContainer'
@@ -25,11 +26,13 @@ type OpenDialog =
   | { readonly kind: 'teachers'; readonly courseId: string; readonly justCreated: boolean }
   | { readonly kind: 'move'; readonly courseId: string }
   | { readonly kind: 'delete'; readonly courseId: string }
+  | { readonly kind: 'publish'; readonly courseId: string }
 
 // Courses of a period (or of no year), like CourseListScreen.kt. The courses
 // of no year are only moved away: no creation there.
 export function CourseListScreen() {
   const user = useCurrentUser()
+  const visibility = useVisibilityActions(user.id)
   const { lastPlaceRepository } = useAppContainer()
   const { yearId, period } = useParams()
   const place = useMemo<YearPlace>(
@@ -81,6 +84,12 @@ export function CourseListScreen() {
               setDialog({ kind: 'teachers', courseId: item.course.id, justCreated: false })
             }
             onMove={() => setDialog({ kind: 'move', courseId: item.course.id })}
+            // Sharing asks first; taking out of the library does not
+            onToggleVisibility={() =>
+              item.course.isPublic
+                ? visibility.setCourse(item.course.id, false)
+                : setDialog({ kind: 'publish', courseId: item.course.id })
+            }
             onDelete={() => setDialog({ kind: 'delete', courseId: item.course.id })}
           />
         ))}
@@ -145,6 +154,18 @@ export function CourseListScreen() {
           onConfirm={(target) => {
             setDialog(null)
             void vm.moveCourse(dialogCourse.id, target)
+          }}
+          onDismiss={() => setDialog(null)}
+        />
+      )}
+      {dialog?.kind === 'publish' && dialogCourse && (
+        <ConfirmDialog
+          title="Partager ce cours ?"
+          message={`« ${dialogCourse.name} » sera visible dans la librairie par les autres utilisateurs, avec ses chapitres, définitions et flashcards sauf ceux rendus privés. La progression et les échéances restent privées.`}
+          confirmLabel="Rendre public"
+          onConfirm={() => {
+            setDialog(null)
+            visibility.setCourse(dialogCourse.id, true)
           }}
           onDismiss={() => setDialog(null)}
         />

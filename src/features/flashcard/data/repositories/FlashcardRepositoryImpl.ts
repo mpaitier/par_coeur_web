@@ -1,3 +1,4 @@
+import { applyVisibility, type VisibilityChange } from '../../../../core/utils/visibility'
 import type { ListStore } from '../../../../core/storage/ListStore'
 import type { Flashcard, FlashcardResult } from '../../domain/entities/Flashcard'
 import type { FlashcardRepository } from '../../domain/repositories/FlashcardRepository'
@@ -56,6 +57,11 @@ export class FlashcardRepositoryImpl implements FlashcardRepository {
   addFlashcard(userId: string, flashcard: Flashcard): Promise<void> {
     const { reviews: _reviews, ...text } = flashcard
     return this.#texts.update(userId, (texts) => [...texts, text])
+  }
+
+  updateVisibility(userId: string, changes: readonly VisibilityChange[]): Promise<void> {
+    if (changes.length === 0) return Promise.resolve()
+    return this.#texts.update(userId, (items) => applyVisibility(items, changes))
   }
 
   updateFlashcard(userId: string, id: string, question: string, answer: string): Promise<void> {

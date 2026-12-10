@@ -1,3 +1,4 @@
+import type { VisibilityChange } from '../../../../core/utils/visibility'
 import type { Chapter } from '../entities/Chapter'
 
 export interface ChapterRepository {
@@ -10,5 +11,6 @@ export interface ChapterRepository {
   reorderChapters(userId: string, orderedIds: readonly string[]): Promise<void>
   // Replaces the teachers of the chapter
   setTeachers(userId: string, chapterId: string, teacherIds: readonly string[]): Promise<void>
+  updateVisibility(userId: string, changes: readonly VisibilityChange[]): Promise<void>
   deleteChapters(userId: string, ids: ReadonlySet<string>): Promise<void>
 }

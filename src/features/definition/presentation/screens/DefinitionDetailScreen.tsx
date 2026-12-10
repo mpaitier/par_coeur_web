@@ -1,3 +1,7 @@
+import {
+  useVisibilityActions,
+  visibilityActionLabel,
+} from '../../../library/presentation/viewmodels/useVisibilityActions'
 import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import {
@@ -6,6 +10,7 @@ import {
   Routes,
   type ExerciseState,
 } from '../../../../navigation/routes'
+import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
 import { Button } from '../../../../shared/components/Button'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { TopBar } from '../../../../shared/components/TopBar'
@@ -32,6 +37,7 @@ interface Draft {
 // delete, and the exercise of its next step. Same as DefinitionDetailScreen.kt.
 export function DefinitionDetailScreen() {
   const user = useCurrentUser()
+  const visibility = useVisibilityActions(user.id)
   const { definitionId = '' } = useParams()
   const vm = useDefinitionDetailViewModel(user.id, definitionId)
   const navigate = useNavigate()
@@ -69,9 +75,16 @@ export function DefinitionDetailScreen() {
               >
                 Modifier
               </Button>
-              <Button variant="text" onClick={() => setDeleting(true)}>
-                Supprimer
-              </Button>
+              <ActionsMenu
+                label="Plus d’actions"
+                actions={[
+                  {
+                    label: visibilityActionLabel(definition.isPublic),
+                    onSelect: () => visibility.setDefinition(definition.id, !definition.isPublic),
+                  },
+                  { label: 'Supprimer', onSelect: () => setDeleting(true) },
+                ]}
+              />
             </>
           )
         }

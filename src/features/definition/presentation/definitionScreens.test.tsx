@@ -106,7 +106,8 @@ test('a deleted definition goes back to its chapter', async () => {
     path: '/definitions/definition-1',
     definitions: [testDefinitionText()],
   })
-  await user.click(await screen.findByRole('button', { name: 'Supprimer' }))
+  await user.click(await screen.findByRole('button', { name: 'Plus d’actions' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Supprimer' }))
   await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Supprimer' }))
   expect(await screen.findByText('Aucune définition dans ce chapitre.')).toBeInTheDocument()
   expect(await definitionRepository.getDefinitions(TEST_USER_ID)).toEqual([])
