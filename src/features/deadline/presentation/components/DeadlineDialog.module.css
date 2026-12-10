@@ -1,0 +1,102 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--rose);
+  font-weight: 500;
+}
+
+.count {
+  color: var(--on-surface-variant);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.hint {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: var(--radius-medium);
+  background: var(--surface-container-lowest);
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.checkRow:has(input:checked) {
+  background: var(--rose-container);
+  color: var(--on-rose-container);
+}
+
+.checkRow input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--rose);
+}
+
+.reminders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reminder {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 14px;
+  border-radius: 999px;
+  background: var(--secondary-container, var(--surface-container-high));
+  font-weight: 500;
+}
+
+.remove {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: var(--surface-container);
+}
+
+.reminderInput {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.reminderInput > :first-child {
+  flex: 1;
+  min-width: 0;
+}

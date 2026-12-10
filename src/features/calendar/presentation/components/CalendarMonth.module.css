@@ -1,0 +1,70 @@
+.month {
+  padding-bottom: 8px;
+}
+
+/* The name of the month stays pinned at the top while it scrolls */
+.title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 12px 8px 8px;
+  background: var(--surface);
+  color: var(--rose);
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.day {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--outline-variant);
+  border-radius: 12px;
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+.day:hover:not(:disabled) {
+  border-color: var(--rose);
+}
+
+.day:disabled {
+  cursor: default;
+}
+
+.past {
+  background: var(--surface-container-high);
+  color: color-mix(in srgb, var(--on-surface) 80%, transparent);
+}
+
+.past.busy .bands {
+  opacity: 0.4;
+}
+
+.today {
+  border: 2px solid var(--rose);
+}
+
+.bands {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.bands > span {
+  flex: 1;
+}
+
+.number {
+  position: relative;
+}

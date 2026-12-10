@@ -17,6 +17,16 @@ export class DeadlineRepositoryImpl implements DeadlineRepository {
     return this.#store.getAll(userId)
   }
 
+  addDeadline(userId: string, deadline: Deadline): Promise<void> {
+    return this.#store.update(userId, (deadlines) => [...deadlines, deadline])
+  }
+
+  updateDeadline(userId: string, deadline: Deadline): Promise<void> {
+    return this.#store.update(userId, (deadlines) =>
+      deadlines.map((it) => (it.id === deadline.id ? deadline : it)),
+    )
+  }
+
   deleteDeadlines(userId: string, ids: ReadonlySet<string>): Promise<void> {
     if (ids.size === 0) return Promise.resolve()
     return this.#store.update(userId, (deadlines) => deadlines.filter((it) => !ids.has(it.id)))

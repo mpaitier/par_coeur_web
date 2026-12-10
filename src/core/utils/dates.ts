@@ -24,3 +24,24 @@ export function countdownLabel(date: string, today: string): string {
   if (days === 1) return 'Demain'
   return `J-${days}`
 }
+
+// The ISO date a number of days later (or earlier when negative)
+export function addDays(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MILLIS).toISOString().slice(0, 10)
+}
+
+const fullDate = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+// "mardi 12 janvier 2027", like the full date formatter on Android
+export const fullDateLabel = (date: string): string =>
+  fullDate.format(new Date(`${date}T00:00:00Z`))
+
+// Same with a capital letter, at the start of a title
+export const capitalize = (text: string): string =>
+  text.charAt(0).toLocaleUpperCase('fr-FR') + text.slice(1)

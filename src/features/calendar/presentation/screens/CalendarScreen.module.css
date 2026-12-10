@@ -1,0 +1,33 @@
+/* The page itself does not scroll: the months do, under the week days */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.calendar {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 720px;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.weekDays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  padding: 8px 0 4px;
+  color: var(--rose);
+  font-weight: 500;
+  text-align: center;
+}
+
+.months {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 96px;
+}

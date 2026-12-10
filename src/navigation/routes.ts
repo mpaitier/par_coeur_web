@@ -11,6 +11,8 @@ export const Routes = {
   unplacedCourses: '/unplaced',
   // A course and its chapters
   course: '/courses/:courseId',
+  courseDeadlines: '/courses/:courseId/deadlines',
+  calendar: '/calendar',
   // A chapter and its definitions
   chapter: '/chapters/:chapterId',
   definition: '/definitions/:definitionId',
@@ -27,6 +29,8 @@ export const coursesPath = (place: YearPlace): string =>
     : `/years/${encodeURIComponent(place.yearId)}/${place.period}`
 
 export const coursePath = (courseId: string): string => `/courses/${encodeURIComponent(courseId)}`
+
+export const courseDeadlinesPath = (courseId: string): string => `${coursePath(courseId)}/deadlines`
 
 export const chapterPath = (chapterId: string): string =>
   `/chapters/${encodeURIComponent(chapterId)}`

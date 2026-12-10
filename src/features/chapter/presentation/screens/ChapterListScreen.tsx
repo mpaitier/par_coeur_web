@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { toHexColor } from '../../../../core/utils/color'
 import {
+  courseDeadlinesPath,
   coursesPath,
   exercisePath,
   flashcardTrainingPath,
@@ -9,7 +10,7 @@ import {
   type ExerciseState,
 } from '../../../../navigation/routes'
 import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
-import { Button } from '../../../../shared/components/Button'
+import { Button, ButtonLink } from '../../../../shared/components/Button'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { Fab } from '../../../../shared/components/Fab'
 import { TopBar } from '../../../../shared/components/TopBar'
@@ -81,6 +82,7 @@ export function ChapterListScreen() {
                   Exercice
                 </Button>
               )}
+              <ButtonLink to={courseDeadlinesPath(course.id)}>Échéances</ButtonLink>
               <Button variant="text" onClick={() => setDialog({ kind: 'courseTeachers' })}>
                 Profs du cours
               </Button>

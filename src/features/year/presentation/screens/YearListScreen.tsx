@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useAppContainer } from '../../../../core/di/AppContainer'
 import { coursesPath, Routes } from '../../../../navigation/routes'
-import { Button } from '../../../../shared/components/Button'
+import { Button, ButtonLink } from '../../../../shared/components/Button'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { Fab } from '../../../../shared/components/Fab'
 import { TopBar } from '../../../../shared/components/TopBar'
@@ -58,9 +58,15 @@ export function YearListScreen() {
       <TopBar
         title={<span className={styles.logo}>Par cœur</span>}
         actions={
-          <Button variant="text" onClick={() => void new SignOutUseCase(authRepository).execute()}>
-            Se déconnecter
-          </Button>
+          <>
+            <ButtonLink to={Routes.calendar}>Calendrier</ButtonLink>
+            <Button
+              variant="text"
+              onClick={() => void new SignOutUseCase(authRepository).execute()}
+            >
+              Se déconnecter
+            </Button>
+          </>
         }
       />
       <main className={styles.content}>
