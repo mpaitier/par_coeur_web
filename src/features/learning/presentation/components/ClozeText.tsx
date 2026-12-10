@@ -8,8 +8,9 @@ interface ClozeTextProps {
   readonly placedWords: ReadonlyMap<number, string>
   readonly selectedBlank: number | null
   // null until checked; then each blank turns green or red, and a wrong blank
-  // shows the expected word
+  // shows the answer given, struck through, next to the expected word
   readonly correctBlanks: ReadonlySet<number> | null
+  readonly givenAnswers: ReadonlyMap<number, string>
   readonly onBlankClick: (index: number) => void
   readonly onAnswerChange: (index: number, text: string) => void
 }
@@ -23,6 +24,7 @@ export function ClozeText({
   placedWords,
   selectedBlank,
   correctBlanks,
+  givenAnswers,
   onBlankClick,
   onAnswerChange,
 }: ClozeTextProps) {
@@ -32,12 +34,26 @@ export function ClozeText({
         if (part.type === 'TEXT') return <span key={position}>{part.text}</span>
         const result = correctBlanks === null ? null : correctBlanks.has(part.index)
         const label = `Trou ${part.index + 1}`
-        if (result === false || (result === true && kind === 'PLACE_WORDS')) {
+        if (result === false) {
+          const given = givenAnswers.get(part.index) ?? ''
           return (
             <span
               key={position}
-              className={result ? styles.right : styles.wrong}
-              aria-label={`${label} : ${result ? 'juste' : 'faux'}, ${part.answer}`}
+              className={styles.wrongAnswer}
+              aria-label={`${label} : faux, ${given} au lieu de ${part.answer}`}
+            >
+              <del>{given}</del>
+              {' → '}
+              {part.answer}
+            </span>
+          )
+        }
+        if (result === true && kind === 'PLACE_WORDS') {
+          return (
+            <span
+              key={position}
+              className={styles.right}
+              aria-label={`${label} : juste, ${part.answer}`}
             >
               {part.answer}
             </span>

@@ -97,3 +97,22 @@
 .outcomeTerm {
   font-weight: 500;
 }
+
+.panel p {
+  margin: 0;
+}
+
+/* Wrong typed answers: wrong on the left, try again in the middle, right on the right */
+.verdict {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.wrongButton {
+  color: var(--error);
+}
+
+.rightButton {
+  color: #2e7d32;
+}
