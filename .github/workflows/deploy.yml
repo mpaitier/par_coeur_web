@@ -5,8 +5,9 @@
 # À configurer une fois dans GitHub (Settings > Secrets and variables > Actions) :
 # - secret FIREBASE_SERVICE_ACCOUNT_PAR_COEUR_83 : clé JSON d'un compte de
 #   service autorisé à déployer (créée par `firebase init hosting:github`) ;
-# - variables VITE_FIREBASE_* : les mêmes valeurs que .env.local. Ce ne sont
-#   pas des secrets, elles finissent dans le JavaScript servi au navigateur.
+# - VITE_FIREBASE_* : les mêmes valeurs que .env.local, en variables ou en
+#   secrets (les deux marchent). Ce ne sont pas vraiment des secrets : elles
+#   finissent dans le JavaScript servi au navigateur.
 name: Déploiement
 
 on:
@@ -38,6 +39,14 @@ jobs:
     environment:
       name: production
       url: https://par-coeur-83.web.app
+    # Configuration Firebase du build, en variables ou en secrets du même nom
+    env:
+      VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY || secrets.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN || secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+      VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID || secrets.VITE_FIREBASE_PROJECT_ID }}
+      VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID || secrets.VITE_FIREBASE_APP_ID }}
+      VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET || secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+      VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID || secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
 
     steps:
       # Le commit exact que la CI a vérifié, pas le dernier de main
@@ -55,20 +64,21 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
+      # Un build sans configuration planterait au chargement de la page : mieux
+      # vaut échouer ici que mettre en ligne un site blanc
+      - name: Vérifier la configuration Firebase
+        run: |
+          missing=""
+          for name in VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_APP_ID; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Configuration Firebase manquante :$missing (Settings > Secrets and variables > Actions)"
+            exit 1
+          fi
+
       - name: Build
         run: npx vite build
-        env:
-          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
-          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
-          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
-          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
-          VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
-          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
-
-      # Un build sans configuration planterait au chargement de la page :
-      # mieux vaut échouer ici que mettre en ligne un site blanc
-      - name: Vérifier la configuration Firebase
-        run: grep -q "${{ vars.VITE_FIREBASE_PROJECT_ID }}" -r dist/assets
 
       - name: Mettre en ligne
         uses: FirebaseExtended/action-hosting-deploy@v0

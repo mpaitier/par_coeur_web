@@ -60,7 +60,7 @@ Chaque fusion dans `main` met le site en ligne : quand la CI réussit sur `main`
 Configuration, une seule fois :
 
 1. `npx firebase-tools init hosting:github` depuis le dossier du projet : la commande crée un compte de service et l'enregistre dans le dépôt comme secret `FIREBASE_SERVICE_ACCOUNT_PAR_COEUR_83`. Répondre non aux questions sur les workflows ; si elle écrit quand même des fichiers `firebase-hosting-*.yml` dans `.github/workflows`, les supprimer (ce dépôt a déjà le sien).
-2. Dans GitHub, Settings > Secrets and variables > Actions > Variables : créer les variables `VITE_FIREBASE_*` avec les valeurs de `.env.local`.
+2. Dans GitHub, Settings > Secrets and variables > Actions : créer les `VITE_FIREBASE_*` avec les valeurs de `.env.local`, en variables ou en secrets (le workflow lit les deux).
 
 Mise en ligne à la main depuis le poste, au besoin :
 
