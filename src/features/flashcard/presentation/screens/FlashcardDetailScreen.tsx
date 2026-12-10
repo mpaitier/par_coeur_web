@@ -4,8 +4,14 @@ import {
   visibilityActionLabel,
 } from '../../../library/presentation/viewmodels/useVisibilityActions'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
-import { chapterTabPath, Routes } from '../../../../navigation/routes'
+import { useLocation, useNavigate, useParams } from 'react-router'
+import {
+  chapterTabPath,
+  flashcardTrainingPath,
+  Routes,
+  type ExerciseState,
+} from '../../../../navigation/routes'
+import { Button } from '../../../../shared/components/Button'
 import { IconButton } from '../../../../shared/components/IconButton'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { TopBar } from '../../../../shared/components/TopBar'
@@ -27,6 +33,7 @@ export function FlashcardDetailScreen() {
   const { flashcardId = '' } = useParams()
   const vm = useFlashcardDetailViewModel(user.id, flashcardId)
   const navigate = useNavigate()
+  const location = useLocation()
   const [flipped, setFlipped] = useState(false)
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -62,41 +69,58 @@ export function FlashcardDetailScreen() {
         }
       />
       <main className={styles.content}>
-        <button
-          type="button"
-          className={styles.cardButton}
-          aria-label={
-            flipped
-              ? 'Cliquer sur la carte pour la masquer'
-              : 'Cliquer sur la carte pour afficher la réponse'
-          }
-          onClick={() => setFlipped((value) => !value)}
-        >
-          <BigFlashcard
-            flipped={flipped}
-            front={
-              <>
-                <span className={styles.side}>Question</span>
-                <p className={styles.cardText}>{flashcard.question}</p>
-              </>
+        <div className={styles.cardWrap}>
+          <button
+            type="button"
+            className={styles.cardButton}
+            aria-label={
+              flipped
+                ? 'Cliquer sur la carte pour la masquer'
+                : 'Cliquer sur la carte pour afficher la réponse'
             }
-            back={
-              <>
-                <span className={styles.side}>Réponse</span>
-                <p className={styles.cardText}>{flashcard.answer}</p>
-              </>
-            }
+            onClick={() => setFlipped((value) => !value)}
+          >
+            <BigFlashcard
+              flipped={flipped}
+              front={
+                <>
+                  <span className={styles.side}>Question</span>
+                  <p className={styles.cardText}>{flashcard.question}</p>
+                </>
+              }
+              back={
+                <>
+                  <span className={styles.side}>Réponse</span>
+                  <p className={styles.cardText}>{flashcard.answer}</p>
+                </>
+              }
+            />
+          </button>
+          <IconButton
+            icon="flip"
+            label={flipped ? 'Revenir à la question' : 'Retourner la carte'}
+            className={styles.cardFlip}
+            onClick={() => setFlipped((value) => !value)}
           />
-        </button>
+        </div>
         <p className={styles.hint}>
           {flipped
             ? 'Cliquer sur la carte pour la masquer'
             : 'Cliquer sur la carte pour afficher la réponse'}
         </p>
-        <section className={styles.history} aria-label="Historique">
-          <FlashcardHistory results={recentResults(flashcard)} />
+        <section className={styles.detailHistory} aria-label="Historique">
+          <FlashcardHistory results={recentResults(flashcard)} stretch />
           <span className={styles.meta}>{lastPracticeLabel(lastReviewedAt(flashcard))}</span>
         </section>
+        <Button
+          className={styles.practiceButton}
+          onClick={() => {
+            const exerciseState: ExerciseState = { from: location.pathname }
+            void navigate(flashcardTrainingPath([flashcard.id]), { state: exerciseState })
+          }}
+        >
+          S’exercer
+        </Button>
         <VisibilityLabel isShared={flashcard.isShared} isPublic={flashcard.isPublic} />
       </main>
       {editing && (

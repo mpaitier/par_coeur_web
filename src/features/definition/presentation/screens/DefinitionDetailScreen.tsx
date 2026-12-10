@@ -120,12 +120,12 @@ export function DefinitionDetailScreen() {
               onToggle={() => setRevealed((value) => !value)}
             />
             <section className={styles.level} aria-label="Apprentissage">
-              <LevelTimeline level={definition.level} />
+              <LevelTimeline level={definition.level} stretch />
               <p className={styles.levelLabel}>{levelLabel(definition.level)}</p>
               <p className={styles.practice}>{lastPracticeLabel(lastPracticedAt(definition))}</p>
             </section>
             <Button
-              fullWidth
+              className={styles.practiceButton}
               onClick={() => {
                 const exerciseState: ExerciseState = { from: location.pathname }
                 void navigate(exercisePath([definition.id]), { state: exerciseState })

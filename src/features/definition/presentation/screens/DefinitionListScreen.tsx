@@ -78,9 +78,11 @@ export function DefinitionListScreen() {
           {state.definitions.length === 0 && (
             <p className={styles.empty}>Aucune définition dans ce chapitre.</p>
           )}
-          {state.definitions.map((definition) => (
-            <DefinitionCard key={definition.id} definition={definition} />
-          ))}
+          <div className={styles.columns}>
+            {state.definitions.map((definition) => (
+              <DefinitionCard key={definition.id} definition={definition} />
+            ))}
+          </div>
         </main>
       ) : (
         <main className={styles.content} role="tabpanel" aria-label="Flashcards">

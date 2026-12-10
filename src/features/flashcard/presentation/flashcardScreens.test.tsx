@@ -88,6 +88,38 @@ test('a flashcard opens in full size, turns over, and goes back to the tab once 
   expect(await flashcardRepository.getFlashcards(TEST_USER_ID)).toEqual([])
 })
 
+test('the flip button of a card in the grid turns it to the answer, and back', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/chapters/chapter-1?tab=flashcards',
+    flashcards: [testFlashcardText()],
+  })
+  const card = await screen.findByRole('article', { name: 'Unité de la tension ?' })
+  await user.click(within(card).getByRole('button', { name: 'Retourner la carte' }))
+  expect(within(card).getByRole('link', { name: 'Le volt' })).toBeInTheDocument()
+  expect(within(card).queryByRole('link', { name: 'Unité de la tension ?' })).toBeNull()
+
+  await user.click(within(card).getByRole('button', { name: 'Revenir à la question' }))
+  expect(within(card).getByRole('link', { name: 'Unité de la tension ?' })).toBeInTheDocument()
+})
+
+test('a flashcard page turns with its button, and starts an exercise on that card', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/flashcards/flashcard-1',
+    flashcards: [testFlashcardText()],
+  })
+  await user.click(await screen.findByRole('button', { name: 'Retourner la carte' }))
+  expect(
+    screen.getByRole('button', { name: 'Cliquer sur la carte pour la masquer' }),
+  ).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'S’exercer' }))
+  expect(await screen.findByLabelText('Ma réponse')).toBeInTheDocument()
+  expect(window.location.pathname).toBe('/flashcard-training')
+  expect(window.location.search).toContain('ids=flashcard-1')
+})
+
 test('an exact answer only gets "Oui" and is recorded right', async () => {
   const { user, stores } = renderApp({
     ...base,
