@@ -58,6 +58,8 @@ test('a new account with a username lands on the home', async () => {
 
 test('a signed-in user skips the sign in, and can sign out', async () => {
   const { user } = renderApp({ path: '/sign-in', user: testUser() })
-  await user.click(await screen.findByRole('button', { name: 'Se déconnecter' }))
+  await user.click(await screen.findByRole('link', { name: 'Paramètres' }))
+  await user.click(screen.getByRole('tab', { name: 'Compte' }))
+  await user.click(screen.getByRole('button', { name: 'Se déconnecter' }))
   expect(await screen.findByRole('button', { name: 'Se connecter' })).toBeInTheDocument()
 })

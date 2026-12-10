@@ -1,0 +1,72 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-medium);
+  background: var(--surface-container-low);
+}
+
+.title {
+  margin: 0;
+  color: var(--rose);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.info {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.value {
+  margin: 0;
+}
+
+.success {
+  margin: 0;
+  color: var(--rose);
+  font-size: 0.875rem;
+}
+
+.error {
+  margin: 0;
+  color: var(--error);
+  font-size: 0.875rem;
+}
+
+.danger {
+  align-self: flex-start;
+  color: var(--error);
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  background: var(--rose-container);
+  color: var(--on-rose-container);
+}
+
+.choice input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--rose);
+}

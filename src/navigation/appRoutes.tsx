@@ -12,6 +12,7 @@ import { DefinitionListScreen } from '../features/definition/presentation/screen
 import { FlashcardDetailScreen } from '../features/flashcard/presentation/screens/FlashcardDetailScreen'
 import { FlashcardTrainingScreen } from '../features/flashcard/presentation/screens/FlashcardTrainingScreen'
 import { ExerciseScreen } from '../features/learning/presentation/screens/ExerciseScreen'
+import { SettingsScreen } from '../features/settings/presentation/screens/SettingsScreen'
 import { YearListScreen } from '../features/year/presentation/screens/YearListScreen'
 import { ProfileSetupOnly, RedirectIfSignedIn, RequireAuth, RequireProfile } from './guards'
 import { Routes } from './routes'
@@ -36,6 +37,7 @@ export const appRoutes: RouteObject[] = [
         children: [
           { path: Routes.home, element: <YearListScreen /> },
           { path: Routes.calendar, element: <CalendarScreen /> },
+          { path: Routes.settings, element: <SettingsScreen /> },
           { path: Routes.coursesOfPeriod, element: <CourseListScreen /> },
           { path: Routes.unplacedCourses, element: <CourseListScreen /> },
           {

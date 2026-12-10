@@ -2,11 +2,10 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useAppContainer } from '../../../../core/di/AppContainer'
 import { coursesPath, Routes } from '../../../../navigation/routes'
-import { Button, ButtonLink } from '../../../../shared/components/Button'
+import { ButtonLink } from '../../../../shared/components/Button'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { Fab } from '../../../../shared/components/Fab'
 import { TopBar } from '../../../../shared/components/TopBar'
-import { SignOutUseCase } from '../../../auth/domain/usecases/SignOutUseCase'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { UNPLACED } from '../../domain/entities/StudyYear'
 import { LastPlaceUseCases } from '../../domain/usecases/LastPlaceUseCases'
@@ -26,7 +25,7 @@ type OpenDialog =
 // one opens its courses.
 export function YearListScreen() {
   const user = useCurrentUser()
-  const { authRepository, lastPlaceRepository } = useAppContainer()
+  const { lastPlaceRepository } = useAppContainer()
   const { state, recentColors, nextColor, addYear, updateYear, deleteYear } = useYearListViewModel(
     user.id,
   )
@@ -60,12 +59,7 @@ export function YearListScreen() {
         actions={
           <>
             <ButtonLink to={Routes.calendar}>Calendrier</ButtonLink>
-            <Button
-              variant="text"
-              onClick={() => void new SignOutUseCase(authRepository).execute()}
-            >
-              Se déconnecter
-            </Button>
+            <ButtonLink to={Routes.settings}>Paramètres</ButtonLink>
           </>
         }
       />

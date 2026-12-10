@@ -13,6 +13,7 @@ export const Routes = {
   course: '/courses/:courseId',
   courseDeadlines: '/courses/:courseId/deadlines',
   calendar: '/calendar',
+  settings: '/settings',
   // A chapter and its definitions
   chapter: '/chapters/:chapterId',
   definition: '/definitions/:definitionId',
