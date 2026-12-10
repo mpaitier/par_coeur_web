@@ -1,5 +1,4 @@
 import { useSearchParams } from 'react-router'
-import { MainMenu } from '../../../../navigation/MainMenu'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { AccountTab } from '../../../account/presentation/components/AccountTab'
 import { ProfileTab } from '../../../account/presentation/components/ProfileTab'
@@ -22,7 +21,7 @@ export function SettingsScreen() {
   const label = TABS.find((it) => it.id === tab)?.label ?? ''
   return (
     <>
-      <TopBar title="Paramètres" leading={<MainMenu current="settings" />} />
+      <TopBar title="Paramètres" />
       <div className={styles.tabs} role="tablist" aria-label="Paramètres">
         {TABS.map((it) => (
           <button

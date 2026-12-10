@@ -1,24 +1,27 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import styles from './TopBar.module.css'
+import { useTopBarMenu } from './topBarMenu'
 
 interface TopBarProps {
   readonly title: ReactNode
   // Where the back arrow goes; no arrow without it
   readonly backTo?: string
-  // In place of the arrow on the main screens: the navigation menu
-  readonly leading?: ReactNode
   readonly actions?: ReactNode
   // A colored line under the bar, like the course themes on Android
   readonly accentColor?: string
 }
 
-export function TopBar({ title, backTo, leading, actions, accentColor }: TopBarProps) {
+// The navigation menu comes first on every signed-in screen, then the back
+// arrow on the screens that have one
+export function TopBar({ title, backTo, actions, accentColor }: TopBarProps) {
+  const menu = useTopBarMenu()
   return (
     <header
       className={styles.bar}
       style={accentColor ? { borderBottomColor: accentColor } : undefined}
     >
+      {menu}
       {backTo && (
         <Link to={backTo} className={styles.back} aria-label="Retour">
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
@@ -29,7 +32,6 @@ export function TopBar({ title, backTo, leading, actions, accentColor }: TopBarP
           </svg>
         </Link>
       )}
-      {leading}
       <h1 className={styles.title}>{title}</h1>
       {actions && <div className={styles.actions}>{actions}</div>}
     </header>

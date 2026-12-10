@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useSession } from '../features/auth/presentation/viewmodels/session'
 import { LibrarySync } from '../features/library/presentation/sync/LibrarySync'
+import { TopBarMenuContext } from '../shared/components/topBarMenu'
+import { destinationOf } from './mainDestination'
+import { MainMenu } from './MainMenu'
 import { Routes } from './routes'
 
 // Where the user wanted to go before being sent to the sign in
@@ -49,10 +52,10 @@ export function RequireProfile() {
   }
   if (needsSetup === null && !waitIsOver) return null
   return (
-    <>
+    <TopBarMenuContext value={<MainMenu current={destinationOf(location.pathname)} />}>
       {session.status === 'SIGNED_IN' && <LibrarySync userId={session.user.id} />}
       <Outlet />
-    </>
+    </TopBarMenuContext>
   )
 }
 

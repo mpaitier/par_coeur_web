@@ -38,3 +38,15 @@
   display: flex;
   gap: 4px;
 }
+
+/* Phone: the menu, the arrow and the actions leave more room to the title */
+@media (max-width: 480px) {
+  .bar {
+    gap: 2px;
+    padding: 0 4px;
+  }
+
+  .title {
+    font-size: 1.25rem;
+  }
+}

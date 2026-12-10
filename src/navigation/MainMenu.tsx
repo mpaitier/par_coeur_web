@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { Routes } from './routes'
 import styles from './MainMenu.module.css'
 
-export type MainDestination = 'courses' | 'calendar' | 'library' | 'settings'
+import type { MainDestination } from './mainDestination'
 
 const DESTINATIONS: readonly { id: MainDestination; label: string; to: string; icon: string }[] = [
   {
@@ -33,8 +33,8 @@ const DESTINATIONS: readonly { id: MainDestination; label: string; to: string; i
   },
 ]
 
-// The main screens of the site, in a panel opened from the bar, like
-// MainMenuButton on Android.
+// The main screens of the site, in a panel opened from the bar of every
+// screen, like MainMenuButton on Android.
 export function MainMenu({ current }: { readonly current: MainDestination }) {
   const [open, setOpen] = useState(false)
   const titleId = useId()

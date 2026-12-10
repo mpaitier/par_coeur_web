@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { MainMenu } from '../../../../navigation/MainMenu'
 import { coursePath } from '../../../../navigation/routes'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
@@ -29,7 +28,7 @@ export function LibraryScreen() {
 
   return (
     <>
-      <TopBar title="Librairie" leading={<MainMenu current="library" />} />
+      <TopBar title="Librairie" />
       <div className={styles.search}>
         <form
           role="search"

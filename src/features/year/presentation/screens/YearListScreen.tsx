@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useAppContainer } from '../../../../core/di/AppContainer'
-import { MainMenu } from '../../../../navigation/MainMenu'
 import { coursesPath, Routes } from '../../../../navigation/routes'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { Fab } from '../../../../shared/components/Fab'
@@ -54,10 +53,7 @@ export function YearListScreen() {
 
   return (
     <>
-      <TopBar
-        title={<span className={styles.logo}>Par cœur</span>}
-        leading={<MainMenu current="courses" />}
-      />
+      <TopBar title={<span className={styles.logo}>Par cœur</span>} />
       <main className={styles.content}>
         {!state.isLoading && state.years.length === 0 && state.unplacedCourseCount === 0 && (
           <p className={styles.empty}>
