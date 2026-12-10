@@ -1,6 +1,12 @@
 import {
   createUserWithEmailAndPassword,
+  deleteUser,
+  EmailAuthProvider,
   GoogleAuthProvider,
+  linkWithCredential,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
+  reload,
   onAuthStateChanged,
   sendEmailVerification,
   sendPasswordResetEmail,
@@ -11,12 +17,16 @@ import {
   type User as FirebaseUser,
 } from 'firebase/auth'
 import { AuthException } from '../../domain/entities/AuthError'
+import type { Reauthentication } from '../../domain/entities/Reauthentication'
 import type { UserModel } from '../models/UserModel'
 import type { AuthDataSource } from './AuthDataSource'
 import { toAuthError } from './firebaseAuthErrors'
 
 export class FirebaseAuthDataSource implements AuthDataSource {
   readonly #auth: Auth
+  // Firebase does not call onAuthStateChanged after a reload or a new
+  // password: the listeners are told by hand then
+  readonly #listeners = new Set<(user: UserModel | null) => void>()
 
   constructor(auth: Auth) {
     this.#auth = auth
@@ -26,7 +36,12 @@ export class FirebaseAuthDataSource implements AuthDataSource {
   // the listener: the app knows whether someone is signed in before showing
   // anything
   observeCurrentUser(listener: (user: UserModel | null) => void): () => void {
-    return onAuthStateChanged(this.#auth, (user) => listener(user ? toModel(user) : null))
+    this.#listeners.add(listener)
+    const stop = onAuthStateChanged(this.#auth, (user) => listener(user ? toModel(user) : null))
+    return () => {
+      this.#listeners.delete(listener)
+      stop()
+    }
   }
 
   signInWithEmail(email: string, password: string): Promise<UserModel> {
@@ -62,6 +77,53 @@ export class FirebaseAuthDataSource implements AuthDataSource {
 
   signOut(): Promise<void> {
     return signOut(this.#auth)
+  }
+
+  refreshUser(): Promise<void> {
+    return firebaseCall(async () => {
+      await reload(this.#currentUser())
+      this.#notify()
+    })
+  }
+
+  sendEmailVerification(): Promise<void> {
+    return firebaseCall(() => sendEmailVerification(this.#currentUser()))
+  }
+
+  linkPassword(password: string): Promise<void> {
+    return firebaseCall(async () => {
+      const user = this.#currentUser()
+      await linkWithCredential(user, EmailAuthProvider.credential(user.email ?? '', password))
+      this.#notify()
+    })
+  }
+
+  reauthenticate(reauthentication: Reauthentication): Promise<void> {
+    return firebaseCall(async () => {
+      const user = this.#currentUser()
+      if (reauthentication.kind === 'PASSWORD') {
+        const credential = EmailAuthProvider.credential(user.email ?? '', reauthentication.password)
+        await reauthenticateWithCredential(user, credential)
+      } else {
+        await reauthenticateWithPopup(user, new GoogleAuthProvider())
+      }
+    })
+  }
+
+  // onAuthStateChanged then reports the user as signed out
+  deleteAccount(): Promise<void> {
+    return firebaseCall(() => deleteUser(this.#currentUser()))
+  }
+
+  #currentUser(): FirebaseUser {
+    const user = this.#auth.currentUser
+    if (!user) throw new AuthException('UNKNOWN')
+    return user
+  }
+
+  #notify() {
+    const user = this.#auth.currentUser
+    for (const listener of this.#listeners) listener(user ? toModel(user) : null)
   }
 }
 

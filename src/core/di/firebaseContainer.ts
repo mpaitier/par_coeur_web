@@ -1,5 +1,6 @@
 import { collection, type Firestore } from 'firebase/firestore'
 import { FirestoreProfileDataSource } from '../../features/account/data/datasources/FirestoreProfileDataSource'
+import { FirestoreUserDataRepository } from '../../features/account/data/repositories/FirestoreUserDataRepository'
 import { FirestoreSchoolDataSource } from '../../features/account/data/datasources/FirestoreSchoolDataSource'
 import { ProfileRepositoryImpl } from '../../features/account/data/repositories/ProfileRepositoryImpl'
 import { SchoolRepositoryImpl } from '../../features/account/data/repositories/SchoolRepositoryImpl'
@@ -24,6 +25,7 @@ import {
 import { FlashcardRepositoryImpl } from '../../features/flashcard/data/repositories/FlashcardRepositoryImpl'
 import { libraryEntryRefMapping } from '../../features/library/data/models/LibraryEntryModel'
 import { LibraryEntryRepositoryImpl } from '../../features/library/data/repositories/LibraryEntryRepositoryImpl'
+import { LocalStorageSettingsRepository } from '../../features/settings/data/repositories/LocalStorageSettingsRepository'
 import { yearMapping } from '../../features/year/data/models/YearModel'
 import { LocalStorageLastPlaceRepository } from '../../features/year/data/repositories/LocalStorageLastPlaceRepository'
 import { YearRepositoryImpl } from '../../features/year/data/repositories/YearRepositoryImpl'
@@ -63,6 +65,22 @@ export function createFirebaseContainer(): AppContainer {
     schoolRepository: new SchoolRepositoryImpl(
       new FirestoreSchoolDataSource(collection(firestore, SCHOOLS)),
     ),
+    userDataRepository: new FirestoreUserDataRepository(
+      firestore,
+      [
+        YEARS,
+        COURSES,
+        CHAPTERS,
+        DEFINITIONS,
+        PROGRESS,
+        FLASHCARDS,
+        FLASHCARD_PROGRESS,
+        DEADLINES,
+        LIBRARY,
+        USERNAMES,
+      ].map((name) => collection(firestore, name)),
+      collection(firestore, USERS),
+    ),
     yearRepository: new YearRepositoryImpl(store(firestore, YEARS, yearMapping)),
     courseRepository: new CourseRepositoryImpl(store(firestore, COURSES, courseMapping)),
     chapterRepository: new ChapterRepositoryImpl(store(firestore, CHAPTERS, chapterMapping)),
@@ -80,5 +98,6 @@ export function createFirebaseContainer(): AppContainer {
     ),
     lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
     recentColorRepository: new LocalStorageRecentColorRepository(localStorage),
+    settingsRepository: new LocalStorageSettingsRepository(localStorage),
   }
 }

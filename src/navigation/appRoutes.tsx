@@ -5,6 +5,7 @@ import { SignUpScreen } from '../features/auth/presentation/screens/SignUpScreen
 import { CalendarScreen } from '../features/calendar/presentation/screens/CalendarScreen'
 import { ChapterListScreen } from '../features/chapter/presentation/screens/ChapterListScreen'
 import { CourseListScreen } from '../features/course/presentation/screens/CourseListScreen'
+import { CourseThemed } from '../features/course/presentation/theme/CourseThemed'
 import { DeadlineListScreen } from '../features/deadline/presentation/screens/DeadlineListScreen'
 import { DefinitionDetailScreen } from '../features/definition/presentation/screens/DefinitionDetailScreen'
 import { DefinitionListScreen } from '../features/definition/presentation/screens/DefinitionListScreen'
@@ -37,13 +38,62 @@ export const appRoutes: RouteObject[] = [
           { path: Routes.calendar, element: <CalendarScreen /> },
           { path: Routes.coursesOfPeriod, element: <CourseListScreen /> },
           { path: Routes.unplacedCourses, element: <CourseListScreen /> },
-          { path: Routes.course, element: <ChapterListScreen /> },
-          { path: Routes.courseDeadlines, element: <DeadlineListScreen /> },
-          { path: Routes.chapter, element: <DefinitionListScreen /> },
-          { path: Routes.definition, element: <DefinitionDetailScreen /> },
-          { path: Routes.exercise, element: <ExerciseScreen /> },
-          { path: Routes.flashcard, element: <FlashcardDetailScreen /> },
-          { path: Routes.flashcardTraining, element: <FlashcardTrainingScreen /> },
+          {
+            path: Routes.course,
+            element: (
+              <CourseThemed target="course">
+                <ChapterListScreen />
+              </CourseThemed>
+            ),
+          },
+          {
+            path: Routes.courseDeadlines,
+            element: (
+              <CourseThemed target="course">
+                <DeadlineListScreen />
+              </CourseThemed>
+            ),
+          },
+          {
+            path: Routes.chapter,
+            element: (
+              <CourseThemed target="chapter">
+                <DefinitionListScreen />
+              </CourseThemed>
+            ),
+          },
+          {
+            path: Routes.definition,
+            element: (
+              <CourseThemed target="definition">
+                <DefinitionDetailScreen />
+              </CourseThemed>
+            ),
+          },
+          {
+            path: Routes.exercise,
+            element: (
+              <CourseThemed target="exercise">
+                <ExerciseScreen />
+              </CourseThemed>
+            ),
+          },
+          {
+            path: Routes.flashcard,
+            element: (
+              <CourseThemed target="flashcard">
+                <FlashcardDetailScreen />
+              </CourseThemed>
+            ),
+          },
+          {
+            path: Routes.flashcardTraining,
+            element: (
+              <CourseThemed target="flashcardTraining">
+                <FlashcardTrainingScreen />
+              </CourseThemed>
+            ),
+          },
         ],
       },
     ],

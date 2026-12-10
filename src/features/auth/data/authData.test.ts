@@ -41,6 +41,11 @@ describe('AuthRepositoryImpl', () => {
     signInWithGoogle: signIn,
     sendPasswordReset: () => Promise.resolve(),
     signOut: () => Promise.resolve(),
+    refreshUser: () => Promise.resolve(),
+    sendEmailVerification: () => Promise.resolve(),
+    linkPassword: signIn,
+    reauthenticate: signIn,
+    deleteAccount: () => Promise.resolve(),
   })
 
   test('turns an AuthException into a failure', async () => {
@@ -55,5 +60,15 @@ describe('AuthRepositoryImpl', () => {
       dataSource(() => Promise.reject(new TypeError('bug'))),
     )
     await expect(repository.signInWithGoogle()).rejects.toThrow(TypeError)
+  })
+
+  test('the account actions fail the same way', async () => {
+    const repository = new AuthRepositoryImpl(
+      dataSource(() => Promise.reject(new AuthException('REQUIRES_RECENT_LOGIN'))),
+    )
+    expect(await repository.linkPassword('secret')).toEqual({
+      ok: false,
+      error: 'REQUIRES_RECENT_LOGIN',
+    })
   })
 })

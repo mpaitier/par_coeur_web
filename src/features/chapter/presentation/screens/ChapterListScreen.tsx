@@ -10,7 +10,7 @@ import {
   type ExerciseState,
 } from '../../../../navigation/routes'
 import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
-import { Button, ButtonLink } from '../../../../shared/components/Button'
+import { Button } from '../../../../shared/components/Button'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { Fab } from '../../../../shared/components/Fab'
 import { TopBar } from '../../../../shared/components/TopBar'
@@ -82,10 +82,6 @@ export function ChapterListScreen() {
                   Exercice
                 </Button>
               )}
-              <ButtonLink to={courseDeadlinesPath(course.id)}>Échéances</ButtonLink>
-              <Button variant="text" onClick={() => setDialog({ kind: 'courseTeachers' })}>
-                Profs du cours
-              </Button>
               <ActionsMenu
                 icon="sort"
                 label="Trier les chapitres"
@@ -94,6 +90,19 @@ export function ChapterListScreen() {
                   selected: order === course.chapterSortOrder,
                   onSelect: () => vm.setSortOrder(order),
                 }))}
+              />
+              <ActionsMenu
+                label="Plus d’actions pour le cours"
+                actions={[
+                  {
+                    label: 'Échéances',
+                    onSelect: () => void navigate(courseDeadlinesPath(course.id)),
+                  },
+                  {
+                    label: 'Profs du cours',
+                    onSelect: () => setDialog({ kind: 'courseTeachers' }),
+                  },
+                ]}
               />
             </>
           )

@@ -13,9 +13,15 @@ const ERRORS: Partial<Record<string, AuthError>> = {
   'auth/invalid-email': 'INVALID_EMAIL',
   'auth/missing-email': 'INVALID_EMAIL',
   'auth/email-already-in-use': 'EMAIL_ALREADY_USED',
+  // The address already has its own password account
+  'auth/credential-already-in-use': 'EMAIL_ALREADY_USED',
+  'auth/requires-recent-login': 'REQUIRES_RECENT_LOGIN',
+  'auth/user-mismatch': 'USER_MISMATCH',
   'auth/weak-password': 'WEAK_PASSWORD',
   'auth/too-many-requests': 'TOO_MANY_REQUESTS',
   'auth/network-request-failed': 'NETWORK',
+  // Firestore, while deleting the data
+  unavailable: 'NETWORK',
   'auth/popup-closed-by-user': 'CANCELLED',
   'auth/cancelled-popup-request': 'CANCELLED',
   'auth/user-cancelled': 'CANCELLED',
