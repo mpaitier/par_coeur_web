@@ -41,29 +41,6 @@
   color: var(--on-rose-container);
 }
 
-.select {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.8125rem;
-}
-
-.select select {
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--outline);
-  border-radius: var(--radius-small);
-  background: transparent;
-  color: var(--on-surface);
-  font: inherit;
-  font-size: 0.9375rem;
-}
-
-.select option {
-  background: var(--surface-container-high);
-  color: var(--on-surface);
-}
-
 .matching {
   margin: 4px 0;
   color: var(--rose);

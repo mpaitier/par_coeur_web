@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Button } from '../../../../shared/components/Button'
 import { Dialog } from '../../../../shared/components/Dialog'
+import { Icon } from '../../../../shared/components/Icon'
 import type { Definition } from '../../../definition/domain/entities/Definition'
 import {
   FLASHCARD_STATUSES,
@@ -10,10 +11,10 @@ import {
 import type { FlashcardFilter } from '../../../flashcard/domain/entities/FlashcardFilter'
 import { PickFlashcardsUseCase } from '../../../flashcard/domain/usecases/FlashcardUseCases'
 import type { ExerciseFilter } from '../../domain/entities/ExerciseFilter'
-import { LEARNING_LEVELS, type LearningLevel } from '../../domain/entities/LearningLevel'
+import type { LearningLevel } from '../../domain/entities/LearningLevel'
 import { PickExerciseDefinitionsUseCase } from '../../domain/usecases/LearningUseCases'
 import styles from './ExerciseDialog.module.css'
-import { levelLabel } from './levelLabels'
+import { LevelRangeSlider } from './LevelRangeSlider'
 
 // A chapter that can be chosen, with its number if it has one
 export interface ExerciseChapter {
@@ -87,8 +88,6 @@ export function ExerciseDialog({
   )
   const matching = pick.count(definitions, filter)
   const matchingFlashcards = pickFlashcards.count(flashcards, flashcardFilter)
-  const fromIndex = LEARNING_LEVELS.indexOf(from)
-  const toIndex = LEARNING_LEVELS.indexOf(to)
 
   return (
     <Dialog
@@ -150,41 +149,14 @@ export function ExerciseDialog({
             Chaque définition tirée est interrogée au niveau où tu en es. Garde seulement les
             niveaux voulus.
           </p>
-          <label className={styles.select}>
-            <span>Du niveau</span>
-            <select
-              value={from}
-              onChange={(event) => {
-                const level = event.target.value as LearningLevel
-                setFrom(level)
-                // The range stays in order
-                if (LEARNING_LEVELS.indexOf(level) > toIndex) setTo(level)
-              }}
-            >
-              {LEARNING_LEVELS.map((level) => (
-                <option key={level} value={level}>
-                  {levelLabel(level)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={styles.select}>
-            <span>Au niveau</span>
-            <select
-              value={to}
-              onChange={(event) => {
-                const level = event.target.value as LearningLevel
-                setTo(level)
-                if (LEARNING_LEVELS.indexOf(level) < fromIndex) setFrom(level)
-              }}
-            >
-              {LEARNING_LEVELS.map((level) => (
-                <option key={level} value={level}>
-                  {levelLabel(level)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <LevelRangeSlider
+            from={from}
+            to={to}
+            onChange={(nextFrom, nextTo) => {
+              setFrom(nextFrom)
+              setTo(nextTo)
+            }}
+          />
           <p className={styles.matching}>Définitions concernées : {matching}</p>
           <Button
             variant="outlined"
@@ -192,6 +164,7 @@ export function ExerciseDialog({
             disabled={matching === 0}
             onClick={() => onStart(pick.one(definitions, filter))}
           >
+            <Icon name="die" size={20} />
             Une définition au hasard
           </Button>
           <Button
@@ -200,6 +173,7 @@ export function ExerciseDialog({
             disabled={matching === 0}
             onClick={() => onStart(pick.all(definitions, filter))}
           >
+            <Icon name="dice" size={20} />
             Toutes, dans le désordre
           </Button>
         </section>
@@ -236,6 +210,7 @@ export function ExerciseDialog({
             disabled={matchingFlashcards === 0}
             onClick={() => onStartFlashcards(pickFlashcards.one(flashcards, flashcardFilter))}
           >
+            <Icon name="die" size={20} />
             Une flashcard au hasard
           </Button>
           <Button
@@ -244,6 +219,7 @@ export function ExerciseDialog({
             disabled={matchingFlashcards === 0}
             onClick={() => onStartFlashcards(pickFlashcards.all(flashcards, flashcardFilter))}
           >
+            <Icon name="dice" size={20} />
             Toutes, dans le désordre
           </Button>
         </section>
