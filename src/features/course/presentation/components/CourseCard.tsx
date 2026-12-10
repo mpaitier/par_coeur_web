@@ -59,13 +59,13 @@ export function CourseCard({
             Flashcards apprises : {stats.flashcards.learned} / {stats.flashcards.total}
           </p>
         )}
-        <p className={styles.line}>{groupReviewLabel(stats.lastReviewedAt)}</p>
+        <div className={styles.reviewRow}>
+          <p className={styles.line}>{groupReviewLabel(stats.lastReviewedAt)}</p>
+          <VisibilityLabel isShared={course.isPublic} isPublic={course.isPublic} />
+        </div>
         {course.teachers.length > 0 && (
           <p className={styles.line}>Profs : {course.teachers.map((it) => it.name).join(', ')}</p>
         )}
-        <div className={styles.footer}>
-          <VisibilityLabel isShared={course.isPublic} isPublic={course.isPublic} />
-        </div>
         {nextDeadline && (
           <p className={styles.deadline}>
             <span className={styles.deadlineTitle}>{nextDeadline.title}</span>

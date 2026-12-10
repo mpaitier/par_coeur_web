@@ -4,8 +4,7 @@ import { toHexColor } from '../../../../core/utils/color'
 import { addDays } from '../../../../core/utils/dates'
 import { coursePath, Routes } from '../../../../navigation/routes'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
-import { Fab } from '../../../../shared/components/Fab'
-import { FabStack } from '../../../../shared/components/FabStack'
+import { FloatingFab } from '../../../../shared/components/FloatingFab'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { DEFAULT_DAYS_AHEAD } from '../../domain/entities/Deadline'
@@ -56,9 +55,7 @@ export function DeadlineListScreen() {
           />
         ))}
       </main>
-      <FabStack>
-        <Fab label="Nouvelle échéance" onClick={() => setDialog({ kind: 'add' })} />
-      </FabStack>
+      <FloatingFab id="add" label="Nouvelle échéance" onClick={() => setDialog({ kind: 'add' })} />
       {dialog?.kind === 'add' && (
         <DeadlineDialog
           title="Nouvelle échéance"

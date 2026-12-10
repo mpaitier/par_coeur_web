@@ -2,7 +2,10 @@
  * Same palette as the Android app (core/theme/Color.kt): a muted rose, for "cœur".
  * Each "on" color is the content color used on top of its counterpart.
  */
-:root {
+/* .site-colors puts the site palette back inside a course screen, whose
+   colors CourseThemed writes on the html element: the main menu keeps it */
+:root,
+.site-colors {
   color-scheme: light;
 
   --rose: #9a4050;
@@ -41,7 +44,8 @@
 }
 
 /* Set by ThemeProvider, from the settings or the browser */
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+:root[data-theme='dark'] .site-colors {
   color-scheme: dark;
 
   --rose: #ffb2be;

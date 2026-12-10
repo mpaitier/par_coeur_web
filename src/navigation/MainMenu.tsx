@@ -79,7 +79,7 @@ export function MainMenu({ current }: { readonly current: MainDestination }) {
           >
             <nav
               ref={panel}
-              className={styles.panel}
+              className={`${styles.panel} site-colors`}
               role="dialog"
               aria-modal="true"
               aria-labelledby={titleId}

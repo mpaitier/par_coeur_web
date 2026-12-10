@@ -8,8 +8,7 @@ import {
   Routes,
   type ExerciseState,
 } from '../../../../navigation/routes'
-import { Fab } from '../../../../shared/components/Fab'
-import { FabStack } from '../../../../shared/components/FabStack'
+import { FloatingFab } from '../../../../shared/components/FloatingFab'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { chapterTitle } from '../../../chapter/domain/usecases/ChapterOrder'
@@ -90,20 +89,20 @@ export function DefinitionListScreen() {
           )}
         </main>
       )}
-      <FabStack>
-        {hasItems && (
-          <Fab
-            label="Exercice"
-            icon="puzzle"
-            variant="secondary"
-            onClick={() => setExercising(true)}
-          />
-        )}
-        <Fab
-          label={tab === 'definitions' ? 'Nouvelle définition' : 'Nouvelle flashcard'}
-          onClick={() => setCreating(true)}
+      {hasItems && (
+        <FloatingFab
+          id="exercise"
+          label="Exercice"
+          icon="puzzle"
+          variant="secondary"
+          onClick={() => setExercising(true)}
         />
-      </FabStack>
+      )}
+      <FloatingFab
+        id="add"
+        label={tab === 'definitions' ? 'Nouvelle définition' : 'Nouvelle flashcard'}
+        onClick={() => setCreating(true)}
+      />
       {exercising && (
         <ExerciseDialog
           definitions={state.definitions}

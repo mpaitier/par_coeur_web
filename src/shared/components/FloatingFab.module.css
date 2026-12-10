@@ -1,21 +1,14 @@
-.stack {
+.floating {
   position: fixed;
   z-index: 20;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 12px;
-  /* A finger on the buttons moves them instead of scrolling the page */
+  /* A finger on the button moves it instead of scrolling the page */
   touch-action: none;
   user-select: none;
   transition: bottom 0.2s ease-out;
 }
 
-.left {
-  align-items: flex-start;
-}
-
 .dragging {
+  z-index: 21;
   transition: none;
   cursor: grabbing;
 }
@@ -26,7 +19,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stack {
+  .floating {
     transition: none;
   }
 }
