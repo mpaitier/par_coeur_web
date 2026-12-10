@@ -60,19 +60,25 @@
   color: #4caf50;
 }
 
-.right,
-.wrong {
+.right {
   margin: 0 2px;
   padding: 1px 6px;
   border-radius: 6px;
+  background: #4caf50;
   color: #fff;
   line-height: 1.5;
 }
 
-.right {
-  background: #4caf50;
+/* A wrong blank: the answer given, struck through, then the expected word */
+.wrongAnswer {
+  margin: 0 2px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgb(244 67 54 / 20%);
+  color: var(--on-surface);
+  line-height: 1.5;
 }
 
-.wrong {
-  background: #f44336;
+.wrongAnswer del {
+  color: #f44336;
 }

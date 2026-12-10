@@ -24,9 +24,11 @@ export interface ExerciseOutcome {
 
 // answers holds what was typed in each blank (for FIRST_LETTER, the letters
 // after the given one). placed maps a blank to the index of the word placed
-// in it (PLACE_WORDS). correct or blankPage are set once checked; a blank
-// page with differences waits for the verdict of the user (accepted).
-// Same fields as ExerciseUiState.kt.
+// in it (PLACE_WORDS). correct or blankPage are set once checked, given then
+// keeps the complete word given in each blank. A blank page with differences
+// waits for the verdict of the user (accepted). Typed blanks with wrong
+// answers wait too: the user counts them as right or wrong (blanksAccepted),
+// or tries again. Same fields as ExerciseUiState.kt.
 interface AttemptState {
   // Index in the series and attempt number the exercise was built for
   readonly builtFor: string | null
@@ -37,6 +39,8 @@ interface AttemptState {
   readonly selectedBlank: number | null
   readonly blankPageText: string
   readonly correct: ReadonlySet<number> | null
+  readonly given: ReadonlyMap<number, string>
+  readonly blanksAccepted: boolean | null
   readonly blankPage: BlankPageResult | null
   readonly accepted: boolean | null
 }
@@ -49,6 +53,8 @@ const EMPTY_ATTEMPT: AttemptState = {
   selectedBlank: null,
   blankPageText: '',
   correct: null,
+  given: new Map(),
+  blanksAccepted: null,
   blankPage: null,
   accepted: null,
 }
@@ -59,19 +65,50 @@ type Action =
   | { type: 'PLACE_CHOICE'; choice: number }
   | { type: 'ANSWER'; index: number; text: string }
   | { type: 'BLANK_PAGE_TEXT'; text: string }
-  | { type: 'CHECKED'; correct: ReadonlySet<number> | null; blankPage: BlankPageResult | null }
+  | {
+      type: 'CHECKED'
+      correct: ReadonlySet<number> | null
+      given: ReadonlyMap<number, string>
+      blankPage: BlankPageResult | null
+    }
   | { type: 'JUDGE'; accepted: boolean }
+  | { type: 'JUDGE_BLANKS'; accepted: boolean }
   | { type: 'EDITED'; term: string; content: string; blankPage: BlankPageResult | null }
 
 const isChecked = (s: AttemptState) => s.correct !== null || s.blankPage !== null
 
+// Checked blanks that do not match the expected word
+function wrongBlanksOf(s: AttemptState): ReadonlySet<number> {
+  const correct = s.correct
+  if (correct === null || s.exercise === null) return new Set()
+  return new Set(
+    blanksOf(s.exercise)
+      .map((blank) => blank.index)
+      .filter((index) => !correct.has(index)),
+  )
+}
+
+// Typed answers can hold a typo: the user decides whether the wrong ones
+// count. Placed words (level 1) are always spelled right, so never judged.
+const awaitsBlanksVerdict = (s: AttemptState) =>
+  s.correct !== null &&
+  s.exercise?.kind !== 'PLACE_WORDS' &&
+  wrongBlanksOf(s).size > 0 &&
+  s.blanksAccepted === null
+
+// The result is known once the user has given a verdict on what the
+// correction could not decide
 const isDecided = (s: AttemptState) =>
-  s.correct !== null || (s.blankPage !== null && isExact(s.blankPage)) || s.accepted !== null
+  s.blankPage !== null
+    ? isExact(s.blankPage) || s.accepted !== null
+    : s.correct !== null && !awaitsBlanksVerdict(s)
 
 const isPassed = (s: AttemptState) =>
   s.blankPage !== null
     ? isExact(s.blankPage) || s.accepted === true
-    : s.correct !== null && s.exercise !== null && s.correct.size === blanksOf(s.exercise).length
+    : s.correct !== null &&
+      s.exercise !== null &&
+      (s.correct.size === blanksOf(s.exercise).length || s.blanksAccepted === true)
 
 function reduce(state: AttemptState, action: Action): AttemptState {
   if (action.type === 'BUILD')
@@ -106,7 +143,15 @@ function reduce(state: AttemptState, action: Action): AttemptState {
     case 'BLANK_PAGE_TEXT':
       return isChecked(state) ? state : { ...state, blankPageText: action.text }
     case 'CHECKED':
-      return { ...state, correct: action.correct, blankPage: action.blankPage, selectedBlank: null }
+      return {
+        ...state,
+        correct: action.correct,
+        given: action.given,
+        blankPage: action.blankPage,
+        selectedBlank: null,
+      }
+    case 'JUDGE_BLANKS':
+      return awaitsBlanksVerdict(state) ? { ...state, blanksAccepted: action.accepted } : state
     case 'JUDGE':
       return state.blankPage === null || isDecided(state)
         ? state
@@ -227,12 +272,22 @@ export function useExerciseViewModel(userId: string, ids: readonly string[], ind
     // Corrects the exercise and records the result: the level goes up if passed
     check: () => {
       if (!exercise || !definition || !canCheck) return
+      const given = exercise.kind === 'BLANK_PAGE' ? new Map() : fullAnswers(state, exercise)
       const next: AttemptState =
         exercise.kind === 'BLANK_PAGE'
           ? { ...state, blankPage: checkBlankPage(exercise.content, state.blankPageText) }
-          : { ...state, correct: correctBlanks(exercise, fullAnswers(state, exercise)) }
-      dispatch({ type: 'CHECKED', correct: next.correct, blankPage: next.blankPage })
+          : { ...state, correct: correctBlanks(exercise, given), given }
+      dispatch({ type: 'CHECKED', correct: next.correct, given, blankPage: next.blankPage })
       if (isDecided(next)) void record(definition, isPassed(next))
+    },
+    wrongBlanks: wrongBlanksOf(state),
+    awaitsBlanksVerdict: awaitsBlanksVerdict(state),
+    // The user counts the answers as right (only typos) or wrong, and the
+    // result is recorded. Trying again instead (retry) records nothing.
+    judgeBlanks: (accepted: boolean) => {
+      if (!definition || !awaitsBlanksVerdict(state)) return
+      dispatch({ type: 'JUDGE_BLANKS', accepted })
+      void record(definition, isPassed({ ...state, blanksAccepted: accepted }))
     },
     // The user decides whether the differences of the blank page invalidate it
     judgeBlankPage: (accepted: boolean) => {

@@ -124,6 +124,7 @@ export function ExerciseScreen() {
                 }
                 selectedBlank={state.selectedBlank}
                 correctBlanks={state.correct}
+                givenAnswers={state.given}
                 onBlankClick={vm.selectBlank}
                 onAnswerChange={vm.setAnswer}
               />
@@ -142,6 +143,38 @@ export function ExerciseScreen() {
             </Button>
           )}
         </form>
+        {vm.awaitsBlanksVerdict && (
+          <section className={panels.panel} aria-label="Réponses à vérifier">
+            <h2 className={panels.error}>
+              {vm.wrongBlanks.size === 1
+                ? '1 réponse ne correspond pas'
+                : `${vm.wrongBlanks.size} réponses ne correspondent pas`}
+            </h2>
+            <p className={panels.legend}>
+              Barré : ta réponse, suivie du mot attendu. Si ce ne sont que des fautes de frappe, tu
+              peux compter l’exercice juste.
+            </p>
+            <div className={panels.verdict}>
+              <Button
+                variant="outlined"
+                className={panels.wrongButton}
+                onClick={() => vm.judgeBlanks(false)}
+              >
+                ✗ Faux
+              </Button>
+              <Button variant="outlined" onClick={vm.retry}>
+                Réessayer
+              </Button>
+              <Button
+                variant="outlined"
+                className={panels.rightButton}
+                onClick={() => vm.judgeBlanks(true)}
+              >
+                ✓ Vrai
+              </Button>
+            </div>
+          </section>
+        )}
         {blankPage !== null && !isExact(blankPage) && !vm.decided && (
           <section className={panels.panel} aria-label="Ton verdict">
             <h2>Ces erreurs remettent-elles en cause ce que tu as appris ?</h2>

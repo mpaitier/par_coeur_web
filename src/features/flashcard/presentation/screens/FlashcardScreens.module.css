@@ -120,6 +120,12 @@
   font-weight: 500;
 }
 
+.swipeHint {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
 .judgeButtons {
   display: grid;
   grid-auto-columns: 1fr;

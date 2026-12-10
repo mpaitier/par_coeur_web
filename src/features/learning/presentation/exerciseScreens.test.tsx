@@ -62,8 +62,13 @@ test('a failed exercise keeps the level but counts as a practice', async () => {
   // First letter given: "d" then "iode"
   await user.type(screen.getByLabelText('Trou 1'), 'iote')
   await user.click(screen.getByRole('button', { name: 'Vérifier' }))
+  // The wrong answer waits for the verdict of the user before the result
+  expect(await screen.findByLabelText('Trou 1 : faux, diote au lieu de diode')).toBeInTheDocument()
+  expect(screen.getByText('1 réponse ne correspond pas')).toBeInTheDocument()
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: '✗ Faux' }))
   expect(await screen.findByRole('status')).toHaveTextContent('Pas encore')
-  expect(screen.getByLabelText('Trou 1 : faux, diode')).toBeInTheDocument()
+  expect(screen.getByLabelText('Trou 1 : faux, diote au lieu de diode')).toBeInTheDocument()
   const progress = await progressOf(stores)
   expect(progress?.level).toBe('LEVEL_1_MANY_BLANKS')
   expect(progress?.practiceDates).toHaveLength(1)
@@ -72,6 +77,43 @@ test('a failed exercise keeps the level but counts as a practice', async () => {
   expect(screen.getByLabelText('Trou 1')).toHaveValue('')
   await user.type(screen.getByLabelText('Trou 1'), 'IODE{Enter}')
   expect(await screen.findByRole('status')).toHaveTextContent('Réussi !')
+})
+
+test('wrong answers counted as right by the user pass the exercise', async () => {
+  const { user, stores } = renderApp({
+    ...base,
+    path: '/exercise?ids=definition-1&i=0',
+    progress: [testProgress({ level: 'LEVEL_1_MANY_BLANKS' })],
+  })
+  expect(await screen.findByText('Niveau 2 · peu de trous')).toBeInTheDocument()
+  await user.type(screen.getByLabelText('Trou 1'), 'ioed')
+  await user.click(screen.getByRole('button', { name: 'Vérifier' }))
+
+  expect(await screen.findByLabelText('Trou 1 : faux, dioed au lieu de diode')).toBeInTheDocument()
+  expect(await progressOf(stores)).toMatchObject({ level: 'LEVEL_1_MANY_BLANKS' })
+  await user.click(screen.getByRole('button', { name: '✓ Vrai' }))
+  expect(await screen.findByRole('status')).toHaveTextContent('Réussi !')
+  expect(await progressOf(stores)).toMatchObject({ level: 'LEVEL_2_FEW_BLANKS' })
+  // Once judged, the verdict can no longer change
+  expect(screen.queryByRole('button', { name: '✓ Vrai' })).not.toBeInTheDocument()
+})
+
+test('trying again after wrong answers records nothing', async () => {
+  const { user, stores } = renderApp({
+    ...base,
+    path: '/exercise?ids=definition-1&i=0',
+    progress: [testProgress({ level: 'LEVEL_1_MANY_BLANKS' })],
+  })
+  expect(await screen.findByText('Niveau 2 · peu de trous')).toBeInTheDocument()
+  await user.type(screen.getByLabelText('Trou 1'), 'ioed')
+  await user.click(screen.getByRole('button', { name: 'Vérifier' }))
+  await user.click(await screen.findByRole('button', { name: 'Réessayer' }))
+
+  // A new attempt, from empty fields
+  expect(await screen.findByLabelText('Trou 1')).toHaveValue('')
+  const progress = await progressOf(stores)
+  expect(progress?.level).toBe('LEVEL_1_MANY_BLANKS')
+  expect(progress?.practiceDates ?? []).toHaveLength(0)
 })
 
 test('a blank page with differences waits for the verdict of the user', async () => {

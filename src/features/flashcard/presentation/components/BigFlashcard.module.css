@@ -5,6 +5,19 @@
     opacity 0.25s ease-in;
 }
 
+/* Turned card that can be swiped: no scrolling or text selection under the finger */
+.swipeable {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+/* Follows the pointer without delay */
+.dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
 .left {
   transform: translateX(-120%) rotate(-8deg);
   opacity: 0;
