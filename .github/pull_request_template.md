@@ -20,8 +20,9 @@
 
 ## Déploiement Firebase
 
-<!-- Hosting déployé ou à déployer, règles Firestore changées dans le
-dépôt Android. Écrire « aucun » si la PR ne touche que le code. -->
+<!-- Le site est mis en ligne tout seul après la fusion. Indiquer ici ce
+qui reste à faire à la main : règles Firestore changées dans le dépôt
+Android, index, variables GitHub. Écrire « aucun » sinon. -->
 
 ## Captures ou démonstration
 

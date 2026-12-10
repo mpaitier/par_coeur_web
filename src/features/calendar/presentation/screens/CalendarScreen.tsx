@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { addDays } from '../../../../core/utils/dates'
 import { WEEK_DAY_NAMES, WEEK_DAYS } from '../../../../core/utils/monthGrid'
-import { MainMenu } from '../../../../navigation/MainMenu'
 import { Fab } from '../../../../shared/components/Fab'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
@@ -48,8 +47,7 @@ export function CalendarScreen() {
     [deadlinesByDate, today],
   )
 
-  if (state.status === 'LOADING')
-    return <TopBar title="Calendrier" leading={<MainMenu current="calendar" />} />
+  if (state.status === 'LOADING') return <TopBar title="Calendrier" />
 
   const editing =
     dialog?.kind === 'edit'
@@ -57,7 +55,7 @@ export function CalendarScreen() {
       : undefined
   return (
     <div className={styles.page}>
-      <TopBar title="Calendrier" leading={<MainMenu current="calendar" />} />
+      <TopBar title="Calendrier" />
       <div className={styles.calendar}>
         <div className={styles.weekDays} aria-hidden="true">
           {WEEK_DAYS.map((day, index) => (
