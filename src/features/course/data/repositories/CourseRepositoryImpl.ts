@@ -46,6 +46,10 @@ export class CourseRepositoryImpl implements CourseRepository {
     return this.#change(userId, id, (course) => ({ ...course, yearId, period }))
   }
 
+  setVisibility(userId: string, id: string, isPublic: boolean): Promise<void> {
+    return this.#change(userId, id, (course) => ({ ...course, isPublic }))
+  }
+
   deleteCourses(userId: string, ids: ReadonlySet<string>): Promise<void> {
     if (ids.size === 0) return Promise.resolve()
     return this.#store.update(userId, (courses) => courses.filter((it) => !ids.has(it.id)))

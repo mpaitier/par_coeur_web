@@ -82,7 +82,8 @@ test('a flashcard opens in full size, turns over, and goes back to the tab once 
   await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Enregistrer' }))
   expect(await screen.findByText('Le volt (V)')).toBeInTheDocument()
 
-  await user.click(screen.getByRole('button', { name: 'Supprimer' }))
+  await user.click(screen.getByRole('button', { name: 'Plus d’actions' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Supprimer' }))
   await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Supprimer' }))
   expect(await screen.findByText('Aucune flashcard dans ce chapitre.')).toBeInTheDocument()
   expect(await flashcardRepository.getFlashcards(TEST_USER_ID)).toEqual([])

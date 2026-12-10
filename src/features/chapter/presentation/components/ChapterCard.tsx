@@ -1,3 +1,4 @@
+import { visibilityActionLabel } from '../../../library/presentation/viewmodels/useVisibilityActions'
 import { Link } from 'react-router'
 import { chapterPath } from '../../../../navigation/routes'
 import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
@@ -20,6 +21,7 @@ interface ChapterCardProps {
   readonly highlighted: boolean
   readonly onRename: () => void
   readonly onTeachers: () => void
+  readonly onToggleVisibility: () => void
   readonly onDelete: () => void
 }
 
@@ -34,6 +36,7 @@ export function ChapterCard({
   highlighted,
   onRename,
   onTeachers,
+  onToggleVisibility,
   onDelete,
 }: ChapterCardProps) {
   const title = chapterTitle(chapter, number)
@@ -70,6 +73,7 @@ export function ChapterCard({
           actions={[
             { label: 'Renommer', onSelect: onRename },
             { label: 'Profs', onSelect: onTeachers },
+            { label: visibilityActionLabel(chapter.isPublic), onSelect: onToggleVisibility },
             { label: 'Supprimer', onSelect: onDelete },
           ]}
         />

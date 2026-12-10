@@ -16,5 +16,8 @@ export interface CourseRepository {
   updateTeachers(userId: string, id: string, teachers: readonly Teacher[]): Promise<void>
   // Lists the course in another year or period
   moveCourse(userId: string, id: string, yearId: string, period: number): Promise<void>
+  // Public: in the library, with its chapters, definitions and flashcards
+  // except the private ones
+  setVisibility(userId: string, id: string, isPublic: boolean): Promise<void>
   deleteCourses(userId: string, ids: ReadonlySet<string>): Promise<void>
 }

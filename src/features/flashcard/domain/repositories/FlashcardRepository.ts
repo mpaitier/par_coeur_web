@@ -1,3 +1,4 @@
+import type { VisibilityChange } from '../../../../core/utils/visibility'
 import type { Flashcard, FlashcardResult } from '../entities/Flashcard'
 
 export interface FlashcardRepository {
@@ -10,6 +11,7 @@ export interface FlashcardRepository {
   // A new flashcard has no history document until its first review
   addFlashcard(userId: string, flashcard: Flashcard): Promise<void>
   // Changes the question and the answer; the history is kept
+  updateVisibility(userId: string, changes: readonly VisibilityChange[]): Promise<void>
   updateFlashcard(userId: string, id: string, question: string, answer: string): Promise<void>
   // Adds a review at the end of the history
   recordReview(

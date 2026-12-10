@@ -1,3 +1,4 @@
+import type { VisibilityChange } from '../../../../core/utils/visibility'
 import type { LearningLevel } from '../../../learning/domain/entities/LearningLevel'
 import type { Definition } from '../entities/Definition'
 
@@ -20,6 +21,7 @@ export interface DefinitionRepository {
     level: LearningLevel,
     practicedAt: number,
   ): Promise<void>
+  updateVisibility(userId: string, changes: readonly VisibilityChange[]): Promise<void>
   // Deletes the texts and their progress
   deleteDefinitions(userId: string, ids: ReadonlySet<string>): Promise<void>
 }

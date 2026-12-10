@@ -1,3 +1,4 @@
+import { applyVisibility, type VisibilityChange } from '../../../../core/utils/visibility'
 import type { ListStore } from '../../../../core/storage/ListStore'
 import type { LearningLevel } from '../../../learning/domain/entities/LearningLevel'
 import type { Definition } from '../../domain/entities/Definition'
@@ -64,6 +65,11 @@ export class DefinitionRepositoryImpl implements DefinitionRepository {
   addDefinition(userId: string, definition: Definition): Promise<void> {
     const { level: _level, practiceDates: _dates, ...text } = definition
     return this.#texts.update(userId, (texts) => [...texts, text])
+  }
+
+  updateVisibility(userId: string, changes: readonly VisibilityChange[]): Promise<void> {
+    if (changes.length === 0) return Promise.resolve()
+    return this.#texts.update(userId, (items) => applyVisibility(items, changes))
   }
 
   updateDefinition(userId: string, id: string, term: string, content: string): Promise<void> {

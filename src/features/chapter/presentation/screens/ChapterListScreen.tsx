@@ -1,3 +1,4 @@
+import { useVisibilityActions } from '../../../library/presentation/viewmodels/useVisibilityActions'
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { toHexColor } from '../../../../core/utils/color'
@@ -45,6 +46,7 @@ type OpenDialog =
 // comes with the definitions.
 export function ChapterListScreen() {
   const user = useCurrentUser()
+  const visibility = useVisibilityActions(user.id)
   const { courseId = '' } = useParams()
   const vm = useChapterListViewModel(user.id, courseId)
   const { state } = vm
@@ -149,6 +151,9 @@ export function ChapterListScreen() {
                 highlighted={toRevise.has(item.chapter.id)}
                 onRename={() => setDialog({ kind: 'rename', chapterId: item.chapter.id })}
                 onTeachers={() => setDialog({ kind: 'assign', chapterId: item.chapter.id })}
+                onToggleVisibility={() =>
+                  visibility.setChapter(item.chapter.id, !item.chapter.isPublic)
+                }
                 onDelete={() => setDialog({ kind: 'delete', chapterId: item.chapter.id })}
               />
             ))}
