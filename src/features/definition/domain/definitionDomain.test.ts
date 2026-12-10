@@ -1,4 +1,9 @@
-import { testChapter, testDefinitionText, testProgress } from '../../../test/builders'
+import {
+  testChapter,
+  testDefinitionText,
+  testProgress,
+  testLibraryEntry,
+} from '../../../test/builders'
 import { createTestRepositories, TEST_USER_ID as U } from '../../../test/renderApp'
 import { completedLevels, isHalfway, nextLevel } from '../../learning/domain/entities/LearningLevel'
 import {
@@ -77,7 +82,13 @@ test('deleting a definition deletes its progress and library entry', async () =>
   const repositories = createTestRepositories({
     definitions: [testDefinitionText()],
     progress: [testProgress()],
-    library: [{ id: 'DEFINITION-definition-1', type: 'DEFINITION', itemId: 'definition-1' }],
+    library: [
+      testLibraryEntry({
+        id: 'DEFINITION-definition-1',
+        type: 'DEFINITION',
+        itemId: 'definition-1',
+      }),
+    ],
   })
   await new DeleteDefinitionUseCase(
     repositories.definitionRepository,

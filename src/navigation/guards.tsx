@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useSession } from '../features/auth/presentation/viewmodels/session'
+import { LibrarySync } from '../features/library/presentation/sync/LibrarySync'
 import { Routes } from './routes'
 
 // Where the user wanted to go before being sent to the sign in
@@ -47,7 +48,12 @@ export function RequireProfile() {
     return <Navigate to={Routes.profileSetup} replace state={state} />
   }
   if (needsSetup === null && !waitIsOver) return null
-  return <Outlet />
+  return (
+    <>
+      {session.status === 'SIGNED_IN' && <LibrarySync userId={session.user.id} />}
+      <Outlet />
+    </>
+  )
 }
 
 // The profile step, left as soon as the username is reserved

@@ -1,22 +1,57 @@
 import type { DocumentData } from 'firebase/firestore'
-import { textField } from '../../../../core/firebase/firestoreFields'
+import { intField, textField, textListField } from '../../../../core/firebase/firestoreFields'
 import type { FirestoreMapping } from '../../../../core/firebase/FirestoreListStore'
+import { PERIOD_TYPES } from '../../../year/domain/entities/PeriodType'
+import { LEVEL_NAMINGS, STUDY_LEVELS } from '../../../year/domain/entities/StudyYear'
+import { LIBRARY_ITEM_TYPES, type LibraryEntry } from '../../domain/entities/LibraryEntry'
 
-// Search entry of a shared item (collection "library"), same documents as
-// LibraryEntryModel.kt. Only what the deletion needs for now: the library
-// feature reads the rest.
-export interface LibraryEntryRef {
-  readonly id: string
-  readonly type: string
-  readonly itemId: string
-}
+const oneOf = <T extends string>(values: readonly T[], value: unknown): T | null =>
+  values.find((it) => it === value) ?? null
 
-export const libraryEntryRefMapping: FirestoreMapping<LibraryEntryRef> = {
+// Collection "library": one document per shared item, readable by every
+// signed-in user. Same fields as LibraryEntryModel.kt; the enums are stored
+// as their names, an empty text when there is no year. null for a type this
+// version does not know.
+export const libraryEntryMapping: FirestoreMapping<LibraryEntry> = {
   idOf: (entry) => entry.id,
-  read: (id: string, data: DocumentData): LibraryEntryRef => ({
-    id,
-    type: textField(data.type),
-    itemId: textField(data.itemId),
+  read: (id: string, data: DocumentData): LibraryEntry | null => {
+    const type = oneOf(LIBRARY_ITEM_TYPES, data.type)
+    if (!type) return null
+    return {
+      id,
+      type,
+      itemId: textField(data.itemId),
+      title: textField(data.title),
+      courseName: textField(data.courseName),
+      chapterTitle: textField(data.chapterTitle),
+      detail: textField(data.detail),
+      teachers: textListField(data.teachers),
+      school: textField(data.school),
+      promo: textField(data.promo),
+      author: textField(data.author),
+      level: oneOf(STUDY_LEVELS, data.level),
+      naming: oneOf(LEVEL_NAMINGS, data.naming) ?? 'DEGREE',
+      periodType: oneOf(PERIOD_TYPES, data.periodType),
+      period: intField(data.period),
+      keywords: textListField(data.keywords),
+    }
+  },
+  write: (entry) => ({
+    id: entry.id,
+    type: entry.type,
+    itemId: entry.itemId,
+    title: entry.title,
+    courseName: entry.courseName,
+    chapterTitle: entry.chapterTitle,
+    detail: entry.detail,
+    teachers: [...entry.teachers],
+    school: entry.school,
+    promo: entry.promo,
+    author: entry.author,
+    level: entry.level ?? '',
+    naming: entry.naming,
+    periodType: entry.periodType ?? '',
+    period: entry.period,
+    keywords: [...entry.keywords],
   }),
-  write: (entry) => ({ id: entry.id, type: entry.type, itemId: entry.itemId }),
 }

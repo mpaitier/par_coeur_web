@@ -21,7 +21,7 @@ import type {
   FlashcardText,
 } from '../features/flashcard/data/models/FlashcardModels'
 import { FlashcardRepositoryImpl } from '../features/flashcard/data/repositories/FlashcardRepositoryImpl'
-import type { LibraryEntryRef } from '../features/library/data/models/LibraryEntryModel'
+import type { LibraryEntry } from '../features/library/domain/entities/LibraryEntry'
 import { LibraryEntryRepositoryImpl } from '../features/library/data/repositories/LibraryEntryRepositoryImpl'
 import { LocalStorageLastPlaceRepository } from '../features/year/data/repositories/LocalStorageLastPlaceRepository'
 import { YearRepositoryImpl } from '../features/year/data/repositories/YearRepositoryImpl'
@@ -45,7 +45,7 @@ export interface TestData {
   readonly flashcards?: FlashcardText[]
   readonly flashcardProgress?: FlashcardProgress[]
   readonly deadlines?: Deadline[]
-  readonly library?: LibraryEntryRef[]
+  readonly library?: LibraryEntry[]
 }
 
 const memory = <T,>(items: T[] = []) => new InMemoryListStore<T>({ [TEST_USER_ID]: items })

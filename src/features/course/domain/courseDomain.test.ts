@@ -6,6 +6,7 @@ import {
   testDefinitionText,
   testProgress,
   testYear,
+  testLibraryEntry,
 } from '../../../test/builders'
 import { createTestRepositories, TEST_USER_ID as U } from '../../../test/renderApp'
 import { nextDeadlines } from '../../deadline/domain/usecases/NextDeadlines'
@@ -42,9 +43,13 @@ describe('DeleteCoursesUseCase', () => {
       flashcardProgress: [{ flashcardId: 'card', reviews: [{ result: 'RIGHT', reviewedAt: 1 }] }],
       deadlines: [testDeadline(), testDeadline({ id: 'other-deadline', courseId: 'other' })],
       library: [
-        { id: 'COURSE-course-1', type: 'COURSE', itemId: 'course-1' },
-        { id: 'DEFINITION-definition-1', type: 'DEFINITION', itemId: 'definition-1' },
-        { id: 'COURSE-other', type: 'COURSE', itemId: 'other' },
+        testLibraryEntry({ id: 'COURSE-course-1', type: 'COURSE', itemId: 'course-1' }),
+        testLibraryEntry({
+          id: 'DEFINITION-definition-1',
+          type: 'DEFINITION',
+          itemId: 'definition-1',
+        }),
+        testLibraryEntry({ id: 'COURSE-other', type: 'COURSE', itemId: 'other' }),
       ],
     })
     await new DeleteCoursesUseCase(repositories).execute(U, new Set(['course-1']))
