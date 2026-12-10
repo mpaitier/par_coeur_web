@@ -1,0 +1,142 @@
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 16px 0;
+}
+
+.form {
+  display: flex;
+  gap: 8px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+}
+
+.input:focus {
+  border-color: var(--rose);
+  outline: 2px solid var(--rose);
+  outline-offset: -2px;
+}
+
+.submit {
+  padding: 0 20px;
+  border: none;
+  border-radius: 999px;
+  background: var(--rose);
+  color: var(--on-rose);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-right: 8px;
+  border-right: 1px solid var(--outline-variant);
+}
+
+.chip {
+  padding: 6px 14px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.chip[aria-checked='true'],
+.chip[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--rose-container);
+  color: var(--on-rose-container);
+}
+
+.progress {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, transparent, var(--rose) 40%, var(--rose) 60%, transparent) 0 0 / 50%
+      100% no-repeat,
+    var(--rose-container);
+  animation: progress 1s linear infinite;
+}
+
+@keyframes progress {
+  from {
+    background-position:
+      -50% 0,
+      0 0;
+  }
+  to {
+    background-position:
+      150% 0,
+      0 0;
+  }
+}
+
+.success,
+.error {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.success {
+  color: var(--rose);
+}
+
+.error {
+  color: var(--error);
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 16px 96px;
+}
+
+.empty {
+  margin: 24px 16px;
+  color: var(--on-surface-variant);
+  text-align: center;
+}
+
+.related {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 4px;
+  border: none;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--rose);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}

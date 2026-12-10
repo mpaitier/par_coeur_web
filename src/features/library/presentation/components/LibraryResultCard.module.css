@@ -1,0 +1,45 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 8px 4px 16px;
+  border-radius: var(--radius-medium);
+  background: var(--surface-container-low);
+}
+
+.type {
+  margin: 0;
+  color: var(--rose);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.secondary {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.label {
+  font-weight: 500;
+}
+
+.detail {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.875rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.add {
+  align-self: flex-end;
+}

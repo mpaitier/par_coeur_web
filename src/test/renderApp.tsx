@@ -29,6 +29,7 @@ import type { StudyYear } from '../features/year/domain/entities/StudyYear'
 import { FakeAuthRepository } from './FakeAuthRepository'
 import { FakeProfileRepository } from './FakeProfileRepository'
 import { LocalStorageSettingsRepository } from '../features/settings/data/repositories/LocalStorageSettingsRepository'
+import { FakeLibraryRepository, type SharedData } from './FakeLibraryRepository'
 import { FakeUserDataRepository } from './FakeUserDataRepository'
 import { FakeSchoolRepository } from './FakeSchoolRepository'
 
@@ -46,6 +47,8 @@ export interface TestData {
   readonly flashcardProgress?: FlashcardProgress[]
   readonly deadlines?: Deadline[]
   readonly library?: LibraryEntry[]
+  // What other users shared
+  readonly shared?: SharedData
 }
 
 const memory = <T,>(items: T[] = []) => new InMemoryListStore<T>({ [TEST_USER_ID]: items })
@@ -73,6 +76,7 @@ export function createTestRepositories(data: TestData = {}) {
     deadlineRepository: new DeadlineRepositoryImpl(stores.deadlines),
     libraryEntryRepository: new LibraryEntryRepositoryImpl(stores.library),
     userDataRepository: new FakeUserDataRepository(Object.values(stores)),
+    libraryRepository: new FakeLibraryRepository(data.shared),
     lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
     recentColorRepository: new LocalStorageRecentColorRepository(localStorage),
     settingsRepository: new LocalStorageSettingsRepository(localStorage),
