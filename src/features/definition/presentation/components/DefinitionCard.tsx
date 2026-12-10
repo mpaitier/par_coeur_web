@@ -17,7 +17,7 @@ export function DefinitionCard({ definition }: { readonly definition: Definition
           {definition.term}
         </Link>
       </h2>
-      <LevelTimeline level={definition.level} />
+      <LevelTimeline level={definition.level} stretch />
       <div className={styles.footer}>
         <span className={styles.practice}>{lastPracticeLabel(lastPracticedAt(definition))}</span>
         <VisibilityLabel isShared={definition.isShared} isPublic={definition.isPublic} />
