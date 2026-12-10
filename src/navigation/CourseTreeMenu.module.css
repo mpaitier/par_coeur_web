@@ -1,0 +1,80 @@
+.tree,
+.children {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tree {
+  padding-left: 28px;
+}
+
+.children {
+  padding-left: 20px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.toggle,
+.spacer {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+}
+
+.toggle {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background: color-mix(in srgb, var(--on-surface) 8%, transparent);
+}
+
+.link {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.link:hover {
+  background: color-mix(in srgb, var(--on-surface) 8%, transparent);
+}
+
+.link[aria-current='page'] {
+  color: var(--rose);
+  font-weight: 500;
+}
+
+/* A chapter has no toggle: its text lines up with the courses' text */
+.leaf {
+  display: block;
+  margin-left: 34px;
+  color: var(--on-surface-variant);
+}
+
+.empty {
+  margin: 4px 0 4px 44px;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}

@@ -8,8 +8,8 @@ import {
   Routes,
   type ExerciseState,
 } from '../../../../navigation/routes'
-import { Button } from '../../../../shared/components/Button'
 import { Fab } from '../../../../shared/components/Fab'
+import { FabStack } from '../../../../shared/components/FabStack'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { chapterTitle } from '../../../chapter/domain/usecases/ChapterOrder'
@@ -49,13 +49,6 @@ export function DefinitionListScreen() {
         title={chapterTitle(state.chapter, state.number)}
         backTo={coursePath(state.course.id)}
         accentColor={toHexColor(state.course.color)}
-        actions={
-          hasItems && (
-            <Button variant="text" onClick={() => setExercising(true)}>
-              Exercice
-            </Button>
-          )
-        }
       />
       <div className={styles.tabs} role="tablist" aria-label="Contenu du chapitre">
         {(['definitions', 'flashcards'] as const).map((value) => (
@@ -78,9 +71,11 @@ export function DefinitionListScreen() {
           {state.definitions.length === 0 && (
             <p className={styles.empty}>Aucune définition dans ce chapitre.</p>
           )}
-          {state.definitions.map((definition) => (
-            <DefinitionCard key={definition.id} definition={definition} />
-          ))}
+          <div className={styles.columns}>
+            {state.definitions.map((definition) => (
+              <DefinitionCard key={definition.id} definition={definition} />
+            ))}
+          </div>
         </main>
       ) : (
         <main className={styles.content} role="tabpanel" aria-label="Flashcards">
@@ -95,10 +90,20 @@ export function DefinitionListScreen() {
           )}
         </main>
       )}
-      <Fab
-        label={tab === 'definitions' ? 'Nouvelle définition' : 'Nouvelle flashcard'}
-        onClick={() => setCreating(true)}
-      />
+      <FabStack>
+        {hasItems && (
+          <Fab
+            label="Exercice"
+            icon="puzzle"
+            variant="secondary"
+            onClick={() => setExercising(true)}
+          />
+        )}
+        <Fab
+          label={tab === 'definitions' ? 'Nouvelle définition' : 'Nouvelle flashcard'}
+          onClick={() => setCreating(true)}
+        />
+      </FabStack>
       {exercising && (
         <ExerciseDialog
           definitions={state.definitions}

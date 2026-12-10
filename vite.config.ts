@@ -31,5 +31,8 @@ export default defineConfig({
     // The screen tests click through several pages: 5 s is too short on a
     // slower computer, or when every test file runs at the same time
     testTimeout: 20_000,
+    // One jsdom per worker instead of one per test file, each file still in
+    // its own context: much faster on Windows, where creating jsdom is slow
+    pool: 'vmThreads',
   },
 })

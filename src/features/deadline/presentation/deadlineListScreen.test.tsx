@@ -16,6 +16,18 @@ const base = {
   chapters: [testChapter(), testChapter({ id: 'chapter-2', title: 'Transistors', createdAt: 2 })],
 }
 
+test('a click on the strip of the next deadline opens the deadlines of the course', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/courses/course-1',
+    deadlines: [testDeadline({ title: 'Partiel', date: '2027-01-12' })],
+  })
+  await user.click(await screen.findByRole('link', { name: /Prochaine échéance : Partiel/ }))
+  expect(
+    await screen.findByRole('heading', { name: 'Échéances · Électronique' }),
+  ).toBeInTheDocument()
+})
+
 test('the course opens its deadlines, past ones included, from the earliest', async () => {
   const { user } = renderApp({
     ...base,
@@ -29,8 +41,7 @@ test('the course opens its deadlines, past ones included, from the earliest', as
       testDeadline({ id: 'd2', title: 'TP noté', date: '2026-11-02', reminderDays: [] }),
     ],
   })
-  await user.click(await screen.findByRole('button', { name: 'Plus d’actions pour le cours' }))
-  await user.click(screen.getByRole('menuitem', { name: 'Échéances' }))
+  await user.click(await screen.findByRole('button', { name: 'Échéances' }))
   expect(screen.getByRole('heading', { name: 'Échéances · Électronique' })).toBeInTheDocument()
   const cards = screen.getAllByRole('article')
   expect(cards.map((it) => it.getAttribute('aria-label'))).toEqual(['TP noté', 'Partiel'])

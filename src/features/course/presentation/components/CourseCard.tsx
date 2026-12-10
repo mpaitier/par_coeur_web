@@ -1,4 +1,7 @@
-import { visibilityActionLabel } from '../../../library/presentation/viewmodels/useVisibilityActions'
+import {
+  visibilityActionIcon,
+  visibilityActionLabel,
+} from '../../../library/presentation/viewmodels/useVisibilityActions'
 import { Link } from 'react-router'
 import { coursePath } from '../../../../navigation/routes'
 import { toHexColor } from '../../../../core/utils/color'
@@ -74,11 +77,15 @@ export function CourseCard({
         <ActionsMenu
           label={`Plus d’actions pour ${course.name}`}
           actions={[
-            { label: 'Modifier', onSelect: onEdit },
-            { label: 'Profs', onSelect: onTeachers },
-            { label: 'Déplacer', onSelect: onMove },
-            { label: visibilityActionLabel(course.isPublic), onSelect: onToggleVisibility },
-            { label: 'Supprimer', onSelect: onDelete },
+            { label: 'Modifier', icon: 'edit', onSelect: onEdit },
+            { label: 'Profs', icon: 'teachers', onSelect: onTeachers },
+            { label: 'Déplacer', icon: 'move', onSelect: onMove },
+            {
+              label: visibilityActionLabel(course.isPublic),
+              icon: visibilityActionIcon(course.isPublic),
+              onSelect: onToggleVisibility,
+            },
+            { label: 'Supprimer', icon: 'delete', onSelect: onDelete },
           ]}
         />
       </div>

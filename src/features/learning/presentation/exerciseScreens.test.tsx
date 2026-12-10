@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import {
   testChapter,
   testCourse,
@@ -164,10 +164,16 @@ test('from a course, the chapters and levels filter the definitions', async () =
   expect(within(dialog).getByText('Définitions concernées : 3')).toBeInTheDocument()
   await user.click(within(dialog).getByRole('button', { name: 'Diodes' }))
   expect(within(dialog).getByText('Définitions concernées : 2')).toBeInTheDocument()
-  await user.selectOptions(within(dialog).getByLabelText('Au niveau'), 'Pas commencée')
+  // The two handles of the slider: 0 is "Pas commencée", 7 the blank page
+  const upTo = within(dialog).getByRole('slider', { name: 'Au niveau' })
+  fireEvent.change(upTo, { target: { value: '0' } })
+  expect(upTo).toHaveAttribute('aria-valuetext', 'Pas commencée')
   expect(within(dialog).getByText('Définitions concernées : 1')).toBeInTheDocument()
-  await user.selectOptions(within(dialog).getByLabelText('Du niveau'), 'Niveau 4 · feuille blanche')
-  expect(within(dialog).getByLabelText('Au niveau')).toHaveValue('LEVEL_4')
+  // The first handle moved past the second one pushes it along
+  fireEvent.change(within(dialog).getByRole('slider', { name: 'Du niveau' }), {
+    target: { value: '7' },
+  })
+  expect(upTo).toHaveAttribute('aria-valuetext', 'Niveau 4 · feuille blanche')
   expect(within(dialog).getByText('Définitions concernées : 1')).toBeInTheDocument()
 })
 

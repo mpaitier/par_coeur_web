@@ -11,9 +11,10 @@ import {
   type ExerciseState,
 } from '../../../../navigation/routes'
 import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
-import { Button } from '../../../../shared/components/Button'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { Fab } from '../../../../shared/components/Fab'
+import { FabStack } from '../../../../shared/components/FabStack'
+import { IconButton } from '../../../../shared/components/IconButton'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import type { ChapterSortOrder } from '../../../course/domain/entities/Course'
@@ -79,11 +80,6 @@ export function ChapterListScreen() {
         actions={
           state.reorder === null && (
             <>
-              {(state.definitions.length > 0 || state.flashcards.length > 0) && (
-                <Button variant="text" onClick={() => setDialog({ kind: 'exercise' })}>
-                  Exercice
-                </Button>
-              )}
               <ActionsMenu
                 icon="sort"
                 label="Trier les chapitres"
@@ -93,18 +89,15 @@ export function ChapterListScreen() {
                   onSelect: () => vm.setSortOrder(order),
                 }))}
               />
-              <ActionsMenu
-                label="Plus d’actions pour le cours"
-                actions={[
-                  {
-                    label: 'Échéances',
-                    onSelect: () => void navigate(courseDeadlinesPath(course.id)),
-                  },
-                  {
-                    label: 'Profs du cours',
-                    onSelect: () => setDialog({ kind: 'courseTeachers' }),
-                  },
-                ]}
+              <IconButton
+                icon="event"
+                label="Échéances"
+                onClick={() => void navigate(courseDeadlinesPath(course.id))}
+              />
+              <IconButton
+                icon="teachers"
+                label="Profs du cours"
+                onClick={() => setDialog({ kind: 'courseTeachers' })}
               />
             </>
           )
@@ -126,6 +119,7 @@ export function ChapterListScreen() {
                 index={Math.min(deadlineIndex, state.deadlines.length - 1)}
                 onIndexChange={setDeadlineIndex}
                 today={vm.today}
+                to={courseDeadlinesPath(course.id)}
               />
             )}
             {course.teachers.length > 0 && (
@@ -161,7 +155,17 @@ export function ChapterListScreen() {
         )}
       </main>
       {state.reorder === null && (
-        <Fab label="Nouveau chapitre" onClick={() => setDialog({ kind: 'create' })} />
+        <FabStack>
+          {(state.definitions.length > 0 || state.flashcards.length > 0) && (
+            <Fab
+              label="Exercice"
+              icon="puzzle"
+              variant="secondary"
+              onClick={() => setDialog({ kind: 'exercise' })}
+            />
+          )}
+          <Fab label="Nouveau chapitre" onClick={() => setDialog({ kind: 'create' })} />
+        </FabStack>
       )}
 
       {dialog?.kind === 'create' && (

@@ -3,7 +3,9 @@ import { useLocation, useNavigate } from 'react-router'
 import { useAppContainer } from '../../../../core/di/AppContainer'
 import { coursesPath, Routes } from '../../../../navigation/routes'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
+import { AppLogo } from '../../../../shared/components/AppLogo'
 import { Fab } from '../../../../shared/components/Fab'
+import { FabStack } from '../../../../shared/components/FabStack'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { UNPLACED } from '../../domain/entities/StudyYear'
@@ -53,7 +55,14 @@ export function YearListScreen() {
 
   return (
     <>
-      <TopBar title={<span className={styles.logo}>Par cœur</span>} />
+      <TopBar
+        title={
+          <span className={styles.logo}>
+            <AppLogo />
+            Par cœur
+          </span>
+        }
+      />
       <main className={styles.content}>
         {!state.isLoading && state.years.length === 0 && state.unplacedCourseCount === 0 && (
           <p className={styles.empty}>
@@ -74,7 +83,9 @@ export function YearListScreen() {
           <UnplacedCard courseCount={state.unplacedCourseCount} to={coursesPath(UNPLACED)} />
         )}
       </main>
-      <Fab label="Nouvelle année" onClick={() => setDialog({ kind: 'create' })} />
+      <FabStack>
+        <Fab label="Nouvelle année" onClick={() => setDialog({ kind: 'create' })} />
+      </FabStack>
 
       {dialog?.kind === 'create' && (
         <YearDialog

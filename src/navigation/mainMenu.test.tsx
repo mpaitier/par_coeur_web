@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react'
-import { testCourse, testYear } from '../test/builders'
+import { testChapter, testCourse, testYear } from '../test/builders'
 import { testUser } from '../test/FakeAuthRepository'
 import { renderApp } from '../test/renderApp'
 
@@ -42,4 +42,55 @@ test('the sign in has no menu', async () => {
   renderApp({ path: '/sign-in' })
   expect(await screen.findByRole('button', { name: 'Se connecter' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Ouvrir le menu' })).not.toBeInTheDocument()
+})
+
+test('"Cours" opens the tree of the years, periods, courses and chapters', async () => {
+  const { user } = renderApp({
+    user: testUser(),
+    path: '/calendar',
+    years: [testYear()],
+    courses: [testCourse(), testCourse({ id: 'course-2', name: 'Optique', yearId: '' })],
+    chapters: [
+      testChapter({ title: 'Transistors', position: 1, createdAt: 2 }),
+      testChapter({ id: 'chapter-2', title: 'Diodes', position: 0, createdAt: 1 }),
+    ],
+  })
+  await user.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }))
+  const menu = screen.getByRole('dialog', { name: 'Par cœur' })
+  expect(within(menu).queryByRole('list', { name: 'Années et cours' })).toBeNull()
+
+  await user.click(within(menu).getByRole('button', { name: 'Déplier les cours' }))
+  const tree = within(menu).getByRole('list', { name: 'Années et cours' })
+  expect(within(tree).getByRole('link', { name: 'Sans année' })).toBeInTheDocument()
+  await user.click(within(tree).getByRole('button', { name: 'Déplier L1' }))
+  // S2 has no course: a link, nothing to open
+  expect(within(tree).getByRole('link', { name: 'S2' })).toBeInTheDocument()
+  expect(within(tree).queryByRole('button', { name: 'Déplier L1 · S2' })).toBeNull()
+  await user.click(within(tree).getByRole('button', { name: 'Déplier L1 · S1' }))
+  await user.click(within(tree).getByRole('button', { name: 'Déplier Électronique' }))
+  // The chapters keep the order of the course: by creation here
+  const chapters = within(tree)
+    .getAllByRole('link')
+    .map((it) => it.textContent)
+    .filter((text) => text === 'Diodes' || text === 'Transistors')
+  expect(chapters).toEqual(['Diodes', 'Transistors'])
+
+  await user.click(within(tree).getByRole('link', { name: 'Transistors' }))
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(window.location.pathname).toBe('/chapters/chapter-1')
+})
+
+test('inside a chapter, the tree is open down to its course', async () => {
+  const { user } = renderApp({
+    user: testUser(),
+    path: '/chapters/chapter-1',
+    years: [testYear()],
+    courses: [testCourse()],
+    chapters: [testChapter()],
+  })
+  await user.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }))
+  const tree = screen.getByRole('list', { name: 'Années et cours' })
+  expect(within(tree).getByRole('link', { name: 'Diodes' })).toHaveAttribute('aria-current', 'page')
+  await user.click(within(tree).getByRole('button', { name: 'Replier Électronique' }))
+  expect(within(tree).queryByRole('link', { name: 'Diodes' })).toBeNull()
 })

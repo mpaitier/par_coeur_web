@@ -35,8 +35,8 @@ export function YearCard({ year, courseCounts, periodPath, onEdit, onDelete }: Y
         <ActionsMenu
           label={`Plus d’actions pour ${label}`}
           actions={[
-            { label: 'Modifier', onSelect: onEdit },
-            { label: 'Supprimer', onSelect: onDelete },
+            { label: 'Modifier', icon: 'edit', onSelect: onEdit },
+            { label: 'Supprimer', icon: 'delete', onSelect: onDelete },
           ]}
         />
       }

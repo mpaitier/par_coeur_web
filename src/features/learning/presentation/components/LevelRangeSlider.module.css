@@ -1,0 +1,121 @@
+/* The handles are 20 px wide: the track starts and ends at their centers */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 10px;
+}
+
+.slider {
+  position: relative;
+  height: 32px;
+}
+
+.track,
+.range {
+  position: absolute;
+  top: 50%;
+  height: 4px;
+  border-radius: 2px;
+  transform: translateY(-50%);
+}
+
+.track {
+  left: 0;
+  right: 0;
+  background: var(--outline-variant);
+}
+
+.range {
+  background: var(--rose);
+}
+
+.dot {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--outline);
+  border-radius: 50%;
+  background: var(--surface-container-high);
+  transform: translate(-50%, -50%);
+}
+
+.inRange {
+  border-color: var(--rose);
+  background: var(--rose);
+}
+
+/* Both inputs cover the track; only their handles take the pointer */
+.input {
+  position: absolute;
+  inset: 0 -10px;
+  width: calc(100% + 20px);
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  pointer-events: none;
+  appearance: none;
+}
+
+.input::-webkit-slider-runnable-track {
+  height: 100%;
+  background: transparent;
+}
+
+.input::-moz-range-track {
+  background: transparent;
+}
+
+.input::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  margin-top: 6px;
+  border: 2px solid var(--surface-container-high);
+  border-radius: 50%;
+  background: var(--rose);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+  cursor: grab;
+  pointer-events: auto;
+  appearance: none;
+}
+
+.input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--surface-container-high);
+  border-radius: 50%;
+  background: var(--rose);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--rose);
+  outline-offset: 2px;
+}
+
+.input:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--rose);
+  outline-offset: 2px;
+}
+
+.ticks {
+  position: relative;
+  height: 16px;
+}
+
+.tick {
+  position: absolute;
+  color: var(--on-surface-variant);
+  font-size: 0.75rem;
+  transform: translateX(-50%);
+}
+
+.summary {
+  margin: 4px -10px 0;
+  color: var(--on-surface);
+  font-size: 0.875rem;
+  text-align: center;
+}

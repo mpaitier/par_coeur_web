@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { addDays } from '../../../../core/utils/dates'
 import { WEEK_DAY_NAMES, WEEK_DAYS } from '../../../../core/utils/monthGrid'
 import { Fab } from '../../../../shared/components/Fab'
+import { FabStack } from '../../../../shared/components/FabStack'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { DeadlineDialog } from '../../../deadline/presentation/components/DeadlineDialog'
@@ -74,10 +75,12 @@ export function CalendarScreen() {
           ))}
         </div>
       </div>
-      <Fab
-        label="Nouvelle échéance"
-        onClick={() => setDialog({ kind: 'add', date: addDays(today, DEFAULT_DAYS_AHEAD) })}
-      />
+      <FabStack>
+        <Fab
+          label="Nouvelle échéance"
+          onClick={() => setDialog({ kind: 'add', date: addDays(today, DEFAULT_DAYS_AHEAD) })}
+        />
+      </FabStack>
       {dialog?.kind === 'day' && (
         <DayDeadlinesDialog
           date={dialog.date}

@@ -1,23 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import styles from './ActionsMenu.module.css'
+import { Icon } from './Icon'
+import type { IconName } from './icons'
 
 export interface MenuAction {
   readonly label: string
   readonly onSelect: () => void
   // Set for a choice among several (a sort order): shown as checked or not
   readonly selected?: boolean
-}
-
-const ICONS = {
-  more: 'M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
-  sort: 'M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z',
+  // Shown before the label
+  readonly icon?: IconName
 }
 
 interface ActionsMenuProps {
   readonly actions: readonly MenuAction[]
   // Read by screen readers: "Plus d'actions pour L1"
   readonly label: string
-  readonly icon?: keyof typeof ICONS
+  readonly icon?: 'more' | 'sort'
 }
 
 // Three dots opening a short list of actions, like ItemActionsMenu on Android
@@ -50,9 +49,7 @@ export function ActionsMenu({ actions, label, icon = 'more' }: ActionsMenuProps)
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
-        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-          <path fill="currentColor" d={ICONS[icon]} />
-        </svg>
+        <Icon name={icon} />
       </button>
       {open && (
         <ul className={styles.menu} role="menu">
@@ -68,6 +65,7 @@ export function ActionsMenu({ actions, label, icon = 'more' }: ActionsMenuProps)
                   action.onSelect()
                 }}
               >
+                {action.icon && <Icon name={action.icon} size={20} />}
                 {action.label}
               </button>
             </li>

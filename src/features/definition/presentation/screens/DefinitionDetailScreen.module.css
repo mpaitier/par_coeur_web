@@ -35,6 +35,11 @@
   font-size: 0.875rem;
 }
 
+.practiceButton {
+  align-self: center;
+  padding-inline: 32px;
+}
+
 .notFound {
   margin: 48px 16px;
   color: var(--on-surface-variant);

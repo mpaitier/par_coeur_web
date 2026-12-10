@@ -9,6 +9,28 @@
   font-size: 0.875rem;
 }
 
+.link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin: -8px 0;
+  padding: 8px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.link:hover .title {
+  text-decoration: underline;
+}
+
+.link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 .position,
 .countdown {
   font-weight: 500;

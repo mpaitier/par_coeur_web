@@ -1,17 +1,21 @@
 import styles from './Fab.module.css'
+import { Icon } from './Icon'
+import type { IconName } from './icons'
 
 interface FabProps {
   readonly label: string
   readonly onClick: () => void
+  readonly icon?: IconName
+  // The secondary one sits above the main one, in a softer color
+  readonly variant?: 'primary' | 'secondary'
 }
 
-// Extended floating button with a "+" and its label, bottom right
-export function Fab({ label, onClick }: FabProps) {
+// Extended floating button with an icon and its label. Placed in a FabStack,
+// which puts the buttons of the screen in a corner and lets them move.
+export function Fab({ label, onClick, icon = 'add', variant = 'primary' }: FabProps) {
   return (
-    <button type="button" className={styles.fab} onClick={onClick}>
-      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-        <path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
-      </svg>
+    <button type="button" className={`${styles.fab} ${styles[variant]}`} onClick={onClick}>
+      <Icon name={icon} />
       {label}
     </button>
   )

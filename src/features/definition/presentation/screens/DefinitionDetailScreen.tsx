@@ -1,5 +1,6 @@
 import {
   useVisibilityActions,
+  visibilityActionIcon,
   visibilityActionLabel,
 } from '../../../library/presentation/viewmodels/useVisibilityActions'
 import { useState } from 'react'
@@ -10,7 +11,7 @@ import {
   Routes,
   type ExerciseState,
 } from '../../../../navigation/routes'
-import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
+import { IconButton } from '../../../../shared/components/IconButton'
 import { Button } from '../../../../shared/components/Button'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { TopBar } from '../../../../shared/components/TopBar'
@@ -69,22 +70,17 @@ export function DefinitionDetailScreen() {
         actions={
           draft === null && (
             <>
-              <Button
-                variant="text"
+              <IconButton
+                icon="edit"
+                label="Modifier"
                 onClick={() => setDraft({ term: definition.term, content: definition.content })}
-              >
-                Modifier
-              </Button>
-              <ActionsMenu
-                label="Plus d’actions"
-                actions={[
-                  {
-                    label: visibilityActionLabel(definition.isPublic),
-                    onSelect: () => visibility.setDefinition(definition.id, !definition.isPublic),
-                  },
-                  { label: 'Supprimer', onSelect: () => setDeleting(true) },
-                ]}
               />
+              <IconButton
+                icon={visibilityActionIcon(definition.isPublic)}
+                label={visibilityActionLabel(definition.isPublic)}
+                onClick={() => visibility.setDefinition(definition.id, !definition.isPublic)}
+              />
+              <IconButton icon="delete" label="Supprimer" onClick={() => setDeleting(true)} />
             </>
           )
         }
@@ -124,12 +120,12 @@ export function DefinitionDetailScreen() {
               onToggle={() => setRevealed((value) => !value)}
             />
             <section className={styles.level} aria-label="Apprentissage">
-              <LevelTimeline level={definition.level} />
+              <LevelTimeline level={definition.level} stretch />
               <p className={styles.levelLabel}>{levelLabel(definition.level)}</p>
               <p className={styles.practice}>{lastPracticeLabel(lastPracticedAt(definition))}</p>
             </section>
             <Button
-              fullWidth
+              className={styles.practiceButton}
               onClick={() => {
                 const exerciseState: ExerciseState = { from: location.pathname }
                 void navigate(exercisePath([definition.id]), { state: exerciseState })

@@ -4,7 +4,7 @@
   gap: 8px;
   max-width: 720px;
   margin: 0 auto;
-  padding: 8px 16px 104px;
+  padding: 8px 16px 176px;
 }
 
 .empty {
@@ -36,6 +36,19 @@
 .tab[aria-selected='true'] {
   border-bottom-color: var(--rose);
   color: var(--rose);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Phone: one column, the terms keep enough room */
+@media (max-width: 600px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
 }
 
 .grid {

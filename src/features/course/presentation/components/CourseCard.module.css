@@ -99,3 +99,8 @@
   position: relative;
   z-index: 1;
 }
+
+/* Open, its menu goes over the cards below, their buttons included */
+.actions:has([aria-expanded='true']) {
+  z-index: 2;
+}

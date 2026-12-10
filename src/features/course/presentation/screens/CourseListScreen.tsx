@@ -5,6 +5,7 @@ import { useAppContainer } from '../../../../core/di/AppContainer'
 import { Routes } from '../../../../navigation/routes'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { Fab } from '../../../../shared/components/Fab'
+import { FabStack } from '../../../../shared/components/FabStack'
 import { PRESET_COLORS } from '../../../../shared/components/presetColors'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
@@ -94,7 +95,11 @@ export function CourseListScreen() {
           />
         ))}
       </main>
-      {!unplaced && <Fab label="Nouveau cours" onClick={() => setDialog({ kind: 'create' })} />}
+      {!unplaced && (
+        <FabStack>
+          <Fab label="Nouveau cours" onClick={() => setDialog({ kind: 'create' })} />
+        </FabStack>
+      )}
 
       {dialog?.kind === 'create' && (
         <CourseDialog
