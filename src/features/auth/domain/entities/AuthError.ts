@@ -9,6 +9,10 @@ export type AuthError =
   | 'WEAK_PASSWORD'
   | 'TOO_MANY_REQUESTS'
   | 'NETWORK'
+  // Firebase wants a fresh sign in before a sensitive action
+  | 'REQUIRES_RECENT_LOGIN'
+  // The Google account chosen to confirm is not the signed-in one
+  | 'USER_MISMATCH'
   // Web only: the Google window was closed, or blocked by the browser
   | 'CANCELLED'
   | 'POPUP_BLOCKED'

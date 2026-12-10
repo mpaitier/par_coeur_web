@@ -9,6 +9,9 @@ const MESSAGES: Record<AuthError, string | null> = {
   WEAK_PASSWORD: 'Mot de passe trop court (6 caractères minimum)',
   TOO_MANY_REQUESTS: 'Trop de tentatives. Nouvel essai possible dans quelques minutes.',
   NETWORK: 'Pas de connexion internet',
+  REQUIRES_RECENT_LOGIN:
+    'Pour cette action, il faut s’être connecté récemment. Se déconnecter puis se reconnecter, et réessayer.',
+  USER_MISMATCH: 'Ce compte Google n’est pas celui qui est connecté',
   CANCELLED: null,
   POPUP_BLOCKED:
     'Le navigateur a bloqué la fenêtre de connexion Google. Autoriser les fenêtres pour ce site, puis réessayer.',

@@ -1,5 +1,6 @@
 import type { Result } from '../../../../core/utils/result'
 import type { AuthError } from '../entities/AuthError'
+import type { Reauthentication } from '../entities/Reauthentication'
 import type { User } from '../entities/User'
 
 export type AuthResult<T> = Result<T, AuthError>
@@ -19,4 +20,18 @@ export interface AuthRepository {
   sendPasswordReset(email: string): Promise<AuthResult<void>>
 
   signOut(): Promise<void>
+
+  // Reads the account again from the server (address verified since...).
+  // The listeners of observeCurrentUser get the new state.
+  refreshUser(): Promise<AuthResult<void>>
+
+  sendEmailVerification(): Promise<AuthResult<void>>
+
+  // Adds an email/password sign in to an account created with Google
+  linkPassword(password: string): Promise<AuthResult<void>>
+
+  reauthenticate(reauthentication: Reauthentication): Promise<AuthResult<void>>
+
+  // Deletes the account itself, not the data: see DeleteAccountUseCase
+  deleteAccount(): Promise<AuthResult<void>>
 }

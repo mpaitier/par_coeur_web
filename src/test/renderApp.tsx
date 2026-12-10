@@ -28,6 +28,8 @@ import { YearRepositoryImpl } from '../features/year/data/repositories/YearRepos
 import type { StudyYear } from '../features/year/domain/entities/StudyYear'
 import { FakeAuthRepository } from './FakeAuthRepository'
 import { FakeProfileRepository } from './FakeProfileRepository'
+import { LocalStorageSettingsRepository } from '../features/settings/data/repositories/LocalStorageSettingsRepository'
+import { FakeUserDataRepository } from './FakeUserDataRepository'
 import { FakeSchoolRepository } from './FakeSchoolRepository'
 
 // Every test user has the id user-1 (see testUser)
@@ -70,8 +72,10 @@ export function createTestRepositories(data: TestData = {}) {
     flashcardRepository: new FlashcardRepositoryImpl(stores.flashcards, stores.flashcardProgress),
     deadlineRepository: new DeadlineRepositoryImpl(stores.deadlines),
     libraryEntryRepository: new LibraryEntryRepositoryImpl(stores.library),
+    userDataRepository: new FakeUserDataRepository(Object.values(stores)),
     lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
     recentColorRepository: new LocalStorageRecentColorRepository(localStorage),
+    settingsRepository: new LocalStorageSettingsRepository(localStorage),
   }
 }
 

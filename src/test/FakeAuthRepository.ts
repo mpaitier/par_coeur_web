@@ -1,5 +1,6 @@
 import { failure, success } from '../core/utils/result'
 import type { AuthError } from '../features/auth/domain/entities/AuthError'
+import type { Reauthentication } from '../features/auth/domain/entities/Reauthentication'
 import type { User } from '../features/auth/domain/entities/User'
 import type {
   AuthRepository,
@@ -55,6 +56,45 @@ export class FakeAuthRepository implements AuthRepository {
     this.calls.push('signOut')
     this.#emit(null)
     return Promise.resolve()
+  }
+
+  // What refreshUser() will find on the server: the link of the email clicked
+  verifyOnServer = false
+
+  refreshUser(): Promise<AuthResult<void>> {
+    this.calls.push('refreshUser')
+    if (this.verifyOnServer && this.#user) this.#emit({ ...this.#user, isEmailVerified: true })
+    return Promise.resolve(success(undefined))
+  }
+
+  sendEmailVerification(): Promise<AuthResult<void>> {
+    this.calls.push('sendEmailVerification')
+    return Promise.resolve(this.#takeError() ?? success(undefined))
+  }
+
+  linkPassword(password: string): Promise<AuthResult<void>> {
+    this.calls.push(`linkPassword:${password}`)
+    const error = this.#takeError()
+    if (error) return Promise.resolve(error)
+    if (this.#user) {
+      this.#emit({ ...this.#user, providers: new Set([...this.#user.providers, 'PASSWORD']) })
+    }
+    return Promise.resolve(success(undefined))
+  }
+
+  reauthenticate(reauthentication: Reauthentication): Promise<AuthResult<void>> {
+    this.calls.push(
+      reauthentication.kind === 'PASSWORD'
+        ? `reauthenticate:${reauthentication.password}`
+        : 'reauthenticate:google',
+    )
+    return Promise.resolve(this.#takeError() ?? success(undefined))
+  }
+
+  deleteAccount(): Promise<AuthResult<void>> {
+    this.calls.push('deleteAccount')
+    this.#emit(null)
+    return Promise.resolve(success(undefined))
   }
 
   #signIn(user: User): Promise<AuthResult<User>> {

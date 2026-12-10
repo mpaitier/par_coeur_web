@@ -1,5 +1,6 @@
 import { failure, success } from '../../../../core/utils/result'
 import { AuthException } from '../../domain/entities/AuthError'
+import type { Reauthentication } from '../../domain/entities/Reauthentication'
 import type { User } from '../../domain/entities/User'
 import type { AuthRepository, AuthResult } from '../../domain/repositories/AuthRepository'
 import type { AuthDataSource } from '../datasources/AuthDataSource'
@@ -34,6 +35,26 @@ export class AuthRepositoryImpl implements AuthRepository {
 
   signOut(): Promise<void> {
     return this.#dataSource.signOut()
+  }
+
+  refreshUser(): Promise<AuthResult<void>> {
+    return attempt(() => this.#dataSource.refreshUser())
+  }
+
+  sendEmailVerification(): Promise<AuthResult<void>> {
+    return attempt(() => this.#dataSource.sendEmailVerification())
+  }
+
+  linkPassword(password: string): Promise<AuthResult<void>> {
+    return attempt(() => this.#dataSource.linkPassword(password))
+  }
+
+  reauthenticate(reauthentication: Reauthentication): Promise<AuthResult<void>> {
+    return attempt(() => this.#dataSource.reauthenticate(reauthentication))
+  }
+
+  deleteAccount(): Promise<AuthResult<void>> {
+    return attempt(() => this.#dataSource.deleteAccount())
   }
 }
 

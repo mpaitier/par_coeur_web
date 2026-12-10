@@ -29,7 +29,8 @@ test('the course opens its deadlines, past ones included, from the earliest', as
       testDeadline({ id: 'd2', title: 'TP noté', date: '2026-11-02', reminderDays: [] }),
     ],
   })
-  await user.click(await screen.findByRole('link', { name: 'Échéances' }))
+  await user.click(await screen.findByRole('button', { name: 'Plus d’actions pour le cours' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Échéances' }))
   expect(screen.getByRole('heading', { name: 'Échéances · Électronique' })).toBeInTheDocument()
   const cards = screen.getAllByRole('article')
   expect(cards.map((it) => it.getAttribute('aria-label'))).toEqual(['TP noté', 'Partiel'])
