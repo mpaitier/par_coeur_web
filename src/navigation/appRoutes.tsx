@@ -2,6 +2,7 @@ import { Navigate, type RouteObject } from 'react-router'
 import { ProfileSetupScreen } from '../features/account/presentation/screens/ProfileSetupScreen'
 import { SignInScreen } from '../features/auth/presentation/screens/SignInScreen'
 import { SignUpScreen } from '../features/auth/presentation/screens/SignUpScreen'
+import { CalendarScreen } from '../features/calendar/presentation/screens/CalendarScreen'
 import { ChapterListScreen } from '../features/chapter/presentation/screens/ChapterListScreen'
 import { CourseListScreen } from '../features/course/presentation/screens/CourseListScreen'
 import { DeadlineListScreen } from '../features/deadline/presentation/screens/DeadlineListScreen'
@@ -33,6 +34,7 @@ export const appRoutes: RouteObject[] = [
         element: <RequireProfile />,
         children: [
           { path: Routes.home, element: <YearListScreen /> },
+          { path: Routes.calendar, element: <CalendarScreen /> },
           { path: Routes.coursesOfPeriod, element: <CourseListScreen /> },
           { path: Routes.unplacedCourses, element: <CourseListScreen /> },
           { path: Routes.course, element: <ChapterListScreen /> },

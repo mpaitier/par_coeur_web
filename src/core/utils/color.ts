@@ -63,3 +63,13 @@ export function fromHsv({ hue, saturation, brightness }: Hsv): ArgbColor {
   const channel = (value: number) => Math.round((value + m) * 255)
   return argb((channel(r) << 16) | (channel(g) << 8) | channel(b))
 }
+
+// Relative luminance above one half: dark text reads better on it, like
+// Color.luminance() > 0.5 on Android
+export function isLightColor(color: ArgbColor): boolean {
+  const channel = (shift: number): number => {
+    const value = ((color >> shift) & 0xff) / 255
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  }
+  return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0) > 0.5
+}
