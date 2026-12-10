@@ -4,6 +4,7 @@ import { SignInScreen } from '../features/auth/presentation/screens/SignInScreen
 import { SignUpScreen } from '../features/auth/presentation/screens/SignUpScreen'
 import { ChapterListScreen } from '../features/chapter/presentation/screens/ChapterListScreen'
 import { CourseListScreen } from '../features/course/presentation/screens/CourseListScreen'
+import { DeadlineListScreen } from '../features/deadline/presentation/screens/DeadlineListScreen'
 import { DefinitionDetailScreen } from '../features/definition/presentation/screens/DefinitionDetailScreen'
 import { DefinitionListScreen } from '../features/definition/presentation/screens/DefinitionListScreen'
 import { FlashcardDetailScreen } from '../features/flashcard/presentation/screens/FlashcardDetailScreen'
@@ -35,6 +36,7 @@ export const appRoutes: RouteObject[] = [
           { path: Routes.coursesOfPeriod, element: <CourseListScreen /> },
           { path: Routes.unplacedCourses, element: <CourseListScreen /> },
           { path: Routes.course, element: <ChapterListScreen /> },
+          { path: Routes.courseDeadlines, element: <DeadlineListScreen /> },
           { path: Routes.chapter, element: <DefinitionListScreen /> },
           { path: Routes.definition, element: <DefinitionDetailScreen /> },
           { path: Routes.exercise, element: <ExerciseScreen /> },

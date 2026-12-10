@@ -3,7 +3,10 @@
   inset: 0;
   z-index: 100;
   display: grid;
-  place-items: center;
+  /* The column never grows past the screen, whatever the content */
+  grid-template-columns: minmax(0, 440px);
+  place-content: center;
+  align-items: center;
   padding: 24px;
   background: rgb(0 0 0 / 0.4);
 }

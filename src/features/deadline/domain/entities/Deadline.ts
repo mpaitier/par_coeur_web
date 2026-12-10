@@ -17,6 +17,9 @@ export interface Deadline {
 
 export const DEFAULT_REMINDER_DAYS: readonly number[] = [7]
 
+// A new deadline is a week ahead by default, like on Android
+export const DEFAULT_DAYS_AHEAD = 7
+
 // What the user fills in the deadline dialog
 export interface DeadlineForm {
   readonly title: string
