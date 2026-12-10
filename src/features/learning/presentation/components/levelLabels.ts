@@ -21,3 +21,8 @@ export const lastPracticeLabel = (lastPracticedAt: number | undefined): string =
   lastPracticedAt === undefined
     ? 'Jamais révisée'
     : `Dernière révision : ${dateFormat.format(new Date(lastPracticedAt))}`
+
+// Same for a chapter or a course, from its most recent review: "Dernière
+// révision : 6 déc. 2026", or "Pas encore de révision"
+export const groupReviewLabel = (lastReviewedAt: number | undefined): string =>
+  lastReviewedAt === undefined ? 'Pas encore de révision' : lastPracticeLabel(lastReviewedAt)

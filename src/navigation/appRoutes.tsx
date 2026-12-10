@@ -6,6 +6,9 @@ import { ChapterListScreen } from '../features/chapter/presentation/screens/Chap
 import { CourseListScreen } from '../features/course/presentation/screens/CourseListScreen'
 import { DefinitionDetailScreen } from '../features/definition/presentation/screens/DefinitionDetailScreen'
 import { DefinitionListScreen } from '../features/definition/presentation/screens/DefinitionListScreen'
+import { FlashcardDetailScreen } from '../features/flashcard/presentation/screens/FlashcardDetailScreen'
+import { FlashcardTrainingScreen } from '../features/flashcard/presentation/screens/FlashcardTrainingScreen'
+import { ExerciseScreen } from '../features/learning/presentation/screens/ExerciseScreen'
 import { YearListScreen } from '../features/year/presentation/screens/YearListScreen'
 import { ProfileSetupOnly, RedirectIfSignedIn, RequireAuth, RequireProfile } from './guards'
 import { Routes } from './routes'
@@ -34,6 +37,9 @@ export const appRoutes: RouteObject[] = [
           { path: Routes.course, element: <ChapterListScreen /> },
           { path: Routes.chapter, element: <DefinitionListScreen /> },
           { path: Routes.definition, element: <DefinitionDetailScreen /> },
+          { path: Routes.exercise, element: <ExerciseScreen /> },
+          { path: Routes.flashcard, element: <FlashcardDetailScreen /> },
+          { path: Routes.flashcardTraining, element: <FlashcardTrainingScreen /> },
         ],
       },
     ],

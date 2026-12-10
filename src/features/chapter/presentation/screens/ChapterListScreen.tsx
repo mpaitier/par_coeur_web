@@ -1,7 +1,13 @@
 import { useState } from 'react'
-import { Navigate, useParams } from 'react-router'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { toHexColor } from '../../../../core/utils/color'
-import { coursesPath, Routes } from '../../../../navigation/routes'
+import {
+  coursesPath,
+  exercisePath,
+  flashcardTrainingPath,
+  Routes,
+  type ExerciseState,
+} from '../../../../navigation/routes'
 import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
 import { Button } from '../../../../shared/components/Button'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
@@ -10,6 +16,7 @@ import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import type { ChapterSortOrder } from '../../../course/domain/entities/Course'
 import { TeachersDialog } from '../../../course/presentation/components/TeachersDialog'
+import { ExerciseDialog } from '../../../learning/presentation/components/ExerciseDialog'
 import { DeadlineBanner } from '../../../deadline/presentation/components/DeadlineBanner'
 import { chapterTitle } from '../../domain/usecases/ChapterOrder'
 import { AssignTeachersDialog } from '../components/AssignTeachersDialog'
@@ -31,6 +38,7 @@ type OpenDialog =
   | { readonly kind: 'assign'; readonly chapterId: string }
   | { readonly kind: 'delete'; readonly chapterId: string }
   | { readonly kind: 'courseTeachers' }
+  | { readonly kind: 'exercise' }
 
 // A course and its chapters, like ChapterListScreen.kt. Opening a chapter
 // comes with the definitions.
@@ -41,6 +49,8 @@ export function ChapterListScreen() {
   const { state } = vm
   const [dialog, setDialog] = useState<OpenDialog | null>(null)
   const [deadlineIndex, setDeadlineIndex] = useState(0)
+  const location = useLocation()
+  const navigate = useNavigate()
 
   if (state.status === 'LOADING') return <TopBar title="" backTo={Routes.home} />
   if (state.status === 'NOT_FOUND') return <Navigate to={Routes.home} replace />
@@ -66,6 +76,11 @@ export function ChapterListScreen() {
         actions={
           state.reorder === null && (
             <>
+              {(state.definitions.length > 0 || state.flashcards.length > 0) && (
+                <Button variant="text" onClick={() => setDialog({ kind: 'exercise' })}>
+                  Exercice
+                </Button>
+              )}
               <Button variant="text" onClick={() => setDialog({ kind: 'courseTeachers' })}>
                 Profs du cours
               </Button>
@@ -118,6 +133,7 @@ export function ChapterListScreen() {
                 chapter={item.chapter}
                 number={item.number}
                 progress={item.progress}
+                stats={item.stats}
                 teacherNames={item.teacherNames}
                 highlighted={toRevise.has(item.chapter.id)}
                 onRename={() => setDialog({ kind: 'rename', chapterId: item.chapter.id })}
@@ -176,6 +192,25 @@ export function ChapterListScreen() {
           onAdd={(name) => void vm.addTeacher(name)}
           onRename={(id, name) => void vm.renameTeacher(id, name)}
           onRemove={(id) => void vm.removeTeacher(id)}
+          onDismiss={() => setDialog(null)}
+        />
+      )}
+      {dialog?.kind === 'exercise' && (
+        <ExerciseDialog
+          definitions={state.definitions}
+          flashcards={state.flashcards}
+          chapters={state.chapters.map((item) => ({
+            id: item.chapter.id,
+            title: chapterTitle(item.chapter, item.number),
+          }))}
+          onStart={(ids) => {
+            const exerciseState: ExerciseState = { from: location.pathname }
+            void navigate(exercisePath(ids), { state: exerciseState })
+          }}
+          onStartFlashcards={(ids) => {
+            const exerciseState: ExerciseState = { from: location.pathname }
+            void navigate(flashcardTrainingPath(ids), { state: exerciseState })
+          }}
           onDismiss={() => setDialog(null)}
         />
       )}

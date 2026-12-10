@@ -1,11 +1,18 @@
 import type { ListStore } from '../../../../core/storage/ListStore'
-import type {
-  FlashcardRepository,
-  FlashcardSummary,
-} from '../../domain/repositories/FlashcardRepository'
+import type { Flashcard, FlashcardResult } from '../../domain/entities/Flashcard'
+import type { FlashcardRepository } from '../../domain/repositories/FlashcardRepository'
 import type { FlashcardProgress, FlashcardText } from '../models/FlashcardModels'
 
-// Same collections as FlashcardWithProgressDataSource.kt
+function join(
+  texts: readonly FlashcardText[],
+  progress: readonly FlashcardProgress[],
+): Flashcard[] {
+  const byId = new Map(progress.map((it) => [it.flashcardId, it]))
+  return texts.map((text) => ({ ...text, reviews: byId.get(text.id)?.reviews ?? [] }))
+}
+
+// Puts the two collections back together, like FlashcardWithProgressDataSource.kt.
+// A history document only exists once the flashcard was reviewed.
 export class FlashcardRepositoryImpl implements FlashcardRepository {
   readonly #texts: ListStore<FlashcardText>
   readonly #progress: ListStore<FlashcardProgress>
@@ -15,8 +22,64 @@ export class FlashcardRepositoryImpl implements FlashcardRepository {
     this.#progress = progress
   }
 
-  async getFlashcards(userId: string): Promise<readonly FlashcardSummary[]> {
-    return (await this.#texts.getAll(userId)).map(({ id, chapterId }) => ({ id, chapterId }))
+  observeFlashcards(
+    userId: string,
+    listener: (flashcards: readonly Flashcard[]) => void,
+  ): () => void {
+    let texts: readonly FlashcardText[] | null = null
+    let progress: readonly FlashcardProgress[] | null = null
+    const emit = () => {
+      if (texts !== null && progress !== null) listener(join(texts, progress))
+    }
+    const stopTexts = this.#texts.observe(userId, (items) => {
+      texts = items
+      emit()
+    })
+    const stopProgress = this.#progress.observe(userId, (items) => {
+      progress = items
+      emit()
+    })
+    return () => {
+      stopTexts()
+      stopProgress()
+    }
+  }
+
+  async getFlashcards(userId: string): Promise<readonly Flashcard[]> {
+    const [texts, progress] = await Promise.all([
+      this.#texts.getAll(userId),
+      this.#progress.getAll(userId),
+    ])
+    return join(texts, progress)
+  }
+
+  addFlashcard(userId: string, flashcard: Flashcard): Promise<void> {
+    const { reviews: _reviews, ...text } = flashcard
+    return this.#texts.update(userId, (texts) => [...texts, text])
+  }
+
+  updateFlashcard(userId: string, id: string, question: string, answer: string): Promise<void> {
+    return this.#texts.update(userId, (texts) =>
+      texts.map((text) => (text.id === id ? { ...text, question, answer } : text)),
+    )
+  }
+
+  recordReview(
+    userId: string,
+    id: string,
+    result: FlashcardResult,
+    reviewedAt: number,
+  ): Promise<void> {
+    return this.#progress.update(userId, (progress) => {
+      const current = progress.find((it) => it.flashcardId === id)
+      const updated: FlashcardProgress = {
+        flashcardId: id,
+        reviews: [...(current?.reviews ?? []), { result, reviewedAt }],
+      }
+      return current
+        ? progress.map((it) => (it.flashcardId === id ? updated : it))
+        : [...progress, updated]
+    })
   }
 
   async deleteFlashcards(userId: string, ids: ReadonlySet<string>): Promise<void> {

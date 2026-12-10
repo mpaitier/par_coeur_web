@@ -41,6 +41,12 @@ export function nextLevel(level: LearningLevel): LearningLevel | null {
   return LEARNING_LEVELS[LEARNING_LEVELS.indexOf(level) + 1] ?? null
 }
 
+// A passed exercise moves to the next step, a failed one keeps the current step
+export const afterExercise = (level: LearningLevel, passed: boolean): LearningLevel =>
+  passed ? (nextLevel(level) ?? level) : level
+
+export const levelIndex = (level: LearningLevel): number => LEARNING_LEVELS.indexOf(level)
+
 // Number of learned definitions out of a total
 export interface LearningProgress {
   readonly learned: number

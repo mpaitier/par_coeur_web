@@ -1,11 +1,15 @@
 import type { DocumentData } from 'firebase/firestore'
 import { booleanField, intField, textField } from '../../../../core/firebase/firestoreFields'
+import {
+  FLASHCARD_RESULTS,
+  type FlashcardResult,
+  type FlashcardReview,
+} from '../../domain/entities/Flashcard'
 import type { FirestoreMapping } from '../../../../core/firebase/FirestoreListStore'
 import { VISIBILITY_PUBLIC, visibilityOf } from '../../../../core/firebase/visibility'
 
 // What can be shared of a flashcard (collection "flashcards"), same fields as
-// FlashcardTextModel.kt. Only what the deletion needs for now: the
-// flashcard feature adds the screens.
+// FlashcardTextModel.kt
 export interface FlashcardText {
   readonly id: string
   readonly chapterId: string
@@ -14,12 +18,6 @@ export interface FlashcardText {
   readonly isPublic: boolean
   readonly isShared: boolean
   readonly sourceId: string
-}
-
-// One review of a flashcard; result is the enum name (WRONG, ALMOST, RIGHT...)
-export interface FlashcardReview {
-  readonly result: string
-  readonly reviewedAt: number
 }
 
 // History of the user on one flashcard (collection "flashcardProgress",
@@ -56,7 +54,9 @@ const readReviews = (value: unknown): FlashcardReview[] =>
     ? value.flatMap((review: unknown) => {
         if (typeof review !== 'object' || review === null) return []
         const { result, reviewedAt } = review as Record<string, unknown>
-        return typeof result === 'string' ? [{ result, reviewedAt: intField(reviewedAt) }] : []
+        // A result written by a newer version is left out rather than guessed
+        const known = FLASHCARD_RESULTS.find((it) => it === result)
+        return known ? [{ result: known as FlashcardResult, reviewedAt: intField(reviewedAt) }] : []
       })
     : []
 

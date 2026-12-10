@@ -1,0 +1,78 @@
+.text {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 2.2;
+  white-space: pre-wrap;
+}
+
+.slot {
+  display: inline-block;
+  min-width: 4ch;
+  min-height: 1.6em;
+  margin: 0 2px;
+  padding: 0 6px;
+  border: 1px solid var(--outline);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  line-height: 1.5;
+  vertical-align: baseline;
+  cursor: pointer;
+}
+
+.slot:not(:empty) {
+  background: var(--rose-container);
+  color: var(--on-rose-container);
+}
+
+.selected {
+  border-width: 2px;
+  border-color: var(--rose);
+}
+
+.typed {
+  display: inline-block;
+  margin: 0 2px;
+  border-bottom: 1.5px solid var(--rose);
+}
+
+.typed input {
+  min-width: 3ch;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+}
+
+.typed input:focus {
+  outline: none;
+}
+
+.typed:focus-within {
+  border-bottom-width: 2.5px;
+}
+
+.typedRight {
+  border-bottom-color: #4caf50;
+  color: #4caf50;
+}
+
+.right,
+.wrong {
+  margin: 0 2px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  color: #fff;
+  line-height: 1.5;
+}
+
+.right {
+  background: #4caf50;
+}
+
+.wrong {
+  background: #f44336;
+}

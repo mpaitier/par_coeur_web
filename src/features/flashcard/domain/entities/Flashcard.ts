@@ -1,0 +1,42 @@
+// How the user judged their answer to a flashcard, same values as Flashcard.kt
+export const FLASHCARD_RESULTS = ['WRONG', 'ALMOST', 'RIGHT'] as const
+export type FlashcardResult = (typeof FLASHCARD_RESULTS)[number]
+
+// One revision of a flashcard: the result and its time (epoch milliseconds)
+export interface FlashcardReview {
+  readonly result: FlashcardResult
+  readonly reviewedAt: number
+}
+
+// Last result of a flashcard, or NEW when it was never reviewed. The exercise
+// keeps the flashcards by this status.
+export const FLASHCARD_STATUSES = ['NEW', 'WRONG', 'ALMOST', 'RIGHT'] as const
+export type FlashcardStatus = (typeof FLASHCARD_STATUSES)[number]
+
+// A question on one side, its answer on the other. reviews is the history of
+// the user, oldest first. Like a definition, isPublic is the choice made on
+// the flashcard and isShared tells whether it is really in the library.
+export interface Flashcard {
+  readonly id: string
+  readonly chapterId: string
+  readonly question: string
+  readonly answer: string
+  readonly reviews: readonly FlashcardReview[]
+  readonly isPublic: boolean
+  readonly isShared: boolean
+  // Id of the library item it was copied from; empty when the user created it
+  readonly sourceId: string
+}
+
+// Number of results on the history arrow
+export const HISTORY_SIZE = 4
+
+export const lastReviewedAt = (flashcard: Flashcard): number | undefined =>
+  flashcard.reviews.at(-1)?.reviewedAt
+
+export const statusOf = (flashcard: Flashcard): FlashcardStatus =>
+  flashcard.reviews.at(-1)?.result ?? 'NEW'
+
+// The last results shown by the history arrow, oldest first
+export const recentResults = (flashcard: Flashcard): FlashcardResult[] =>
+  flashcard.reviews.slice(-HISTORY_SIZE).map((review) => review.result)

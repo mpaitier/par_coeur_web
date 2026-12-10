@@ -9,6 +9,12 @@ import {
 import type { Deadline } from '../../../deadline/domain/entities/Deadline'
 import { upcomingDeadlines } from '../../../deadline/domain/usecases/NextDeadlines'
 import type { Definition } from '../../../definition/domain/entities/Definition'
+import type { Flashcard } from '../../../flashcard/domain/entities/Flashcard'
+import {
+  EMPTY_STATS,
+  reviewStatsByChapter,
+  type ReviewStats,
+} from '../../../learning/domain/usecases/reviewStats'
 import {
   EMPTY_PROGRESS,
   type LearningProgress,
@@ -35,6 +41,8 @@ export interface ChapterListItem {
   readonly progress: LearningProgress
   // Names of the course teachers chosen for the chapter
   readonly teacherNames: readonly string[]
+  // Flashcards learned and last review
+  readonly stats: ReviewStats
 }
 
 export type ChapterListUiState =
@@ -48,13 +56,21 @@ export type ChapterListUiState =
       readonly deadlines: readonly Deadline[]
       // Not null while the user reorders the chapters, in the order being built
       readonly reorder: readonly Chapter[] | null
+      // Definitions of every chapter of the course, for the exercises
+      readonly definitions: readonly Definition[]
+      readonly flashcards: readonly Flashcard[]
     }
 
 // Same as ChapterListViewModel on Android
 export function useChapterListViewModel(userId: string, courseId: string) {
   const container = useAppContainer()
-  const { courseRepository, chapterRepository, definitionRepository, deadlineRepository } =
-    container
+  const {
+    courseRepository,
+    chapterRepository,
+    definitionRepository,
+    flashcardRepository,
+    deadlineRepository,
+  } = container
   const actions = useMemo(
     () => ({
       observeCourses: new ObserveCoursesUseCase(courseRepository),
@@ -70,6 +86,7 @@ export function useChapterListViewModel(userId: string, courseId: string) {
   const [courses, setCourses] = useState<readonly Course[] | null>(null)
   const [chapters, setChapters] = useState<readonly Chapter[] | null>(null)
   const [definitions, setDefinitions] = useState<readonly Definition[] | null>(null)
+  const [flashcards, setFlashcards] = useState<readonly Flashcard[] | null>(null)
   const [deadlines, setDeadlines] = useState<readonly Deadline[] | null>(null)
   // Ids in the order chosen so far, null outside reorder mode
   const [reorderIds, setReorderIds] = useState<readonly string[] | null>(null)
@@ -85,6 +102,10 @@ export function useChapterListViewModel(userId: string, courseId: string) {
     [definitionRepository, userId],
   )
   useEffect(
+    () => flashcardRepository.observeFlashcards(userId, setFlashcards),
+    [flashcardRepository, userId],
+  )
+  useEffect(
     () => deadlineRepository.observeDeadlines(userId, setDeadlines),
     [deadlineRepository, userId],
   )
@@ -96,8 +117,10 @@ export function useChapterListViewModel(userId: string, courseId: string) {
     const ofCourse = chapters.filter((it) => it.courseId === courseId)
     const numbers = course.numberedChapters ? chapterNumbers(ofCourse) : new Map<string, number>()
     const progress = chaptersProgress(definitions ?? [])
+    const stats = reviewStatsByChapter(definitions ?? [], flashcards ?? [])
     const teacherNames = new Map(course.teachers.map((it) => [it.id, it.name]))
     const byId = new Map(ofCourse.map((it) => [it.id, it]))
+    const chapterIds = new Set(ofCourse.map((it) => it.id))
     return {
       status: 'READY',
       course,
@@ -109,15 +132,18 @@ export function useChapterListViewModel(userId: string, courseId: string) {
           const name = teacherNames.get(id)
           return name === undefined ? [] : [name]
         }),
+        stats: stats.get(chapter.id) ?? EMPTY_STATS,
       })),
       deadlines: upcomingDeadlines(deadlines ?? [], courseId, today),
+      definitions: (definitions ?? []).filter((it) => chapterIds.has(it.chapterId)),
+      flashcards: (flashcards ?? []).filter((it) => chapterIds.has(it.chapterId)),
       reorder:
         reorderIds?.flatMap((id) => {
           const chapter = byId.get(id)
           return chapter ? [chapter] : []
         }) ?? null,
     }
-  }, [courses, chapters, definitions, deadlines, today, courseId, reorderIds])
+  }, [courses, chapters, definitions, flashcards, deadlines, today, courseId, reorderIds])
 
   return {
     state,

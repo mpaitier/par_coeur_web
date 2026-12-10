@@ -1,10 +1,23 @@
-export interface FlashcardSummary {
-  readonly id: string
-  readonly chapterId: string
-}
+import type { Flashcard, FlashcardResult } from '../entities/Flashcard'
 
 export interface FlashcardRepository {
-  getFlashcards(userId: string): Promise<readonly FlashcardSummary[]>
+  // Flashcards of every chapter, with the history of the user
+  observeFlashcards(
+    userId: string,
+    listener: (flashcards: readonly Flashcard[]) => void,
+  ): () => void
+  getFlashcards(userId: string): Promise<readonly Flashcard[]>
+  // A new flashcard has no history document until its first review
+  addFlashcard(userId: string, flashcard: Flashcard): Promise<void>
+  // Changes the question and the answer; the history is kept
+  updateFlashcard(userId: string, id: string, question: string, answer: string): Promise<void>
+  // Adds a review at the end of the history
+  recordReview(
+    userId: string,
+    id: string,
+    result: FlashcardResult,
+    reviewedAt: number,
+  ): Promise<void>
   // Deletes the flashcards and their history
   deleteFlashcards(userId: string, ids: ReadonlySet<string>): Promise<void>
 }

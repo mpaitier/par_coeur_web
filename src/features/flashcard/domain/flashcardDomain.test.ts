@@ -1,0 +1,129 @@
+import {
+  testChapter,
+  testDefinitionText,
+  testFlashcardProgress,
+  testFlashcardText,
+  testProgress,
+} from '../../../test/builders'
+import { createTestRepositories, TEST_USER_ID as U } from '../../../test/renderApp'
+import {
+  reviewStatsByChapter,
+  reviewStatsByCourse,
+} from '../../learning/domain/usecases/reviewStats'
+import { flashcardProgressMapping } from '../data/models/FlashcardModels'
+import { recentResults, statusOf, type Flashcard } from './entities/Flashcard'
+import {
+  AddFlashcardUseCase,
+  DeleteFlashcardUseCase,
+  flashcardsOfChapter,
+  isExactAnswer,
+  PickFlashcardsUseCase,
+  ReviewFlashcardUseCase,
+  UpdateFlashcardUseCase,
+} from './usecases/FlashcardUseCases'
+
+const card = (overrides: Partial<Flashcard> = {}): Flashcard => ({
+  ...testFlashcardText(),
+  reviews: [],
+  ...overrides,
+})
+
+test('status and history come from the last reviews', () => {
+  expect(statusOf(card())).toBe('NEW')
+  const reviewed = card({
+    reviews: ['WRONG', 'ALMOST', 'RIGHT', 'WRONG', 'RIGHT'].map((result, index) => ({
+      result: result as 'WRONG',
+      reviewedAt: index,
+    })),
+  })
+  expect(statusOf(reviewed)).toBe('RIGHT')
+  expect(recentResults(reviewed)).toEqual(['ALMOST', 'RIGHT', 'WRONG', 'RIGHT'])
+})
+
+test('flashcards of a chapter are sorted by question', () => {
+  const sorted = flashcardsOfChapter(
+    [card({ id: '1', question: 'Volt ?' }), card({ id: '2', question: 'ampère ?' })],
+    'chapter-1',
+  )
+  expect(sorted.map((it) => it.question)).toEqual(['ampère ?', 'Volt ?'])
+})
+
+test('only the exact text is right on its own', () => {
+  expect(isExactAnswer('Le volt', '  Le volt\n')).toBe(true)
+  expect(isExactAnswer('Le volt', 'le volt')).toBe(false)
+})
+
+test('an unknown result is left out of the history', () => {
+  expect(
+    flashcardProgressMapping.read('f', {
+      reviews: [
+        { result: 'RIGHT', reviewedAt: 3 },
+        { result: 'PERFECT', reviewedAt: 4 },
+      ],
+    })?.reviews,
+  ).toEqual([{ result: 'RIGHT', reviewedAt: 3 }])
+})
+
+test('add, update, review and delete a flashcard', async () => {
+  const repositories = createTestRepositories({ chapters: [testChapter({ isShared: true })] })
+  const { flashcardRepository, chapterRepository, libraryEntryRepository, stores } = repositories
+  const added = await new AddFlashcardUseCase(
+    flashcardRepository,
+    chapterRepository,
+    () => 'f',
+  ).execute(U, 'chapter-1', ' Unité ? ', ' Le volt ')
+  expect(added).toMatchObject({ question: 'Unité ?', answer: 'Le volt', isShared: true })
+  expect(await stores.flashcardProgress.getAll(U)).toEqual([])
+
+  expect(await new UpdateFlashcardUseCase(flashcardRepository).execute(U, 'f', 'Q', ' ')).toBe(
+    false,
+  )
+  let now = 10
+  const review = new ReviewFlashcardUseCase(flashcardRepository, () => now)
+  await review.execute(U, 'f', 'WRONG')
+  now = 20
+  await review.execute(U, 'f', 'RIGHT')
+  expect((await flashcardRepository.getFlashcards(U))[0]?.reviews).toEqual([
+    { result: 'WRONG', reviewedAt: 10 },
+    { result: 'RIGHT', reviewedAt: 20 },
+  ])
+
+  await new DeleteFlashcardUseCase(flashcardRepository, libraryEntryRepository).execute(U, 'f')
+  expect(await stores.flashcards.getAll(U)).toEqual([])
+  expect(await stores.flashcardProgress.getAll(U)).toEqual([])
+})
+
+test('flashcards are picked by last result and chapter', () => {
+  const pick = new PickFlashcardsUseCase(() => 0.999999)
+  const cards = [
+    card({ id: 'new' }),
+    card({ id: 'wrong', reviews: [{ result: 'WRONG', reviewedAt: 1 }] }),
+    card({ id: 'other', chapterId: 'x' }),
+  ]
+  expect(pick.count(cards, { statuses: new Set(['NEW']), chapterIds: null })).toBe(2)
+  expect(
+    pick.all(cards, { statuses: new Set(['NEW', 'WRONG']), chapterIds: new Set(['chapter-1']) }),
+  ).toEqual(['new', 'wrong'])
+  expect(pick.one(cards, { statuses: new Set(['RIGHT']), chapterIds: null })).toEqual([])
+})
+
+test('review stats count learned flashcards and the last review', () => {
+  const definitions = [{ ...testDefinitionText(), level: 'LEVEL_4' as const, practiceDates: [50] }]
+  const flashcards = [
+    card({ reviews: [{ result: 'RIGHT', reviewedAt: 30 }] }),
+    card({ id: 'f2', reviews: [{ result: 'ALMOST', reviewedAt: 90 }] }),
+    card({ id: 'f3', chapterId: 'gone' }),
+  ]
+  expect(reviewStatsByChapter(definitions, flashcards).get('chapter-1')).toEqual({
+    flashcards: { learned: 1, total: 2 },
+    lastReviewedAt: 90,
+  })
+  const byCourse = reviewStatsByCourse([testChapter()], definitions, flashcards)
+  expect(byCourse.get('course-1')?.flashcards).toEqual({ learned: 1, total: 2 })
+  expect(byCourse.size).toBe(1)
+})
+
+test('builders stay consistent', () => {
+  expect(testFlashcardProgress().flashcardId).toBe(testFlashcardText().id)
+  expect(testProgress().definitionId).toBe(testDefinitionText().id)
+})
