@@ -6,7 +6,7 @@ import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { shuffled } from '../../../learning/domain/usecases/random'
 import type { FlashcardResult } from '../../domain/entities/Flashcard'
-import { BigFlashcard } from '../components/BigFlashcard'
+import { BigFlashcard, type SwipeDirection } from '../components/BigFlashcard'
 import { EditFlashcardDialog } from '../components/EditFlashcardDialog'
 import { RESULT_COLORS, RESULT_LABELS } from '../components/resultLabels'
 import { ResultBadge } from '../components/ResultMark'
@@ -18,16 +18,23 @@ const JUDGE_LABELS: Record<FlashcardResult, string> = {
   ALMOST: 'Un peu',
   RIGHT: 'Oui',
 }
-// The card leaves to the left when wrong, down when almost, right when right
-const LEAVE: Record<FlashcardResult, 'left' | 'down' | 'right'> = {
+// The card leaves to the left when wrong, down when almost, right when right,
+// and is swiped the same way
+const LEAVE: Record<FlashcardResult, SwipeDirection> = {
   WRONG: 'left',
   ALMOST: 'down',
   RIGHT: 'right',
 }
+const RESULT_OF: Record<SwipeDirection, FlashcardResult> = {
+  left: 'WRONG',
+  down: 'ALMOST',
+  right: 'RIGHT',
+}
 
 // A round of flashcards, like FlashcardTrainingScreen.kt: write the answer,
-// turn the card over, judge it. An exact answer only gets "Oui", an empty one
-// only "Non". At the end, the recap and "Refaire les ratées".
+// turn the card over, judge it with a button or by swiping the card. An exact
+// answer only gets "Oui", an empty one only "Non". At the end, the recap and
+// "Refaire les ratées".
 export function FlashcardTrainingScreen() {
   const user = useCurrentUser()
   const [params] = useSearchParams()
@@ -134,6 +141,12 @@ export function FlashcardTrainingScreen() {
           flipped={vm.checked}
           leaving={vm.leaving ? LEAVE[vm.leaving] : null}
           glow={vm.checked ? (vm.exact ? RESULT_COLORS.RIGHT : RESULT_COLORS.WRONG) : undefined}
+          swipeColors={
+            vm.checked
+              ? Object.fromEntries(choices.map((result) => [LEAVE[result], RESULT_COLORS[result]]))
+              : undefined
+          }
+          onSwipe={vm.checked ? (direction) => vm.judge(RESULT_OF[direction]) : undefined}
           front={
             <>
               <span className={styles.side}>Question</span>
@@ -165,7 +178,13 @@ export function FlashcardTrainingScreen() {
         ) : (
           <section className={styles.judge} aria-label="Ton verdict">
             {!vm.exact && vm.answer.trim() !== '' && (
-              <h2>Pas tout à fait la réponse attendue. Tu la connaissais ?</h2>
+              <>
+                <h2>Pas tout à fait la réponse attendue. Tu la connaissais ?</h2>
+                <p className={styles.swipeHint}>
+                  Tu peux aussi glisser la carte : à gauche pour non, en bas pour un peu, à droite
+                  pour oui.
+                </p>
+              </>
             )}
             <div className={styles.judgeButtons}>
               {choices.map((result) => (

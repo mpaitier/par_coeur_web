@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import {
   testChapter,
   testCourse,
@@ -173,6 +173,45 @@ test('an empty answer only gets "Non", a different one is judged by the user', a
 
   expect(await screen.findByText('Vrai : 0 sur 2')).toBeInTheDocument()
   expect((await reviewsOf(stores, 'a')).map((it) => it.result)).toEqual(['WRONG'])
+  expect((await reviewsOf(stores, 'b')).map((it) => it.result)).toEqual(['ALMOST'])
+})
+
+// Drags the card with the pointer by (x, y), then releases it
+function swipe(card: HTMLElement, x: number, y: number) {
+  fireEvent.pointerDown(card, { pointerId: 1, button: 0, clientX: 200, clientY: 200 })
+  fireEvent.pointerMove(card, { pointerId: 1, clientX: 200 + x / 2, clientY: 200 + y / 2 })
+  fireEvent.pointerMove(card, { pointerId: 1, clientX: 200 + x, clientY: 200 + y })
+  fireEvent.pointerUp(card, { pointerId: 1, clientX: 200 + x, clientY: 200 + y })
+}
+
+test('the turned card is judged by swiping it', async () => {
+  const { user, stores } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=a,b&i=0',
+    flashcards: [
+      testFlashcardText({ id: 'a', question: 'Q1', answer: 'Le volt' }),
+      testFlashcardText({ id: 'b', question: 'Q2', answer: 'L’ampère' }),
+    ],
+  })
+  // Exact answer: only "Oui", so only a swipe to the right counts
+  await user.type(await screen.findByLabelText('Ma réponse'), 'Le volt')
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  swipe(screen.getByRole('group', { name: 'Carte' }), -300, 0)
+  expect(screen.getByRole('button', { name: 'Oui' })).toBeEnabled()
+  // Too short: the card comes back
+  swipe(screen.getByRole('group', { name: 'Carte' }), 40, 0)
+  expect(screen.getByRole('button', { name: 'Oui' })).toBeEnabled()
+  swipe(screen.getByRole('group', { name: 'Carte' }), 300, 0)
+  expect(screen.getByRole('button', { name: 'Oui' })).toBeDisabled()
+
+  expect(await screen.findByText('Carte 2 sur 2')).toBeInTheDocument()
+  await user.type(screen.getByLabelText('Ma réponse'), 'l’ampere')
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  expect(screen.getByText(/glisser la carte/)).toBeInTheDocument()
+  swipe(screen.getByRole('group', { name: 'Carte' }), 20, 200)
+
+  expect(await screen.findByText('Vrai : 1 sur 2')).toBeInTheDocument()
+  expect((await reviewsOf(stores, 'a')).map((it) => it.result)).toEqual(['RIGHT'])
   expect((await reviewsOf(stores, 'b')).map((it) => it.result)).toEqual(['ALMOST'])
 })
 
