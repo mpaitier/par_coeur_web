@@ -1,9 +1,14 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
+import { useCurrentUser } from '../features/auth/presentation/viewmodels/session'
 import { AppLogo } from '../shared/components/AppLogo'
-import { Routes } from './routes'
+import { Icon } from '../shared/components/Icon'
+import { courseOfPath } from './courseTree'
+import { CourseTreeMenu } from './CourseTreeMenu'
 import styles from './MainMenu.module.css'
+import { Routes } from './routes'
+import { useCourseTree } from './useCourseTree'
 
 import type { MainDestination } from './mainDestination'
 
@@ -102,8 +107,8 @@ export function MainMenu({ current }: { readonly current: MainDestination }) {
                 </button>
               </div>
               <ul className={styles.list}>
-                {DESTINATIONS.map((destination) => (
-                  <li key={destination.id}>
+                {DESTINATIONS.map((destination) => {
+                  const link = (
                     <Link
                       to={destination.to}
                       className={styles.item}
@@ -115,13 +120,59 @@ export function MainMenu({ current }: { readonly current: MainDestination }) {
                       </svg>
                       {destination.label}
                     </Link>
-                  </li>
-                ))}
+                  )
+                  return (
+                    <li key={destination.id}>
+                      {destination.id === 'courses' ? (
+                        <CoursesEntry link={link} onNavigate={() => setOpen(false)} />
+                      ) : (
+                        link
+                      )}
+                    </li>
+                  )
+                })}
               </ul>
             </nav>
           </div>,
           document.body,
         )}
+    </>
+  )
+}
+
+// "Cours" in the menu: the link to the years, and an arrow that opens the
+// tree of the years, courses and chapters. Open from the start on a screen
+// inside a course, down to that course.
+function CoursesEntry({
+  link,
+  onNavigate,
+}: {
+  readonly link: ReactNode
+  readonly onNavigate: () => void
+}) {
+  const user = useCurrentUser()
+  const tree = useCourseTree(user.id)
+  const location = useLocation()
+  const currentCourseId = courseOfPath(tree, location.pathname)
+  const insideCourse = /^\/(courses|chapters)\/./.test(location.pathname)
+  const [expanded, setExpanded] = useState(insideCourse)
+  return (
+    <>
+      <div className={styles.entry}>
+        {link}
+        <button
+          type="button"
+          className={styles.expand}
+          aria-expanded={expanded}
+          aria-label={expanded ? 'Replier les cours' : 'Déplier les cours'}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          <Icon name={expanded ? 'collapse' : 'expand'} />
+        </button>
+      </div>
+      {expanded && (
+        <CourseTreeMenu tree={tree} currentCourseId={currentCourseId} onNavigate={onNavigate} />
+      )}
     </>
   )
 }
