@@ -19,9 +19,10 @@ const base = {
   ],
 }
 
-test('the home opens the calendar, where today is marked and the past is closed', async () => {
+test('the menu opens the calendar, where today is marked and the past is closed', async () => {
   const { user } = renderApp({ ...base, path: '/' })
-  await user.click(await screen.findByRole('link', { name: 'Calendrier' }))
+  await user.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }))
+  await user.click(screen.getByRole('link', { name: 'Calendrier' }))
   const today = screen.getByRole('button', { name: 'mercredi 9 décembre 2026' })
   expect(today).toHaveAttribute('aria-current', 'date')
   expect(screen.getByRole('button', { name: 'mardi 8 décembre 2026' })).toBeDisabled()
