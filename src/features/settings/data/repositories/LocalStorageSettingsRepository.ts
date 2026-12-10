@@ -1,12 +1,17 @@
-import { DEFAULT_FAB_POSITION, type FabPosition } from '../../domain/entities/FabPosition'
+import {
+  DEFAULT_FAB_POSITIONS,
+  type FabId,
+  type FabPosition,
+} from '../../domain/entities/FabPosition'
 import { THEME_MODES, type ThemeMode } from '../../domain/entities/ThemeMode'
 import type { SettingsRepository } from '../../domain/repositories/SettingsRepository'
 
 // Stored as text, the name of the value, like SettingsModel.kt
 const THEME_KEY = 'theme_mode'
-// Stored as JSON: {"side":"LEFT","bottom":120}. The site only: the app has
-// no floating buttons to move.
-const FAB_POSITION_KEY = 'fab_position'
+// Stored as JSON, one place per button:
+// {"add":{"side":"LEFT","bottom":120},"exercise":{...}}. The site only: the
+// app has no floating buttons to move.
+const FAB_POSITIONS_KEY = 'fab_positions'
 
 export class LocalStorageSettingsRepository implements SettingsRepository {
   readonly #storage: Storage
@@ -32,25 +37,33 @@ export class LocalStorageSettingsRepository implements SettingsRepository {
     }
   }
 
-  getFabPosition(): FabPosition {
+  getFabPosition(id: FabId): FabPosition {
+    const stored = this.#readFabPositions()[id]
+    if (typeof stored !== 'object' || stored === null) return DEFAULT_FAB_POSITIONS[id]
+    const { side, bottom } = stored as Record<string, unknown>
+    if ((side !== 'LEFT' && side !== 'RIGHT') || typeof bottom !== 'number') {
+      return DEFAULT_FAB_POSITIONS[id]
+    }
+    return { side, bottom: Math.max(0, bottom) }
+  }
+
+  setFabPosition(id: FabId, position: FabPosition): void {
     try {
-      const stored: unknown = JSON.parse(this.#storage.getItem(FAB_POSITION_KEY) ?? 'null')
-      if (typeof stored !== 'object' || stored === null) return DEFAULT_FAB_POSITION
-      const { side, bottom } = stored as Record<string, unknown>
-      if ((side !== 'LEFT' && side !== 'RIGHT') || typeof bottom !== 'number') {
-        return DEFAULT_FAB_POSITION
-      }
-      return { side, bottom: Math.max(0, bottom) }
+      const positions = { ...this.#readFabPositions(), [id]: position }
+      this.#storage.setItem(FAB_POSITIONS_KEY, JSON.stringify(positions))
     } catch {
-      return DEFAULT_FAB_POSITION
+      // The button then goes back to its place when the page is reloaded
     }
   }
 
-  setFabPosition(position: FabPosition): void {
+  #readFabPositions(): Record<string, unknown> {
     try {
-      this.#storage.setItem(FAB_POSITION_KEY, JSON.stringify(position))
+      const stored: unknown = JSON.parse(this.#storage.getItem(FAB_POSITIONS_KEY) ?? 'null')
+      return typeof stored === 'object' && stored !== null
+        ? (stored as Record<string, unknown>)
+        : {}
     } catch {
-      // The buttons then go back to their place when the page is reloaded
+      return {}
     }
   }
 }

@@ -10,8 +10,8 @@ interface FabProps {
   readonly variant?: 'primary' | 'secondary'
 }
 
-// Extended floating button with an icon and its label. Placed in a FabStack,
-// which puts the buttons of the screen in a corner and lets them move.
+// Extended floating button with an icon and its label. Placed by a
+// FloatingFab, which puts it in a corner and lets it move.
 export function Fab({ label, onClick, icon = 'add', variant = 'primary' }: FabProps) {
   return (
     <button type="button" className={`${styles.fab} ${styles[variant]}`} onClick={onClick}>

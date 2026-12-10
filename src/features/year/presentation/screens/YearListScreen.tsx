@@ -4,8 +4,7 @@ import { useAppContainer } from '../../../../core/di/AppContainer'
 import { coursesPath, Routes } from '../../../../navigation/routes'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { AppLogo } from '../../../../shared/components/AppLogo'
-import { Fab } from '../../../../shared/components/Fab'
-import { FabStack } from '../../../../shared/components/FabStack'
+import { FloatingFab } from '../../../../shared/components/FloatingFab'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { UNPLACED } from '../../domain/entities/StudyYear'
@@ -83,9 +82,7 @@ export function YearListScreen() {
           <UnplacedCard courseCount={state.unplacedCourseCount} to={coursesPath(UNPLACED)} />
         )}
       </main>
-      <FabStack>
-        <Fab label="Nouvelle année" onClick={() => setDialog({ kind: 'create' })} />
-      </FabStack>
+      <FloatingFab id="add" label="Nouvelle année" onClick={() => setDialog({ kind: 'create' })} />
 
       {dialog?.kind === 'create' && (
         <YearDialog

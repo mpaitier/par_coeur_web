@@ -12,8 +12,7 @@ import {
 } from '../../../../navigation/routes'
 import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
-import { Fab } from '../../../../shared/components/Fab'
-import { FabStack } from '../../../../shared/components/FabStack'
+import { FloatingFab } from '../../../../shared/components/FloatingFab'
 import { IconButton } from '../../../../shared/components/IconButton'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
@@ -155,17 +154,22 @@ export function ChapterListScreen() {
         )}
       </main>
       {state.reorder === null && (
-        <FabStack>
+        <>
           {(state.definitions.length > 0 || state.flashcards.length > 0) && (
-            <Fab
+            <FloatingFab
+              id="exercise"
               label="Exercice"
               icon="puzzle"
               variant="secondary"
               onClick={() => setDialog({ kind: 'exercise' })}
             />
           )}
-          <Fab label="Nouveau chapitre" onClick={() => setDialog({ kind: 'create' })} />
-        </FabStack>
+          <FloatingFab
+            id="add"
+            label="Nouveau chapitre"
+            onClick={() => setDialog({ kind: 'create' })}
+          />
+        </>
       )}
 
       {dialog?.kind === 'create' && (

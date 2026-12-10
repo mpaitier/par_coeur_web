@@ -1,5 +1,6 @@
-// Where the floating buttons sit, once moved: against the left or right edge
-// of the window, at some distance from its bottom. The same for every screen.
+// Where a floating button sits, once moved: against the left or right edge
+// of the window, at some distance from its bottom. Each button has its own
+// place, the same on every screen.
 export type FabSide = 'LEFT' | 'RIGHT'
 
 export interface FabPosition {
@@ -8,4 +9,12 @@ export interface FabPosition {
   readonly bottom: number
 }
 
-export const DEFAULT_FAB_POSITION: FabPosition = { side: 'RIGHT', bottom: 24 }
+// The floating buttons that can be moved: "+ Nouveau…" and "Exercice"
+export const FAB_IDS = ['add', 'exercise'] as const
+export type FabId = (typeof FAB_IDS)[number]
+
+// Bottom right, the exercise button above the add button
+export const DEFAULT_FAB_POSITIONS: Record<FabId, FabPosition> = {
+  add: { side: 'RIGHT', bottom: 24 },
+  exercise: { side: 'RIGHT', bottom: 92 },
+}
