@@ -14,6 +14,7 @@ import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
 import { Button } from '../../../../shared/components/Button'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { Fab } from '../../../../shared/components/Fab'
+import { IconButton } from '../../../../shared/components/IconButton'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import type { ChapterSortOrder } from '../../../course/domain/entities/Course'
@@ -93,18 +94,15 @@ export function ChapterListScreen() {
                   onSelect: () => vm.setSortOrder(order),
                 }))}
               />
-              <ActionsMenu
-                label="Plus d’actions pour le cours"
-                actions={[
-                  {
-                    label: 'Échéances',
-                    onSelect: () => void navigate(courseDeadlinesPath(course.id)),
-                  },
-                  {
-                    label: 'Profs du cours',
-                    onSelect: () => setDialog({ kind: 'courseTeachers' }),
-                  },
-                ]}
+              <IconButton
+                icon="event"
+                label="Échéances"
+                onClick={() => void navigate(courseDeadlinesPath(course.id))}
+              />
+              <IconButton
+                icon="teachers"
+                label="Profs du cours"
+                onClick={() => setDialog({ kind: 'courseTeachers' })}
               />
             </>
           )

@@ -89,8 +89,7 @@ test('a definition is made private from its page', async () => {
     path: '/definitions/definition-1',
     ...data(),
   })
-  await user.click(await screen.findByRole('button', { name: 'Plus d’actions' }))
-  await user.click(screen.getByRole('menuitem', { name: 'Rendre privé' }))
+  await user.click(await screen.findByRole('button', { name: 'Rendre privé' }))
   expect(await screen.findByText('Privé')).toBeInTheDocument()
   const [definition] = await definitionRepository.getDefinitions(U)
   expect(definition?.isPublic).toBe(false)

@@ -1,4 +1,7 @@
-import { visibilityActionLabel } from '../../../library/presentation/viewmodels/useVisibilityActions'
+import {
+  visibilityActionIcon,
+  visibilityActionLabel,
+} from '../../../library/presentation/viewmodels/useVisibilityActions'
 import { Link } from 'react-router'
 import { chapterPath } from '../../../../navigation/routes'
 import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
@@ -71,10 +74,14 @@ export function ChapterCard({
         <ActionsMenu
           label={`Plus d’actions pour ${title}`}
           actions={[
-            { label: 'Renommer', onSelect: onRename },
-            { label: 'Profs', onSelect: onTeachers },
-            { label: visibilityActionLabel(chapter.isPublic), onSelect: onToggleVisibility },
-            { label: 'Supprimer', onSelect: onDelete },
+            { label: 'Renommer', icon: 'edit', onSelect: onRename },
+            { label: 'Profs', icon: 'teachers', onSelect: onTeachers },
+            {
+              label: visibilityActionLabel(chapter.isPublic),
+              icon: visibilityActionIcon(chapter.isPublic),
+              onSelect: onToggleVisibility,
+            },
+            { label: 'Supprimer', icon: 'delete', onSelect: onDelete },
           ]}
         />
       </div>

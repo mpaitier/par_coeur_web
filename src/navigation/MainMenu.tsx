@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
+import { AppLogo } from '../shared/components/AppLogo'
 import { Routes } from './routes'
 import styles from './MainMenu.module.css'
 
@@ -83,6 +84,7 @@ export function MainMenu({ current }: { readonly current: MainDestination }) {
             >
               <div className={styles.header}>
                 <h2 id={titleId} className={styles.title}>
+                  <AppLogo />
                   Par cœur
                 </h2>
                 <button

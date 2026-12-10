@@ -40,8 +40,8 @@ export function DeadlineCard({
       <ActionsMenu
         label={`Plus d’actions pour ${deadline.title}`}
         actions={[
-          { label: 'Modifier', onSelect: onEdit },
-          { label: 'Supprimer', onSelect: onDelete },
+          { label: 'Modifier', icon: 'edit', onSelect: onEdit },
+          { label: 'Supprimer', icon: 'delete', onSelect: onDelete },
         ]}
       />
     </article>

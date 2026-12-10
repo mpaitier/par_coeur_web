@@ -1,5 +1,6 @@
 import {
   useVisibilityActions,
+  visibilityActionIcon,
   visibilityActionLabel,
 } from '../../../library/presentation/viewmodels/useVisibilityActions'
 import { useState } from 'react'
@@ -10,7 +11,7 @@ import {
   Routes,
   type ExerciseState,
 } from '../../../../navigation/routes'
-import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
+import { IconButton } from '../../../../shared/components/IconButton'
 import { Button } from '../../../../shared/components/Button'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { TopBar } from '../../../../shared/components/TopBar'
@@ -69,22 +70,17 @@ export function DefinitionDetailScreen() {
         actions={
           draft === null && (
             <>
-              <Button
-                variant="text"
+              <IconButton
+                icon="edit"
+                label="Modifier"
                 onClick={() => setDraft({ term: definition.term, content: definition.content })}
-              >
-                Modifier
-              </Button>
-              <ActionsMenu
-                label="Plus d’actions"
-                actions={[
-                  {
-                    label: visibilityActionLabel(definition.isPublic),
-                    onSelect: () => visibility.setDefinition(definition.id, !definition.isPublic),
-                  },
-                  { label: 'Supprimer', onSelect: () => setDeleting(true) },
-                ]}
               />
+              <IconButton
+                icon={visibilityActionIcon(definition.isPublic)}
+                label={visibilityActionLabel(definition.isPublic)}
+                onClick={() => visibility.setDefinition(definition.id, !definition.isPublic)}
+              />
+              <IconButton icon="delete" label="Supprimer" onClick={() => setDeleting(true)} />
             </>
           )
         }

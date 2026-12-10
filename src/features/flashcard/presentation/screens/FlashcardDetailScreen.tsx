@@ -1,12 +1,12 @@
 import {
   useVisibilityActions,
+  visibilityActionIcon,
   visibilityActionLabel,
 } from '../../../library/presentation/viewmodels/useVisibilityActions'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { chapterTabPath, Routes } from '../../../../navigation/routes'
-import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
-import { Button } from '../../../../shared/components/Button'
+import { IconButton } from '../../../../shared/components/IconButton'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { VisibilityLabel } from '../../../../shared/components/VisibilityLabel'
@@ -51,19 +51,13 @@ export function FlashcardDetailScreen() {
         backTo={backTo}
         actions={
           <>
-            <Button variant="text" onClick={() => setEditing(true)}>
-              Modifier
-            </Button>
-            <ActionsMenu
-              label="Plus d’actions"
-              actions={[
-                {
-                  label: visibilityActionLabel(flashcard.isPublic),
-                  onSelect: () => visibility.setFlashcard(flashcard.id, !flashcard.isPublic),
-                },
-                { label: 'Supprimer', onSelect: () => setDeleting(true) },
-              ]}
+            <IconButton icon="edit" label="Modifier" onClick={() => setEditing(true)} />
+            <IconButton
+              icon={visibilityActionIcon(flashcard.isPublic)}
+              label={visibilityActionLabel(flashcard.isPublic)}
+              onClick={() => visibility.setFlashcard(flashcard.id, !flashcard.isPublic)}
             />
+            <IconButton icon="delete" label="Supprimer" onClick={() => setDeleting(true)} />
           </>
         }
       />

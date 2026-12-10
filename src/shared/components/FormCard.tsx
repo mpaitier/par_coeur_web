@@ -1,4 +1,5 @@
 import type { FormEvent, ReactNode } from 'react'
+import { AppLogo } from './AppLogo'
 import styles from './FormCard.module.css'
 
 interface FormCardProps {
@@ -20,6 +21,7 @@ export function FormCard({ title, intro, onSubmit, children, footer }: FormCardP
   return (
     <main className={styles.page}>
       <div className={styles.card}>
+        <AppLogo size={72} />
         <h1 className={styles.title}>{title}</h1>
         {intro}
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
