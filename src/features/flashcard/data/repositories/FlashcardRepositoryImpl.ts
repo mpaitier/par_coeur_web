@@ -1,3 +1,4 @@
+import type { ElementImage } from '../../../image/domain/entities/ElementImage'
 import { applyVisibility, type VisibilityChange } from '../../../../core/utils/visibility'
 import type { ListStore } from '../../../../core/storage/ListStore'
 import type { Flashcard, FlashcardResult } from '../../domain/entities/Flashcard'
@@ -64,9 +65,17 @@ export class FlashcardRepositoryImpl implements FlashcardRepository {
     return this.#texts.update(userId, (items) => applyVisibility(items, changes))
   }
 
-  updateFlashcard(userId: string, id: string, question: string, answer: string): Promise<void> {
+  updateFlashcard(
+    userId: string,
+    id: string,
+    question: string,
+    answer: string,
+    images?: readonly ElementImage[],
+  ): Promise<void> {
     return this.#texts.update(userId, (texts) =>
-      texts.map((text) => (text.id === id ? { ...text, question, answer } : text)),
+      texts.map((text) =>
+        text.id === id ? { ...text, question, answer, images: images ?? text.images } : text,
+      ),
     )
   }
 

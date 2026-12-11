@@ -31,6 +31,7 @@ import { FakeProfileRepository } from './FakeProfileRepository'
 import { LocalStorageSettingsRepository } from '../features/settings/data/repositories/LocalStorageSettingsRepository'
 import { FakeLibraryRepository, type SharedData } from './FakeLibraryRepository'
 import { FakeUserDataRepository } from './FakeUserDataRepository'
+import { FakeImageRepository } from './FakeImageRepository'
 import { FakeSchoolRepository } from './FakeSchoolRepository'
 
 // Every test user has the id user-1 (see testUser)
@@ -74,6 +75,7 @@ export function createTestRepositories(data: TestData = {}) {
     definitionRepository: new DefinitionRepositoryImpl(stores.definitions, stores.progress),
     flashcardRepository: new FlashcardRepositoryImpl(stores.flashcards, stores.flashcardProgress),
     deadlineRepository: new DeadlineRepositoryImpl(stores.deadlines),
+    imageRepository: new FakeImageRepository(),
     libraryEntryRepository: new LibraryEntryRepositoryImpl(stores.library),
     userDataRepository: new FakeUserDataRepository(Object.values(stores)),
     libraryRepository: new FakeLibraryRepository(data.shared),

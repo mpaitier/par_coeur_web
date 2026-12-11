@@ -10,6 +10,8 @@ import { AddDefinitionUseCase } from '../../../definition/domain/usecases/Defini
 import type { Flashcard } from '../../../flashcard/domain/entities/Flashcard'
 import type { FlashcardRepository } from '../../../flashcard/domain/repositories/FlashcardRepository'
 import { AddFlashcardUseCase } from '../../../flashcard/domain/usecases/FlashcardUseCases'
+import type { ImageRepository } from '../../../image/domain/repositories/ImageRepository'
+import { CopyImagesUseCase } from '../../../image/domain/usecases/ImageUseCases'
 import { convertPeriod, isPeriodOf } from '../../../year/domain/entities/PeriodType'
 import type { StudyYear, YearPlace } from '../../../year/domain/entities/StudyYear'
 import type { LibraryEntry, LibraryItemType } from '../entities/LibraryEntry'
@@ -18,6 +20,8 @@ import {
   type AddedSources,
   type LibraryResult,
   type LibrarySearchResults,
+  type PublicDefinition,
+  type PublicFlashcard,
 } from '../entities/PublicContent'
 import type { LibraryRepository, LibraryResultOf } from '../repositories/LibraryRepository'
 import { libraryKeywords, searchTokens } from './libraryKeywords'
@@ -109,18 +113,21 @@ export interface CopyRepositories {
   readonly chapterRepository: ChapterRepository
   readonly definitionRepository: DefinitionRepository
   readonly flashcardRepository: FlashcardRepository
+  readonly imageRepository: ImageRepository
 }
 
 // Copies of what others shared. A copy is private, independent of the
 // original, without progress; each copied item keeps the id of its original
 // as sourceId, so the library shows it as already added. Each copy returns
-// the id of the new item. Same as the Copy*UseCase.kt.
+// the id of the new item. The stored images are duplicated for the user
+// (CopyImagesUseCase). Same as the Copy*UseCase.kt.
 export class CopyLibraryUseCases {
   readonly #library: LibraryRepository
   readonly #repositories: CopyRepositories
   readonly #addChapter: AddChapterUseCase
   readonly #addDefinition: AddDefinitionUseCase
   readonly #addFlashcard: AddFlashcardUseCase
+  readonly #copyImages: CopyImagesUseCase
   readonly #newId: () => string
 
   constructor(
@@ -142,6 +149,7 @@ export class CopyLibraryUseCases {
       repositories.flashcardRepository,
       repositories.chapterRepository,
     )
+    this.#copyImages = new CopyImagesUseCase(repositories.imageRepository)
     this.#newId = newId
   }
 
@@ -216,8 +224,16 @@ export class CopyLibraryUseCases {
   ): Promise<LibraryResultOf<string>> {
     const source = await this.#library.getDefinition(definitionId)
     if (!source.ok) return source
-    const { term, content, id } = source.value
-    const copy = await this.#addDefinition.execute(userId, targetChapterId, term, content, id)
+    const { term, content, id, images } = source.value
+    const copiedImages = await this.#copyImages.execute(userId, images)
+    const copy = await this.#addDefinition.execute(
+      userId,
+      targetChapterId,
+      term,
+      content,
+      id,
+      copiedImages,
+    )
     return copy ? success(copy.id) : failure('FAILED')
   }
 
@@ -228,8 +244,16 @@ export class CopyLibraryUseCases {
   ): Promise<LibraryResultOf<string>> {
     const source = await this.#library.getFlashcard(flashcardId)
     if (!source.ok) return source
-    const { question, answer, id } = source.value
-    const copy = await this.#addFlashcard.execute(userId, targetChapterId, question, answer, id)
+    const { question, answer, id, images } = source.value
+    const copiedImages = await this.#copyImages.execute(userId, images)
+    const copy = await this.#addFlashcard.execute(
+      userId,
+      targetChapterId,
+      question,
+      answer,
+      id,
+      copiedImages,
+    )
     return copy ? success(copy.id) : failure('FAILED')
   }
 
@@ -237,15 +261,17 @@ export class CopyLibraryUseCases {
     userId: string,
     chapterId: string,
     source: {
-      readonly definitions: readonly { id: string; term: string; content: string }[]
-      readonly flashcards: readonly { id: string; question: string; answer: string }[]
+      readonly definitions: readonly PublicDefinition[]
+      readonly flashcards: readonly PublicFlashcard[]
     },
   ) {
     for (const it of source.definitions) {
-      await this.#addDefinition.execute(userId, chapterId, it.term, it.content, it.id)
+      const images = await this.#copyImages.execute(userId, it.images)
+      await this.#addDefinition.execute(userId, chapterId, it.term, it.content, it.id, images)
     }
     for (const it of source.flashcards) {
-      await this.#addFlashcard.execute(userId, chapterId, it.question, it.answer, it.id)
+      const images = await this.#copyImages.execute(userId, it.images)
+      await this.#addFlashcard.execute(userId, chapterId, it.question, it.answer, it.id, images)
     }
   }
 }

@@ -18,26 +18,32 @@ const BATCH_SIZE = 450
 
 // Deletes every document of a user, like UserDataDataSource.kt. The documents
 // are read from the server: offline, this fails right away instead of
-// deleting only what the cache knows.
+// deleting only what the cache knows. deleteImages removes the files of the
+// user in Firebase Storage first: once the account is gone, the rules would
+// refuse it.
 export class FirestoreUserDataRepository implements UserDataRepository {
   readonly #firestore: Firestore
   // Collections whose documents carry an ownerId
   readonly #owned: readonly CollectionReference[]
   // Profiles, one document per user id
   readonly #users: CollectionReference
+  readonly #deleteImages: (userId: string) => Promise<void>
 
   constructor(
     firestore: Firestore,
     owned: readonly CollectionReference[],
     users: CollectionReference,
+    deleteImages: (userId: string) => Promise<void> = () => Promise.resolve(),
   ) {
     this.#firestore = firestore
     this.#owned = owned
     this.#users = users
+    this.#deleteImages = deleteImages
   }
 
   async deleteAllData(userId: string): Promise<AuthResult<void>> {
     try {
+      await this.#deleteImages(userId)
       const snapshots = await Promise.all(
         this.#owned.map((it) => getDocsFromServer(query(it, where('ownerId', '==', userId)))),
       )

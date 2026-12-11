@@ -9,6 +9,7 @@ import type { CourseRepository } from '../../features/course/domain/repositories
 import type { DeadlineRepository } from '../../features/deadline/domain/repositories/DeadlineRepository'
 import type { DefinitionRepository } from '../../features/definition/domain/repositories/DefinitionRepository'
 import type { FlashcardRepository } from '../../features/flashcard/domain/repositories/FlashcardRepository'
+import type { ImageRepository } from '../../features/image/domain/repositories/ImageRepository'
 import type { LibraryEntryRepository } from '../../features/library/domain/repositories/LibraryEntryRepository'
 import type { LibraryRepository } from '../../features/library/domain/repositories/LibraryRepository'
 import type { SettingsRepository } from '../../features/settings/domain/repositories/SettingsRepository'
@@ -29,6 +30,8 @@ export interface AppContainer {
   readonly definitionRepository: DefinitionRepository
   readonly flashcardRepository: FlashcardRepository
   readonly deadlineRepository: DeadlineRepository
+  // Images of the definitions and flashcards in Firebase Storage
+  readonly imageRepository: ImageRepository
   readonly libraryEntryRepository: LibraryEntryRepository
   // What the other users shared
   readonly libraryRepository: LibraryRepository

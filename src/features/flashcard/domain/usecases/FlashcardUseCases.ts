@@ -1,5 +1,6 @@
 import { markdownToPlainText } from '../../../../core/markdown/markdown'
 import type { ChapterRepository } from '../../../chapter/domain/repositories/ChapterRepository'
+import type { ElementImage } from '../../../image/domain/entities/ElementImage'
 import type { LibraryEntryRepository } from '../../../library/domain/repositories/LibraryEntryRepository'
 import { shuffled, type RandomSource } from '../../../learning/domain/usecases/random'
 import { statusOf, type Flashcard, type FlashcardResult } from '../entities/Flashcard'
@@ -58,7 +59,8 @@ export const isExactAnswer = (expected: string, given: string): boolean =>
 
 // A new flashcard is public by default: in the library right away when its
 // chapter is. null when the question or the answer is blank. clock gives the
-// creation time, used to sort by the most recently added.
+// creation time, used to sort by the most recently added. images are already
+// stored (see PrepareImagesUseCase) and go with the question.
 export class AddFlashcardUseCase {
   readonly #repository: FlashcardRepository
   readonly #chapterRepository: ChapterRepository
@@ -83,6 +85,7 @@ export class AddFlashcardUseCase {
     question: string,
     answer: string,
     sourceId = '',
+    images: readonly ElementImage[] = [],
   ): Promise<Flashcard | null> {
     const trimmedQuestion = question.trim()
     const trimmedAnswer = answer.trim()
@@ -98,14 +101,16 @@ export class AddFlashcardUseCase {
       isShared: chapters.find((it) => it.id === chapterId)?.isShared === true,
       sourceId,
       createdAt: this.#clock(),
+      images,
     }
     await this.#repository.addFlashcard(userId, flashcard)
     return flashcard
   }
 }
 
-// Changes the question and the answer; the history is kept. false when one
-// of them is blank.
+// Changes the question and the answer; the history is kept. images (already
+// stored) replaces the images, undefined keeps them. false when the question
+// or the answer is blank.
 export class UpdateFlashcardUseCase {
   readonly #repository: FlashcardRepository
 
@@ -113,11 +118,17 @@ export class UpdateFlashcardUseCase {
     this.#repository = repository
   }
 
-  async execute(userId: string, id: string, question: string, answer: string): Promise<boolean> {
+  async execute(
+    userId: string,
+    id: string,
+    question: string,
+    answer: string,
+    images?: readonly ElementImage[],
+  ): Promise<boolean> {
     const trimmedQuestion = question.trim()
     const trimmedAnswer = answer.trim()
     if (trimmedQuestion === '' || trimmedAnswer === '') return false
-    await this.#repository.updateFlashcard(userId, id, trimmedQuestion, trimmedAnswer)
+    await this.#repository.updateFlashcard(userId, id, trimmedQuestion, trimmedAnswer, images)
     return true
   }
 }
