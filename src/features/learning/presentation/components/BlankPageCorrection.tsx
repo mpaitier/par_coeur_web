@@ -1,8 +1,10 @@
 import { errorCount, isExact, type BlankPageResult } from '../../domain/entities/Exercise'
+import { MarkdownText } from '../../../../shared/components/markdown/MarkdownText'
 import styles from './ExercisePanels.module.css'
 
 // Level 4 corrected: forgotten characters underlined in red, extra ones
-// struck through in red, then the expected definition when it differs
+// struck through in red, then the expected definition when it differs, with
+// its Markdown. The differences are counted on the plain text.
 export function BlankPageCorrection({
   result,
   content,
@@ -39,7 +41,7 @@ export function BlankPageCorrection({
       {!exact && (
         <section className={styles.panel} aria-label="Définition attendue">
           <h2 className={styles.label}>Définition attendue</h2>
-          <p className={styles.diff}>{content}</p>
+          <MarkdownText markdown={content} className={styles.expected} />
         </section>
       )}
     </>

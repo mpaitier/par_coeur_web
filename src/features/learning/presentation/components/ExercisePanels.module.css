@@ -38,6 +38,10 @@
   white-space: pre-wrap;
 }
 
+.expected {
+  font-size: 1.0625rem;
+}
+
 .missing {
   color: var(--error);
   text-decoration: underline;

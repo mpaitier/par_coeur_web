@@ -1,3 +1,4 @@
+import { markdownToPlainText } from '../../../../core/markdown/markdown'
 import type { Definition } from '../../../definition/domain/entities/Definition'
 import type { Exercise, ExerciseKind, ExercisePart } from '../entities/Exercise'
 import { isHalfway, nextLevel, type LearningLevel } from '../entities/LearningLevel'
@@ -50,8 +51,9 @@ function clozeParts(content: string, manyBlanks: boolean, random: RandomSource):
 }
 
 // Builds the exercise of the next step of a definition. Once the definition is
-// learned, the blank page is offered again as training. Same as
-// BuildExerciseUseCase.kt.
+// learned, the blank page is offered again as training. The blanks are made in
+// the plain text: the Markdown of the definition plays no part in the
+// exercises. Same as BuildExerciseUseCase.kt.
 export function buildExercise(
   definition: Definition,
   random: RandomSource = Math.random,
@@ -59,7 +61,9 @@ export function buildExercise(
   const target = nextLevel(definition.level) ?? 'LEVEL_4'
   const kind = exerciseKind(target)
   const parts =
-    kind === 'BLANK_PAGE' ? [] : clozeParts(definition.content, !isHalfway(target), random)
+    kind === 'BLANK_PAGE'
+      ? []
+      : clozeParts(markdownToPlainText(definition.content), !isHalfway(target), random)
   const answers = parts.flatMap((part) => (part.type === 'BLANK' ? [part.answer] : []))
   return {
     definitionId: definition.id,

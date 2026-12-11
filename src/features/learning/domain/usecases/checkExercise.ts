@@ -1,3 +1,4 @@
+import { markdownToPlainText } from '../../../../core/markdown/markdown'
 import { blanksOf, type BlankPageResult, type Exercise } from '../entities/Exercise'
 import { isCorrectAnswer } from './textAnalysis'
 import { diffCharacters } from './textDiff'
@@ -14,10 +15,11 @@ export function correctBlanks(
   )
 }
 
-const cleanText = (text: string): string => text.replace(/\r\n/g, '\n').trim()
+const cleanText = (text: string): string => markdownToPlainText(text.replace(/\r\n/g, '\n')).trim()
 
 // A blank page must match the definition character by character. Only the
-// spaces at both ends and the kind of line breaks are ignored.
+// spaces at both ends, the kind of line breaks and the Markdown are ignored:
+// on both sides, the formatting is removed before comparing.
 export function checkBlankPage(content: string, written: string): BlankPageResult {
   return { segments: diffCharacters(cleanText(content), cleanText(written)) }
 }

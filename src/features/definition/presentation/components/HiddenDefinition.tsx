@@ -1,3 +1,4 @@
+import { MarkdownText } from '../../../../shared/components/markdown/MarkdownText'
 import styles from './HiddenDefinition.module.css'
 
 interface HiddenDefinitionProps {
@@ -8,18 +9,19 @@ interface HiddenDefinitionProps {
 
 // The definition is blurred so the user can try to remember it first; a
 // click shows it, another click hides it again. Same as HiddenDefinition.kt.
+// The text is in Markdown; inside the button, its links only show their text.
 export function HiddenDefinition({ content, revealed, onToggle }: HiddenDefinitionProps) {
   const hint = revealed ? 'Cliquer pour la masquer' : 'Cliquer pour afficher la définition'
   return (
     <div className={styles.root}>
       <button type="button" className={styles.box} onClick={onToggle} aria-expanded={revealed}>
         {revealed ? (
-          <span className={styles.text}>{content}</span>
+          <MarkdownText markdown={content} links={false} />
         ) : (
           // Not read by screen readers either while hidden
-          <span className={`${styles.text} ${styles.blurred}`} aria-hidden="true">
-            {content}
-          </span>
+          <div className={styles.blurred} aria-hidden="true">
+            <MarkdownText markdown={content} links={false} />
+          </div>
         )}
         {!revealed && <span className={styles.srOnly}>{hint}</span>}
       </button>
