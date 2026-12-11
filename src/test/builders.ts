@@ -57,6 +57,7 @@ export const testDefinitionText = (overrides: Partial<DefinitionText> = {}): Def
   isPublic: true,
   isShared: false,
   sourceId: '',
+  images: [],
   ...overrides,
 })
 
@@ -86,6 +87,7 @@ export const testFlashcardText = (overrides: Partial<FlashcardText> = {}): Flash
   isShared: false,
   sourceId: '',
   createdAt: 0,
+  images: [],
   ...overrides,
 })
 

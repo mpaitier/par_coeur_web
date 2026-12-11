@@ -7,6 +7,8 @@ import {
 } from '../../domain/entities/Flashcard'
 import type { FirestoreMapping } from '../../../../core/firebase/FirestoreListStore'
 import { VISIBILITY_PUBLIC, visibilityOf } from '../../../../core/firebase/visibility'
+import type { ElementImage } from '../../../image/domain/entities/ElementImage'
+import { imagesField, writeImages } from '../../../image/data/models/imageFields'
 
 // What can be shared of a flashcard (collection "flashcards"), same fields as
 // FlashcardTextModel.kt
@@ -20,6 +22,8 @@ export interface FlashcardText {
   readonly sourceId: string
   // Creation time in epoch milliseconds, 0 when it was not recorded
   readonly createdAt: number
+  // Shown with the question
+  readonly images: readonly ElementImage[]
 }
 
 // History of the user on one flashcard (collection "flashcardProgress",
@@ -40,6 +44,7 @@ export const flashcardTextMapping: FirestoreMapping<FlashcardText> = {
     isShared: data.visibility === VISIBILITY_PUBLIC,
     sourceId: textField(data.sourceId),
     createdAt: intField(data.createdAt),
+    images: imagesField(data.images),
   }),
   write: (text) => ({
     id: text.id,
@@ -50,6 +55,7 @@ export const flashcardTextMapping: FirestoreMapping<FlashcardText> = {
     visibility: visibilityOf(text.isShared),
     sourceId: text.sourceId,
     createdAt: text.createdAt,
+    images: writeImages(text.images),
   }),
 }
 

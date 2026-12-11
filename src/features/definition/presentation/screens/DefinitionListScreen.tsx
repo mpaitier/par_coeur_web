@@ -124,10 +124,18 @@ export function DefinitionListScreen() {
         />
       )}
       {creating && tab === 'definitions' && (
-        <NewDefinitionDialog onAdd={vm.addDefinition} onDismiss={() => setCreating(false)} />
+        <NewDefinitionDialog
+          onAdd={vm.addDefinition}
+          uploadedImageCount={vm.uploadedImageCount}
+          onDismiss={() => setCreating(false)}
+        />
       )}
       {creating && tab === 'flashcards' && (
-        <NewFlashcardDialog onAdd={vm.addFlashcard} onDismiss={() => setCreating(false)} />
+        <NewFlashcardDialog
+          onAdd={vm.addFlashcard}
+          uploadedImageCount={vm.uploadedImageCount}
+          onDismiss={() => setCreating(false)}
+        />
       )}
     </>
   )

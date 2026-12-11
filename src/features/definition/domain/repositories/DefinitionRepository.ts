@@ -1,4 +1,5 @@
 import type { VisibilityChange } from '../../../../core/utils/visibility'
+import type { ElementImage } from '../../../image/domain/entities/ElementImage'
 import type { LearningLevel } from '../../../learning/domain/entities/LearningLevel'
 import type { Definition } from '../entities/Definition'
 
@@ -11,8 +12,15 @@ export interface DefinitionRepository {
   getDefinitions(userId: string): Promise<readonly Definition[]>
   // A new definition has no progress document until its first exercise
   addDefinition(userId: string, definition: Definition): Promise<void>
-  // Changes the term and the content; the progress is kept
-  updateDefinition(userId: string, id: string, term: string, content: string): Promise<void>
+  // Changes the term and the content, and the images when given; the
+  // progress is kept
+  updateDefinition(
+    userId: string,
+    id: string,
+    term: string,
+    content: string,
+    images?: readonly ElementImage[],
+  ): Promise<void>
   // Result of an exercise: new level, and the exercise time added to the
   // history. Creates the progress document on the first exercise.
   recordExercise(

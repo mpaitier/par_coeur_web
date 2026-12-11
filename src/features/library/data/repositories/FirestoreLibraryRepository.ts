@@ -168,12 +168,12 @@ export class FirestoreLibraryRepository implements LibraryRepository {
   #definitionFrom(id: string, data: DocumentData): PublicDefinition {
     const text = definitionTextMapping.read(id, data)
     if (!text) throw new NotShared()
-    return { id, term: text.term, content: text.content }
+    return { id, term: text.term, content: text.content, images: text.images }
   }
 
   #flashcardFrom(id: string, data: DocumentData): PublicFlashcard {
     const text = flashcardTextMapping.read(id, data)
     if (!text) throw new NotShared()
-    return { id, question: text.question, answer: text.answer }
+    return { id, question: text.question, answer: text.answer, images: text.images }
   }
 }

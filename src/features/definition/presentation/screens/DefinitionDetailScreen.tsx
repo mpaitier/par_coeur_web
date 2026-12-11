@@ -23,6 +23,10 @@ import {
   levelLabel,
 } from '../../../learning/presentation/components/levelLabels'
 import { LevelTimeline } from '../../../learning/presentation/components/LevelTimeline'
+import type { ImageError, ImageInput } from '../../../image/domain/entities/ElementImage'
+import { ImageEditor } from '../../../image/presentation/components/ImageEditor'
+import { ImageGallery } from '../../../image/presentation/components/ImageGallery'
+import { imageErrorMessage } from '../../../image/presentation/components/imageLabels'
 import { lastPracticedAt } from '../../domain/usecases/DefinitionUseCases'
 import { DefinitionFields } from '../components/DefinitionFields'
 import { HiddenDefinition } from '../components/HiddenDefinition'
@@ -32,6 +36,7 @@ import styles from './DefinitionDetailScreen.module.css'
 interface Draft {
   readonly term: string
   readonly content: string
+  readonly images: readonly ImageInput[]
 }
 
 // A definition: hidden content to reveal, level and last practice; edit and
@@ -46,6 +51,8 @@ export function DefinitionDetailScreen() {
   const [revealed, setRevealed] = useState(false)
   const [draft, setDraft] = useState<Draft | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<ImageError | null>(null)
   const { state } = vm
 
   if (state.status === 'LOADING') return <TopBar title="" backTo={Routes.home} />
@@ -60,7 +67,9 @@ export function DefinitionDetailScreen() {
 
   const { definition } = state
   const backTo = chapterPath(definition.chapterId)
-  const canSave = draft !== null && draft.term.trim() !== '' && draft.content.trim() !== ''
+  const canSave =
+    draft !== null && !saving && draft.term.trim() !== '' && draft.content.trim() !== ''
+  const sending = saving && draft !== null && draft.images.some((it) => it.kind === 'file')
 
   return (
     <>
@@ -73,7 +82,14 @@ export function DefinitionDetailScreen() {
               <IconButton
                 icon="edit"
                 label="Modifier"
-                onClick={() => setDraft({ term: definition.term, content: definition.content })}
+                onClick={() => {
+                  setSaveError(null)
+                  setDraft({
+                    term: definition.term,
+                    content: definition.content,
+                    images: definition.images.map((image) => ({ kind: 'existing', image })),
+                  })
+                }}
               />
               <IconButton
                 icon={visibilityActionIcon(definition.isPublic)}
@@ -92,8 +108,12 @@ export function DefinitionDetailScreen() {
             onSubmit={(event) => {
               event.preventDefault()
               if (!canSave) return
-              void vm.update(draft.term, draft.content).then((saved) => {
-                if (saved) setDraft(null)
+              setSaving(true)
+              setSaveError(null)
+              void vm.update(draft.term, draft.content, draft.images).then((outcome) => {
+                setSaving(false)
+                if (outcome.status === 'SAVED') setDraft(null)
+                if (outcome.status === 'FAILED') setSaveError(outcome.error)
               })
             }}
           >
@@ -103,12 +123,27 @@ export function DefinitionDetailScreen() {
               onTermChange={(term) => setDraft((d) => d && { ...d, term })}
               onContentChange={(content) => setDraft((d) => d && { ...d, content })}
             />
+            <ImageEditor
+              images={draft.images}
+              onChange={(images) => {
+                setDraft((d) => d && { ...d, images })
+                setSaveError(null)
+              }}
+              uploadedCount={vm.uploadedImageCount}
+              original={definition.images}
+              disabled={saving}
+            />
+            {saveError && (
+              <p className={styles.error} role="alert">
+                {imageErrorMessage(saveError)}
+              </p>
+            )}
             <div className={styles.actions}>
-              <Button variant="text" onClick={() => setDraft(null)}>
+              <Button variant="text" disabled={saving} onClick={() => setDraft(null)}>
                 Annuler
               </Button>
               <Button type="submit" disabled={!canSave}>
-                Enregistrer
+                {sending ? 'Envoi des images…' : 'Enregistrer'}
               </Button>
             </div>
           </form>
@@ -119,6 +154,7 @@ export function DefinitionDetailScreen() {
               revealed={revealed}
               onToggle={() => setRevealed((value) => !value)}
             />
+            <ImageGallery images={definition.images} />
             <section className={styles.level} aria-label="Apprentissage">
               <LevelTimeline level={definition.level} stretch />
               <p className={styles.levelLabel}>{levelLabel(definition.level)}</p>

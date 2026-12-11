@@ -1,3 +1,5 @@
+import type { ElementImage } from '../../../image/domain/entities/ElementImage'
+
 // How the user judged their answer to a flashcard, same values as Flashcard.kt
 export const FLASHCARD_RESULTS = ['WRONG', 'ALMOST', 'RIGHT'] as const
 export type FlashcardResult = (typeof FLASHCARD_RESULTS)[number]
@@ -17,7 +19,7 @@ export type FlashcardStatus = (typeof FLASHCARD_STATUSES)[number]
 // the user, oldest first. Like a definition, isPublic is the choice made on
 // the flashcard and isShared tells whether it is really in the library.
 // createdAt is the creation time in epoch milliseconds, 0 for the flashcards
-// created before it was recorded.
+// created before it was recorded. images go with the question.
 export interface Flashcard {
   readonly id: string
   readonly chapterId: string
@@ -29,6 +31,7 @@ export interface Flashcard {
   // Id of the library item it was copied from; empty when the user created it
   readonly sourceId: string
   readonly createdAt: number
+  readonly images: readonly ElementImage[]
 }
 
 // Number of results on the history arrow

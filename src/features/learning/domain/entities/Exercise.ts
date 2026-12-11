@@ -1,3 +1,4 @@
+import type { ElementImage } from '../../../image/domain/entities/ElementImage'
 import type { LearningLevel } from './LearningLevel'
 
 // The four exercises, one per level. Levels 1 to 3 are fill-in-the-blanks
@@ -29,6 +30,8 @@ export interface Exercise {
   readonly kind: ExerciseKind
   readonly parts: readonly ExercisePart[]
   readonly choices: readonly string[]
+  // Images of the definition, shown as a hint
+  readonly images: readonly ElementImage[]
 }
 
 export const blanksOf = (exercise: Exercise): BlankPart[] =>

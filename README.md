@@ -5,7 +5,7 @@ Version web de [Par cœur](https://github.com/mpaitier/par_coeur), l'application
 ## Stack
 
 - React 19 et TypeScript 7, construits avec Vite
-- Firebase (Authentication et Firestore), le même projet que l'app Android
+- Firebase (Authentication, Firestore et Storage pour les images), le même projet que l'app Android
 - Tests avec Vitest et Testing Library
 - Style avec Prettier, lint avec oxlint
 
@@ -49,7 +49,21 @@ Le site se connecte au projet Firebase `par-coeur-83`, le même que l'app Androi
 Copy-Item .env.example .env.local
 ```
 
+`VITE_FIREBASE_STORAGE_BUCKET` (par exemple `par-coeur-83.firebasestorage.app`) sert aux images importées depuis l'appareil. Sans elle, le site marche mais l'envoi des images échoue avec un message.
+
 Ces valeurs ne sont pas des secrets au sens strict (elles finissent dans le JavaScript servi au navigateur) : ce sont les règles Firestore, versionnées dans le dépôt Android, qui protègent les données. Elles restent hors du dépôt par cohérence avec `google-services.json` côté Android.
+
+### Images
+
+Les définitions et les questions des flashcards peuvent avoir jusqu'à 5 images, comme dans l'app : un lien vers une image en ligne, ou un fichier de l'appareil compressé dans le navigateur (JPEG, 1600 px au plus) puis envoyé sur Firebase Storage, dans la limite de 30 par compte. Les règles de Storage (`storage.rules`) sont versionnées dans le dépôt Android, comme celles de Firestore.
+
+Copier depuis la librairie un élément dont l'image a été importée duplique le fichier : le navigateur doit pouvoir le lire, ce que Storage refuse tant que le bucket n'autorise pas les adresses du site (CORS). À faire une fois, avec le fichier `storage-cors.json` du dépôt :
+
+```powershell
+gcloud storage buckets update gs://par-coeur-83.firebasestorage.app --cors-file=storage-cors.json
+```
+
+Sans ce réglage, la copie garde un lien vers l'image de l'auteur au lieu de la dupliquer.
 
 ## Déploiement
 

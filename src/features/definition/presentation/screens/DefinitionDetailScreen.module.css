@@ -45,3 +45,9 @@
   color: var(--on-surface-variant);
   text-align: center;
 }
+
+.error {
+  margin: 0;
+  color: var(--error);
+  font-size: 0.875rem;
+}

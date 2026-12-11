@@ -1,5 +1,6 @@
 import { applyVisibility, type VisibilityChange } from '../../../../core/utils/visibility'
 import type { ListStore } from '../../../../core/storage/ListStore'
+import type { ElementImage } from '../../../image/domain/entities/ElementImage'
 import type { LearningLevel } from '../../../learning/domain/entities/LearningLevel'
 import type { Definition } from '../../domain/entities/Definition'
 import type { DefinitionRepository } from '../../domain/repositories/DefinitionRepository'
@@ -72,9 +73,17 @@ export class DefinitionRepositoryImpl implements DefinitionRepository {
     return this.#texts.update(userId, (items) => applyVisibility(items, changes))
   }
 
-  updateDefinition(userId: string, id: string, term: string, content: string): Promise<void> {
+  updateDefinition(
+    userId: string,
+    id: string,
+    term: string,
+    content: string,
+    images?: readonly ElementImage[],
+  ): Promise<void> {
     return this.#texts.update(userId, (texts) =>
-      texts.map((text) => (text.id === id ? { ...text, term, content } : text)),
+      texts.map((text) =>
+        text.id === id ? { ...text, term, content, images: images ?? text.images } : text,
+      ),
     )
   }
 

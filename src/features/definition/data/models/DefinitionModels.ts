@@ -7,6 +7,8 @@ import {
 } from '../../../../core/firebase/firestoreFields'
 import type { FirestoreMapping } from '../../../../core/firebase/FirestoreListStore'
 import { VISIBILITY_PUBLIC, visibilityOf } from '../../../../core/firebase/visibility'
+import type { ElementImage } from '../../../image/domain/entities/ElementImage'
+import { imagesField, writeImages } from '../../../image/data/models/imageFields'
 import {
   LEARNING_LEVELS,
   type LearningLevel,
@@ -22,6 +24,7 @@ export interface DefinitionText {
   readonly isPublic: boolean
   readonly isShared: boolean
   readonly sourceId: string
+  readonly images: readonly ElementImage[]
 }
 
 // Progress of the user on one definition (collection "progress", document id
@@ -42,6 +45,7 @@ export const definitionTextMapping: FirestoreMapping<DefinitionText> = {
     isPublic: booleanField(data.isPublic, true),
     isShared: data.visibility === VISIBILITY_PUBLIC,
     sourceId: textField(data.sourceId),
+    images: imagesField(data.images),
   }),
   write: (text) => ({
     id: text.id,
@@ -51,6 +55,7 @@ export const definitionTextMapping: FirestoreMapping<DefinitionText> = {
     isPublic: text.isPublic,
     visibility: visibilityOf(text.isShared),
     sourceId: text.sourceId,
+    images: writeImages(text.images),
   }),
 }
 

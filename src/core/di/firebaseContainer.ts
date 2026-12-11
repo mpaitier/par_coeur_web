@@ -23,6 +23,7 @@ import {
   flashcardTextMapping,
 } from '../../features/flashcard/data/models/FlashcardModels'
 import { FlashcardRepositoryImpl } from '../../features/flashcard/data/repositories/FlashcardRepositoryImpl'
+import { FirebaseImageRepository } from '../../features/image/data/repositories/FirebaseImageRepository'
 import { libraryEntryMapping } from '../../features/library/data/models/LibraryEntryModel'
 import { FirestoreLibraryRepository } from '../../features/library/data/repositories/FirestoreLibraryRepository'
 import { LibraryEntryRepositoryImpl } from '../../features/library/data/repositories/LibraryEntryRepositoryImpl'
@@ -30,7 +31,7 @@ import { LocalStorageSettingsRepository } from '../../features/settings/data/rep
 import { yearMapping } from '../../features/year/data/models/YearModel'
 import { LocalStorageLastPlaceRepository } from '../../features/year/data/repositories/LocalStorageLastPlaceRepository'
 import { YearRepositoryImpl } from '../../features/year/data/repositories/YearRepositoryImpl'
-import { auth, firestore } from '../firebase/firebase'
+import { auth, firestore, getImageStorage } from '../firebase/firebase'
 import { FirestoreListStore, type FirestoreMapping } from '../firebase/FirestoreListStore'
 import type { AppContainer } from './AppContainer'
 
@@ -54,6 +55,7 @@ const store = <T>(db: Firestore, name: string, mapping: FirestoreMapping<T>) =>
 
 // The real container, only imported by main.tsx: importing it starts Firebase
 export function createFirebaseContainer(): AppContainer {
+  const imageRepository = new FirebaseImageRepository(getImageStorage)
   return {
     authRepository: new AuthRepositoryImpl(new FirebaseAuthDataSource(auth)),
     profileRepository: new ProfileRepositoryImpl(
@@ -81,6 +83,7 @@ export function createFirebaseContainer(): AppContainer {
         USERNAMES,
       ].map((name) => collection(firestore, name)),
       collection(firestore, USERS),
+      (userId) => imageRepository.deleteAll(userId),
     ),
     libraryRepository: new FirestoreLibraryRepository({
       library: collection(firestore, LIBRARY),
@@ -101,6 +104,7 @@ export function createFirebaseContainer(): AppContainer {
       store(firestore, FLASHCARD_PROGRESS, flashcardProgressMapping),
     ),
     deadlineRepository: new DeadlineRepositoryImpl(store(firestore, DEADLINES, deadlineMapping)),
+    imageRepository,
     libraryEntryRepository: new LibraryEntryRepositoryImpl(
       store(firestore, LIBRARY, libraryEntryMapping),
     ),

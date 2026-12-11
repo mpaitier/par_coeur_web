@@ -72,8 +72,10 @@ const shared: SharedData = {
           title: 'Jonction PN',
           position: 1,
           teacherIds: ['t1'],
-          definitions: [{ id: 'dop', term: 'Dopage', content: 'Ajout d’impuretés.' }],
-          flashcards: [{ id: 'fc', question: 'Porteurs du type N ?', answer: 'Électrons' }],
+          definitions: [{ id: 'dop', term: 'Dopage', content: 'Ajout d’impuretés.', images: [] }],
+          flashcards: [
+            { id: 'fc', question: 'Porteurs du type N ?', answer: 'Électrons', images: [] },
+          ],
         },
       ],
     },

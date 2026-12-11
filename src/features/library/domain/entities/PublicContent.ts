@@ -1,5 +1,6 @@
 import type { ArgbColor } from '../../../../core/utils/color'
 import type { ChapterSortOrder, Teacher } from '../../../course/domain/entities/Course'
+import type { ElementImage } from '../../../image/domain/entities/ElementImage'
 import type { LibraryEntry } from './LibraryEntry'
 
 // What another user shared, read to be copied: only the public parts. No
@@ -11,12 +12,14 @@ export interface PublicDefinition {
   readonly id: string
   readonly term: string
   readonly content: string
+  readonly images: readonly ElementImage[]
 }
 
 export interface PublicFlashcard {
   readonly id: string
   readonly question: string
   readonly answer: string
+  readonly images: readonly ElementImage[]
 }
 
 // teacherIds point to the teachers of the course the chapter comes from

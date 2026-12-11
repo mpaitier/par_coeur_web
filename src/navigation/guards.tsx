@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useSession } from '../features/auth/presentation/viewmodels/session'
+import { ImageCleanup } from '../features/image/presentation/sync/ImageCleanup'
 import { LibrarySync } from '../features/library/presentation/sync/LibrarySync'
 import { TopBarMenuContext } from '../shared/components/topBarMenu'
 import { destinationOf } from './mainDestination'
@@ -54,6 +55,7 @@ export function RequireProfile() {
   return (
     <TopBarMenuContext value={<MainMenu current={destinationOf(location.pathname)} />}>
       {session.status === 'SIGNED_IN' && <LibrarySync userId={session.user.id} />}
+      {session.status === 'SIGNED_IN' && <ImageCleanup userId={session.user.id} />}
       <Outlet />
     </TopBarMenuContext>
   )

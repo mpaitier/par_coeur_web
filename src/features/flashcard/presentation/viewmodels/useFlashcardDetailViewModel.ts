@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAppContainer } from '../../../../core/di/AppContainer'
+import type { ImageInput } from '../../../image/domain/entities/ElementImage'
+import {
+  useImageEditing,
+  type SaveOutcome,
+} from '../../../image/presentation/viewmodels/useImageEditing'
 import type { Flashcard } from '../../domain/entities/Flashcard'
 import {
   DeleteFlashcardUseCase,
@@ -22,6 +27,7 @@ export function useFlashcardDetailViewModel(userId: string, flashcardId: string)
     [flashcardRepository, libraryEntryRepository],
   )
   const [flashcards, setFlashcards] = useState<readonly Flashcard[] | null>(null)
+  const images = useImageEditing(userId)
 
   useEffect(
     () => flashcardRepository.observeFlashcards(userId, setFlashcards),
@@ -36,8 +42,29 @@ export function useFlashcardDetailViewModel(userId: string, flashcardId: string)
 
   return {
     state,
-    update: (question: string, answer: string) =>
-      actions.update.execute(userId, flashcardId, question, answer),
+    uploadedImageCount: images.uploadedCount,
+    // Sends the new images of the question, saves the flashcard, then deletes
+    // the files of the removed images. Nothing is saved when the images fail.
+    update: async (
+      question: string,
+      answer: string,
+      inputs: readonly ImageInput[],
+    ): Promise<SaveOutcome> => {
+      if (question.trim() === '' || answer.trim() === '') return { status: 'INVALID' }
+      const before = flashcards?.find((it) => it.id === flashcardId)?.images ?? []
+      const prepared = await images.prepare(before, inputs)
+      if (!prepared.ok) return { status: 'FAILED', error: prepared.error }
+      const saved = await actions.update.execute(
+        userId,
+        flashcardId,
+        question,
+        answer,
+        prepared.images,
+      )
+      if (!saved) return { status: 'INVALID' }
+      void images.release(before, prepared.images)
+      return { status: 'SAVED', label: question.trim() }
+    },
     delete: () => actions.delete.execute(userId, flashcardId),
   }
 }
