@@ -124,25 +124,25 @@ export function MarkdownTextArea({
               Aperçu
             </Tab>
           </div>
-          {focused && !preview && (
-            <div role="toolbar" aria-label="Mise en forme" className={styles.tools}>
-              {MARKDOWN_ACTIONS.map((action) => (
-                <button
-                  key={action}
-                  type="button"
-                  className={styles.tool}
-                  aria-label={TOOLS[action].label}
-                  title={TOOLS[action].label}
-                  // Keeps the focus in the text: no blur, no keyboard closing
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => apply(applyMarkdownAction(current(), action))}
-                >
-                  <Icon name={TOOLS[action].icon} size={20} />
-                </button>
-              ))}
-            </div>
-          )}
         </div>
+        {focused && !preview && (
+          <div role="toolbar" aria-label="Mise en forme" className={styles.tools}>
+            {MARKDOWN_ACTIONS.map((action) => (
+              <button
+                key={action}
+                type="button"
+                className={styles.tool}
+                aria-label={TOOLS[action].label}
+                title={TOOLS[action].label}
+                // Keeps the focus in the text: no blur, no keyboard closing
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => apply(applyMarkdownAction(current(), action))}
+              >
+                <Icon name={TOOLS[action].icon} size={20} />
+              </button>
+            ))}
+          </div>
+        )}
         {preview ? (
           <div className={styles.preview} style={{ minHeight: `${rows * 1.5}em` }}>
             {value.trim() === '' ? (

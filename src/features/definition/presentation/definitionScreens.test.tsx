@@ -72,11 +72,12 @@ test('the content of a definition is hidden until clicked', async () => {
     progress: [testProgress({ level: 'LEVEL_4', practiceDates: [Date.UTC(2026, 11, 6, 12)] })],
   })
   const toggle = await screen.findByRole('button', { name: 'Cliquer pour afficher la définition' })
-  const content = () => screen.getByText('Laisse passer le courant dans un sens.')
+  const hiddenBlock = () =>
+    screen.getByText('Laisse passer le courant dans un sens.').closest('[aria-hidden="true"]')
   // Blurred and hidden from screen readers
-  expect(content()).toHaveAttribute('aria-hidden', 'true')
+  expect(hiddenBlock()).not.toBeNull()
   await user.click(toggle)
-  expect(content()).not.toHaveAttribute('aria-hidden')
+  expect(hiddenBlock()).toBeNull()
   expect(screen.getByText('Niveau 4 · feuille blanche')).toBeInTheDocument()
   expect(screen.getByText('Dernière révision : 6 déc. 2026')).toBeInTheDocument()
 })
