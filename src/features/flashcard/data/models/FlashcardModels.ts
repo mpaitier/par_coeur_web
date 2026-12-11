@@ -18,6 +18,8 @@ export interface FlashcardText {
   readonly isPublic: boolean
   readonly isShared: boolean
   readonly sourceId: string
+  // Creation time in epoch milliseconds, 0 when it was not recorded
+  readonly createdAt: number
 }
 
 // History of the user on one flashcard (collection "flashcardProgress",
@@ -37,6 +39,7 @@ export const flashcardTextMapping: FirestoreMapping<FlashcardText> = {
     isPublic: booleanField(data.isPublic, true),
     isShared: data.visibility === VISIBILITY_PUBLIC,
     sourceId: textField(data.sourceId),
+    createdAt: intField(data.createdAt),
   }),
   write: (text) => ({
     id: text.id,
@@ -46,6 +49,7 @@ export const flashcardTextMapping: FirestoreMapping<FlashcardText> = {
     isPublic: text.isPublic,
     visibility: visibilityOf(text.isShared),
     sourceId: text.sourceId,
+    createdAt: text.createdAt,
   }),
 }
 

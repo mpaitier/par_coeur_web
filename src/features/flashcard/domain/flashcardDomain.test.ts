@@ -12,6 +12,7 @@ import {
 } from '../../learning/domain/usecases/reviewStats'
 import { flashcardProgressMapping } from '../data/models/FlashcardModels'
 import { recentResults, statusOf, type Flashcard } from './entities/Flashcard'
+import { selectFlashcardSort, type FlashcardSortOrder } from './entities/FlashcardSort'
 import {
   AddFlashcardUseCase,
   DeleteFlashcardUseCase,
@@ -19,6 +20,7 @@ import {
   isExactAnswer,
   PickFlashcardsUseCase,
   ReviewFlashcardUseCase,
+  sortFlashcards,
   UpdateFlashcardUseCase,
 } from './usecases/FlashcardUseCases'
 
@@ -48,6 +50,67 @@ test('flashcards of a chapter are sorted by question', () => {
   expect(sorted.map((it) => it.question)).toEqual(['ampère ?', 'Volt ?'])
 })
 
+const questions = (cards: Flashcard[], order: FlashcardSortOrder, ascending: boolean) =>
+  sortFlashcards(cards, { order, ascending }).map((it) => it.question)
+
+const reviewed = (question: string, ...results: ('WRONG' | 'ALMOST' | 'RIGHT')[]) =>
+  card({ id: question, question, reviews: results.map((result, i) => ({ result, reviewedAt: i })) })
+
+test('flashcards sorted by question, accents the French way', () => {
+  const cards = [
+    card({ question: 'Noyau' }),
+    card({ question: 'écorce' }),
+    card({ question: 'ADN' }),
+  ]
+  expect(questions(cards, 'QUESTION', true)).toEqual(['ADN', 'écorce', 'Noyau'])
+  expect(questions(cards, 'QUESTION', false)).toEqual(['Noyau', 'écorce', 'ADN'])
+})
+
+test('flashcards sorted by creation, those without a date last and by question', () => {
+  const cards = [
+    card({ question: 'Zygote' }),
+    card({ question: 'Ancienne' }),
+    card({ question: 'Récente', createdAt: 300 }),
+    card({ question: 'Moyenne', createdAt: 200 }),
+  ]
+  expect(questions(cards, 'CREATION', false)).toEqual(['Récente', 'Moyenne', 'Ancienne', 'Zygote'])
+  expect(questions(cards, 'CREATION', true)).toEqual(['Ancienne', 'Zygote', 'Moyenne', 'Récente'])
+})
+
+test('flashcards sorted by last result, never reviewed ones stay last', () => {
+  const cards = [
+    card({ question: 'Nouvelle' }),
+    reviewed('Vraie', 'WRONG', 'RIGHT'),
+    reviewed('Fausse', 'RIGHT', 'WRONG'),
+    reviewed('Presque', 'ALMOST'),
+    reviewed('Aussi fausse', 'WRONG'),
+  ]
+  expect(questions(cards, 'LAST_RESULT', true)).toEqual([
+    'Aussi fausse',
+    'Fausse',
+    'Presque',
+    'Vraie',
+    'Nouvelle',
+  ])
+  expect(questions(cards, 'LAST_RESULT', false)).toEqual([
+    'Vraie',
+    'Presque',
+    'Aussi fausse',
+    'Fausse',
+    'Nouvelle',
+  ])
+})
+
+test('the most recent first when picked, flipped when picked again', () => {
+  const recent = selectFlashcardSort({ order: 'QUESTION', ascending: true }, 'CREATION')
+  expect(recent).toEqual({ order: 'CREATION', ascending: false })
+  expect(selectFlashcardSort(recent, 'CREATION')).toEqual({ order: 'CREATION', ascending: true })
+  expect(selectFlashcardSort(recent, 'LAST_RESULT')).toEqual({
+    order: 'LAST_RESULT',
+    ascending: true,
+  })
+})
+
 test('only the exact text is right on its own', () => {
   expect(isExactAnswer('Le volt', '  Le volt\n')).toBe(true)
   expect(isExactAnswer('Le volt', 'le volt')).toBe(false)
@@ -71,8 +134,15 @@ test('add, update, review and delete a flashcard', async () => {
     flashcardRepository,
     chapterRepository,
     () => 'f',
+    () => 5,
   ).execute(U, 'chapter-1', ' Unité ? ', ' Le volt ')
-  expect(added).toMatchObject({ question: 'Unité ?', answer: 'Le volt', isShared: true })
+  expect(added).toMatchObject({
+    question: 'Unité ?',
+    answer: 'Le volt',
+    isShared: true,
+    createdAt: 5,
+  })
+  expect((await stores.flashcards.getAll(U))[0]?.createdAt).toBe(5)
   expect(await stores.flashcardProgress.getAll(U)).toEqual([])
 
   expect(await new UpdateFlashcardUseCase(flashcardRepository).execute(U, 'f', 'Q', ' ')).toBe(

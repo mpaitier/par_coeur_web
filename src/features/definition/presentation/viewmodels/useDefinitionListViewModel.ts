@@ -6,8 +6,14 @@ import type { Course } from '../../../course/domain/entities/Course'
 import { ObserveCoursesUseCase } from '../../../course/domain/usecases/CourseUseCases'
 import type { Flashcard } from '../../../flashcard/domain/entities/Flashcard'
 import {
+  selectFlashcardSort,
+  type FlashcardSort,
+  type FlashcardSortOrder,
+} from '../../../flashcard/domain/entities/FlashcardSort'
+import {
   AddFlashcardUseCase,
   flashcardsOfChapter,
+  sortFlashcards,
 } from '../../../flashcard/domain/usecases/FlashcardUseCases'
 import type { Definition } from '../../domain/entities/Definition'
 import {
@@ -25,14 +31,21 @@ export type DefinitionListUiState =
       // undefined when the course does not number its chapters
       readonly number: number | undefined
       readonly definitions: readonly Definition[]
+      // In the order chosen with flashcardSort
       readonly flashcards: readonly Flashcard[]
+      readonly flashcardSort: FlashcardSort
     }
 
 // A chapter and its two tabs, definitions and flashcards, like
 // DefinitionListViewModel on Android
 export function useDefinitionListViewModel(userId: string, chapterId: string) {
-  const { courseRepository, chapterRepository, definitionRepository, flashcardRepository } =
-    useAppContainer()
+  const {
+    courseRepository,
+    chapterRepository,
+    definitionRepository,
+    flashcardRepository,
+    settingsRepository,
+  } = useAppContainer()
   const actions = useMemo(
     () => ({
       observeCourses: new ObserveCoursesUseCase(courseRepository),
@@ -45,6 +58,7 @@ export function useDefinitionListViewModel(userId: string, chapterId: string) {
   const [chapters, setChapters] = useState<readonly Chapter[] | null>(null)
   const [definitions, setDefinitions] = useState<readonly Definition[] | null>(null)
   const [flashcards, setFlashcards] = useState<readonly Flashcard[] | null>(null)
+  const [flashcardSort, setFlashcardSort] = useState(() => settingsRepository.getFlashcardSort())
 
   useEffect(() => actions.observeCourses.execute(userId, setCourses), [actions, userId])
   useEffect(
@@ -76,12 +90,19 @@ export function useDefinitionListViewModel(userId: string, chapterId: string) {
       chapter,
       number,
       definitions: definitionsOfChapter(definitions, chapterId),
-      flashcards: flashcardsOfChapter(flashcards, chapterId),
+      flashcards: sortFlashcards(flashcardsOfChapter(flashcards, chapterId), flashcardSort),
+      flashcardSort,
     }
-  }, [courses, chapters, definitions, flashcards, chapterId])
+  }, [courses, chapters, definitions, flashcards, chapterId, flashcardSort])
 
   return {
     state,
+    // The order already used is flipped, another one starts in its default direction
+    selectFlashcardSort: (order: FlashcardSortOrder) => {
+      const next = selectFlashcardSort(flashcardSort, order)
+      setFlashcardSort(next)
+      settingsRepository.setFlashcardSort(next)
+    },
     // Resolves with the saved term, to show it under the form
     addDefinition: async (term: string, content: string): Promise<string | null> =>
       (await actions.addDefinition.execute(userId, chapterId, term, content))?.term ?? null,

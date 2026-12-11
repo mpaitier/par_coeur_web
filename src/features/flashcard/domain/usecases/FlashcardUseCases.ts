@@ -3,6 +3,7 @@ import type { LibraryEntryRepository } from '../../../library/domain/repositorie
 import { shuffled, type RandomSource } from '../../../learning/domain/usecases/random'
 import { statusOf, type Flashcard, type FlashcardResult } from '../entities/Flashcard'
 import type { FlashcardFilter } from '../entities/FlashcardFilter'
+import type { FlashcardSort } from '../entities/FlashcardSort'
 import type { FlashcardRepository } from '../repositories/FlashcardRepository'
 
 const collator = new Intl.Collator('fr')
@@ -17,6 +18,36 @@ export function flashcardsOfChapter(
     .sort((a, b) => collator.compare(a.question, b.question))
 }
 
+const RESULT_RANK = { WRONG: 0, ALMOST: 1, RIGHT: 2 } as const
+
+// Orders the flashcards of a chapter, like SortFlashcardsUseCase.kt. Ties are
+// broken by question, A to Z, so the result is stable (flashcards created
+// before the creation time was recorded all have 0).
+export function sortFlashcards(flashcards: readonly Flashcard[], sort: FlashcardSort): Flashcard[] {
+  const direction = sort.ascending ? 1 : -1
+  const byQuestion = (a: Flashcard, b: Flashcard) => collator.compare(a.question, b.question)
+  switch (sort.order) {
+    case 'QUESTION':
+      return [...flashcards].sort((a, b) => direction * byQuestion(a, b))
+    case 'CREATION':
+      return [...flashcards].sort(
+        (a, b) => direction * (a.createdAt - b.createdAt) || byQuestion(a, b),
+      )
+    case 'LAST_RESULT': {
+      const rank = (flashcard: Flashcard): number => {
+        const status = statusOf(flashcard)
+        return status === 'NEW' ? 0 : RESULT_RANK[status]
+      }
+      const reviewed = flashcards.filter((it) => statusOf(it) !== 'NEW')
+      const neverReviewed = flashcards.filter((it) => statusOf(it) === 'NEW')
+      return [
+        ...reviewed.sort((a, b) => direction * (rank(a) - rank(b)) || byQuestion(a, b)),
+        ...neverReviewed.sort(byQuestion),
+      ]
+    }
+  }
+}
+
 // An answer is right on its own only when it is exactly the expected text.
 // Spaces and line breaks around it do not count. Anything else is judged by
 // the user: a typo can still mean the answer was known.
@@ -24,20 +55,24 @@ export const isExactAnswer = (expected: string, given: string): boolean =>
   given.trim() === expected.trim()
 
 // A new flashcard is public by default: in the library right away when its
-// chapter is. null when the question or the answer is blank.
+// chapter is. null when the question or the answer is blank. clock gives the
+// creation time, used to sort by the most recently added.
 export class AddFlashcardUseCase {
   readonly #repository: FlashcardRepository
   readonly #chapterRepository: ChapterRepository
   readonly #newId: () => string
+  readonly #clock: () => number
 
   constructor(
     repository: FlashcardRepository,
     chapterRepository: ChapterRepository,
     newId: () => string = () => crypto.randomUUID(),
+    clock: () => number = Date.now,
   ) {
     this.#repository = repository
     this.#chapterRepository = chapterRepository
     this.#newId = newId
+    this.#clock = clock
   }
 
   async execute(
@@ -60,6 +95,7 @@ export class AddFlashcardUseCase {
       isPublic: true,
       isShared: chapters.find((it) => it.id === chapterId)?.isShared === true,
       sourceId,
+      createdAt: this.#clock(),
     }
     await this.#repository.addFlashcard(userId, flashcard)
     return flashcard

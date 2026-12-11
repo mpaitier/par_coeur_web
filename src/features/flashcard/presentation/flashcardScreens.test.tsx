@@ -59,6 +59,71 @@ test('the flashcards tab shows the cards with their history, and adds new ones',
   expect(await flashcardRepository.getFlashcards(TEST_USER_ID)).toHaveLength(2)
 })
 
+test('the flashcards are sorted from the menu, the same order picked again flips', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/chapters/chapter-1?tab=flashcards',
+    flashcards: [
+      testFlashcardText({ id: 'old', question: 'Ancienne ?' }),
+      testFlashcardText({ id: 'recent', question: 'Récente ?', createdAt: 300 }),
+      testFlashcardText({ id: 'middle', question: 'Moyenne ?', createdAt: 200 }),
+    ],
+    flashcardProgress: [
+      testFlashcardProgress({
+        flashcardId: 'recent',
+        reviews: [{ result: 'WRONG', reviewedAt: 1 }],
+      }),
+      testFlashcardProgress({
+        flashcardId: 'middle',
+        reviews: [{ result: 'RIGHT', reviewedAt: 1 }],
+      }),
+    ],
+  })
+  const order = () => screen.getAllByRole('article').map((it) => it.getAttribute('aria-label'))
+  await screen.findByRole('article', { name: 'Ancienne ?' })
+  expect(order()).toEqual(['Ancienne ?', 'Moyenne ?', 'Récente ?'])
+
+  await user.click(screen.getByRole('button', { name: 'Trier les flashcards' }))
+  expect(screen.getByRole('menuitemradio', { name: 'Ordre alphabétique, de A à Z' })).toBeChecked()
+  await user.click(screen.getByRole('menuitemradio', { name: 'Récemment ajoutées' }))
+  expect(order()).toEqual(['Récente ?', 'Moyenne ?', 'Ancienne ?'])
+
+  await user.click(screen.getByRole('button', { name: 'Trier les flashcards' }))
+  await user.click(
+    screen.getByRole('menuitemradio', { name: 'Récemment ajoutées, les plus récentes d’abord' }),
+  )
+  expect(order()).toEqual(['Ancienne ?', 'Moyenne ?', 'Récente ?'])
+  // Still open, with the arrow turned
+  expect(
+    screen.getByRole('menuitemradio', { name: 'Récemment ajoutées, les plus anciennes d’abord' }),
+  ).toBeChecked()
+
+  await user.click(screen.getByRole('menuitemradio', { name: 'Dernier résultat' }))
+  expect(order()).toEqual(['Récente ?', 'Moyenne ?', 'Ancienne ?'])
+  expect(JSON.parse(localStorage.getItem('flashcard_sort') ?? '')).toEqual({
+    order: 'LAST_RESULT',
+    ascending: true,
+  })
+})
+
+test('the sort chosen is kept for the next chapter opened', async () => {
+  localStorage.setItem('flashcard_sort', JSON.stringify({ order: 'QUESTION', ascending: false }))
+  renderApp({
+    ...base,
+    path: '/chapters/chapter-1?tab=flashcards',
+    flashcards: [
+      testFlashcardText({ id: 'a', question: 'Ampère ?' }),
+      testFlashcardText({ id: 'v', question: 'Volt ?' }),
+    ],
+  })
+  await screen.findByRole('article', { name: 'Volt ?' })
+  expect(screen.getAllByRole('article').map((it) => it.getAttribute('aria-label'))).toEqual([
+    'Volt ?',
+    'Ampère ?',
+  ])
+  expect(screen.queryByRole('button', { name: 'Trier les flashcards' })).toBeInTheDocument()
+})
+
 test('a flashcard opens in full size, turns over, and goes back to the tab once deleted', async () => {
   const { user, flashcardRepository } = renderApp({
     ...base,
