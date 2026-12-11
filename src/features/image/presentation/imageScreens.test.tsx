@@ -1,0 +1,160 @@
+import { fireEvent, screen, within } from '@testing-library/react'
+import {
+  testChapter,
+  testCourse,
+  testDefinitionText,
+  testFlashcardText,
+  testYear,
+} from '../../../test/builders'
+import { testUser } from '../../../test/FakeAuthRepository'
+import type { FakeImageRepository } from '../../../test/FakeImageRepository'
+import { renderApp, TEST_USER_ID as U } from '../../../test/renderApp'
+import { MAX_UPLOADS_PER_USER, type ElementImage } from '../domain/entities/ElementImage'
+
+const base = {
+  user: testUser(),
+  years: [testYear()],
+  courses: [testCourse()],
+  chapters: [testChapter()],
+}
+
+const LINK = 'https://example.com/diode.png'
+const uploaded = (index: number): ElementImage => ({
+  url: `https://storage.test/images/${U}/old-${index}.jpg`,
+  origin: 'UPLOAD',
+  storagePath: `images/${U}/old-${index}.jpg`,
+})
+const photo = () => new File(['photo'], 'photo.png', { type: 'image/png' })
+
+async function openNewDefinition() {
+  const app = renderApp({ ...base, path: '/chapters/chapter-1' })
+  await app.user.click(await screen.findByRole('button', { name: 'Nouvelle définition' }))
+  const dialog = screen.getByRole('dialog', { name: 'Nouvelle définition' })
+  await app.user.type(within(dialog).getByLabelText('Terme'), 'Diode')
+  await app.user.type(within(dialog).getByLabelText('Définition'), 'Composant.')
+  return { ...app, dialog }
+}
+
+test('an image from a link is added once it shows, and saved with the definition', async () => {
+  const { user, dialog, definitionRepository } = await openNewDefinition()
+  await user.click(within(dialog).getByRole('button', { name: 'Ajouter par lien' }))
+  const linkDialog = screen.getByRole('dialog', { name: 'Image depuis un lien' })
+  const confirm = within(linkDialog).getByRole('button', { name: 'Valider' })
+
+  await user.type(within(linkDialog).getByLabelText('Adresse de l’image'), 'example.com/a.png')
+  expect(within(linkDialog).getByText(/doit commencer par https/)).toBeInTheDocument()
+  await user.clear(within(linkDialog).getByLabelText('Adresse de l’image'))
+  await user.type(within(linkDialog).getByLabelText('Adresse de l’image'), LINK)
+  expect(confirm).toBeDisabled()
+  fireEvent.load(within(linkDialog).getByAltText('Aperçu de l’image'))
+  await user.click(confirm)
+
+  // Only shown in the form until the definition is added
+  expect(within(dialog).getByAltText('Image 1')).toHaveAttribute('src', LINK)
+  expect(await definitionRepository.getDefinitions(U)).toHaveLength(0)
+  await user.click(within(dialog).getByRole('button', { name: 'Ajouter' }))
+  expect(await within(dialog).findByRole('status')).toHaveTextContent('« Diode » ajoutée')
+  const [definition] = await definitionRepository.getDefinitions(U)
+  expect(definition?.images).toEqual([{ url: LINK, origin: 'LINK', storagePath: '' }])
+})
+
+test('a link that does not load cannot be added', async () => {
+  const { user, dialog } = await openNewDefinition()
+  await user.click(within(dialog).getByRole('button', { name: 'Ajouter par lien' }))
+  const linkDialog = screen.getByRole('dialog', { name: 'Image depuis un lien' })
+  await user.type(within(linkDialog).getByLabelText('Adresse de l’image'), LINK)
+  fireEvent.error(within(linkDialog).getByAltText('Aperçu de l’image'))
+  expect(within(linkDialog).getByRole('alert')).toHaveTextContent('Impossible d’afficher')
+  expect(within(linkDialog).getByRole('button', { name: 'Valider' })).toBeDisabled()
+})
+
+test('a picked file is only sent when the definition is added', async () => {
+  const { user, dialog, definitionRepository, imageRepository } = await openNewDefinition()
+  const images = imageRepository as FakeImageRepository
+  await user.upload(within(dialog).getByLabelText('Choisir des images sur l’appareil'), photo())
+  expect(within(dialog).getByText('1 / 5')).toBeInTheDocument()
+  expect(images.files.size).toBe(0)
+
+  await user.click(within(dialog).getByRole('button', { name: 'Ajouter' }))
+  await within(dialog).findByRole('status')
+  const [definition] = await definitionRepository.getDefinitions(U)
+  expect(definition?.images.map((it) => it.origin)).toEqual(['UPLOAD'])
+  expect(images.files.size).toBe(1)
+})
+
+test('when the images cannot be sent, nothing is saved and the form stays', async () => {
+  const { user, dialog, definitionRepository, imageRepository } = await openNewDefinition()
+  ;(imageRepository as FakeImageRepository).failUploads = true
+  await user.upload(within(dialog).getByLabelText('Choisir des images sur l’appareil'), photo())
+  await user.click(within(dialog).getByRole('button', { name: 'Ajouter' }))
+
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent('Vérifie ta connexion')
+  expect(within(dialog).getByLabelText('Terme')).toHaveValue('Diode')
+  expect(await definitionRepository.getDefinitions(U)).toHaveLength(0)
+})
+
+test('once the limit of sent images is reached, only links can be added', async () => {
+  const half = MAX_UPLOADS_PER_USER / 2
+  const { user } = renderApp({
+    ...base,
+    path: '/chapters/chapter-1',
+    definitions: [
+      testDefinitionText({ images: Array.from({ length: half }, (_, i) => uploaded(i)) }),
+    ],
+    flashcards: [
+      testFlashcardText({ images: Array.from({ length: half }, (_, i) => uploaded(half + i)) }),
+    ],
+  })
+  await user.click(await screen.findByRole('button', { name: 'Nouvelle définition' }))
+  const dialog = screen.getByRole('dialog', { name: 'Nouvelle définition' })
+  expect(within(dialog).getByRole('button', { name: 'Ajouter depuis l’appareil' })).toBeDisabled()
+  expect(within(dialog).getByRole('button', { name: 'Ajouter par lien' })).toBeEnabled()
+  expect(within(dialog).getByText(/Limite de 30 images importées atteinte/)).toBeInTheDocument()
+})
+
+test('the images of a definition open in full screen', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/definitions/definition-1',
+    definitions: [testDefinitionText({ images: [uploaded(0), uploaded(1)] })],
+  })
+  await user.click(await screen.findByRole('button', { name: 'Agrandir l’image 2' }))
+  const viewer = screen.getByRole('dialog', { name: 'Image 2 sur 2' })
+  await user.click(within(viewer).getByRole('button', { name: 'Image précédente' }))
+  expect(screen.getByRole('dialog', { name: 'Image 1 sur 2' })).toBeInTheDocument()
+  await user.keyboard('{Escape}')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('removing a sent image deletes its file once the definition is saved', async () => {
+  const { user, definitionRepository, imageRepository } = renderApp({
+    ...base,
+    path: '/definitions/definition-1',
+    definitions: [testDefinitionText({ images: [uploaded(0)] })],
+  })
+  await user.click(await screen.findByRole('button', { name: 'Modifier' }))
+  await user.click(screen.getByRole('button', { name: 'Retirer l’image 1' }))
+  expect((imageRepository as FakeImageRepository).deleted).toEqual([])
+  await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+  expect(await screen.findByRole('button', { name: 'Modifier' })).toBeInTheDocument()
+  const [definition] = await definitionRepository.getDefinitions(U)
+  expect(definition?.images).toEqual([])
+  expect((imageRepository as FakeImageRepository).deleted).toEqual([uploaded(0).storagePath])
+})
+
+test('the question of a flashcard gets its images from the edit dialog', async () => {
+  const { user, flashcardRepository } = renderApp({
+    ...base,
+    path: '/flashcards/flashcard-1',
+    flashcards: [testFlashcardText()],
+  })
+  await user.click(await screen.findByRole('button', { name: 'Modifier' }))
+  const dialog = screen.getByRole('dialog', { name: 'Modifier la flashcard' })
+  await user.upload(within(dialog).getByLabelText('Choisir des images sur l’appareil'), photo())
+  await user.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
+
+  expect(await screen.findByRole('button', { name: 'Agrandir l’image 1' })).toBeInTheDocument()
+  const [flashcard] = await flashcardRepository.getFlashcards(U)
+  expect(flashcard?.images.map((it) => it.origin)).toEqual(['UPLOAD'])
+})

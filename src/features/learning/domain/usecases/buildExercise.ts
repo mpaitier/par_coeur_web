@@ -73,5 +73,6 @@ export function buildExercise(
     kind,
     parts,
     choices: kind === 'PLACE_WORDS' ? shuffled(answers, random) : [],
+    images: definition.images,
   }
 }

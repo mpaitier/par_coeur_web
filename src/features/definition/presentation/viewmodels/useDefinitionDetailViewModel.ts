@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAppContainer } from '../../../../core/di/AppContainer'
+import type { ImageInput } from '../../../image/domain/entities/ElementImage'
+import {
+  useImageEditing,
+  type SaveOutcome,
+} from '../../../image/presentation/viewmodels/useImageEditing'
 import type { Definition } from '../../domain/entities/Definition'
 import {
   DeleteDefinitionUseCase,
@@ -23,6 +28,7 @@ export function useDefinitionDetailViewModel(userId: string, definitionId: strin
     [definitionRepository, libraryEntryRepository],
   )
   const [definitions, setDefinitions] = useState<readonly Definition[] | null>(null)
+  const images = useImageEditing(userId)
 
   useEffect(
     () => definitionRepository.observeDefinitions(userId, setDefinitions),
@@ -37,9 +43,29 @@ export function useDefinitionDetailViewModel(userId: string, definitionId: strin
 
   return {
     state,
-    // false when the term or the content is blank
-    update: (term: string, content: string) =>
-      actions.update.execute(userId, definitionId, term, content),
+    uploadedImageCount: images.uploadedCount,
+    // Sends the new images, saves the definition, then deletes the files of
+    // the removed images. Nothing is saved when the images fail.
+    update: async (
+      term: string,
+      content: string,
+      inputs: readonly ImageInput[],
+    ): Promise<SaveOutcome> => {
+      if (term.trim() === '' || content.trim() === '') return { status: 'INVALID' }
+      const before = definitions?.find((it) => it.id === definitionId)?.images ?? []
+      const prepared = await images.prepare(before, inputs)
+      if (!prepared.ok) return { status: 'FAILED', error: prepared.error }
+      const saved = await actions.update.execute(
+        userId,
+        definitionId,
+        term,
+        content,
+        prepared.images,
+      )
+      if (!saved) return { status: 'INVALID' }
+      void images.release(before, prepared.images)
+      return { status: 'SAVED', label: term.trim() }
+    },
     delete: () => actions.delete.execute(userId, definitionId),
   }
 }

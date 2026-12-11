@@ -15,6 +15,7 @@ import panels from '../components/ExercisePanels.module.css'
 import { levelLabel } from '../components/levelLabels'
 import { SeriesRecap } from '../components/SeriesRecap'
 import { WordChoices } from '../components/WordChoices'
+import { ImageGallery } from '../../../image/presentation/components/ImageGallery'
 import { useExerciseViewModel } from '../viewmodels/useExerciseViewModel'
 import styles from './ExerciseScreen.module.css'
 
@@ -89,6 +90,7 @@ export function ExerciseScreen() {
           <h2 className={styles.level}>{levelLabel(exercise.targetLevel)}</h2>
           <p className={styles.instruction}>{INSTRUCTIONS[exercise.kind]}</p>
         </header>
+        <ImageGallery images={exercise.images} />
         <form
           className={styles.exercise}
           onSubmit={(event) => {

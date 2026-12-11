@@ -19,6 +19,7 @@ import { TopBar } from '../../../../shared/components/TopBar'
 import { VisibilityLabel } from '../../../../shared/components/VisibilityLabel'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { lastPracticeLabel } from '../../../learning/presentation/components/levelLabels'
+import { ImageGallery } from '../../../image/presentation/components/ImageGallery'
 import { lastReviewedAt, recentResults } from '../../domain/entities/Flashcard'
 import { BigFlashcard } from '../components/BigFlashcard'
 import { EditFlashcardDialog } from '../components/EditFlashcardDialog'
@@ -114,6 +115,8 @@ export function FlashcardDetailScreen() {
             ? 'Cliquer sur la carte pour la masquer'
             : 'Cliquer sur la carte pour afficher la réponse'}
         </p>
+        {/* The images of the question, under the card: the card itself is a button */}
+        <ImageGallery images={flashcard.images} />
         <section className={styles.detailHistory} aria-label="Historique">
           <FlashcardHistory results={recentResults(flashcard)} stretch />
           <span className={styles.meta}>{lastPracticeLabel(lastReviewedAt(flashcard))}</span>
@@ -133,9 +136,11 @@ export function FlashcardDetailScreen() {
         <EditFlashcardDialog
           question={flashcard.question}
           answer={flashcard.answer}
-          onConfirm={(question, answer) => {
-            setEditing(false)
-            void vm.update(question, answer)
+          imageEditing={{ original: flashcard.images, uploadedCount: vm.uploadedImageCount }}
+          onConfirm={async (question, answer, images) => {
+            const outcome = await vm.update(question, answer, images ?? [])
+            if (outcome.status === 'SAVED') setEditing(false)
+            return outcome
           }}
           onDismiss={() => setEditing(false)}
         />

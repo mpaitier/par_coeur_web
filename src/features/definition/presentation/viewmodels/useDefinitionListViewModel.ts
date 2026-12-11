@@ -20,6 +20,11 @@ import {
   AddDefinitionUseCase,
   definitionsOfChapter,
 } from '../../domain/usecases/DefinitionUseCases'
+import type { ImageInput } from '../../../image/domain/entities/ElementImage'
+import {
+  useImageEditing,
+  type SaveOutcome,
+} from '../../../image/presentation/viewmodels/useImageEditing'
 
 export type DefinitionListUiState =
   | { readonly status: 'LOADING' }
@@ -59,6 +64,7 @@ export function useDefinitionListViewModel(userId: string, chapterId: string) {
   const [definitions, setDefinitions] = useState<readonly Definition[] | null>(null)
   const [flashcards, setFlashcards] = useState<readonly Flashcard[] | null>(null)
   const [flashcardSort, setFlashcardSort] = useState(() => settingsRepository.getFlashcardSort())
+  const images = useImageEditing(userId)
 
   useEffect(() => actions.observeCourses.execute(userId, setCourses), [actions, userId])
   useEffect(
@@ -103,10 +109,45 @@ export function useDefinitionListViewModel(userId: string, chapterId: string) {
       setFlashcardSort(next)
       settingsRepository.setFlashcardSort(next)
     },
-    // Resolves with the saved term, to show it under the form
-    addDefinition: async (term: string, content: string): Promise<string | null> =>
-      (await actions.addDefinition.execute(userId, chapterId, term, content))?.term ?? null,
-    addFlashcard: async (question: string, answer: string): Promise<string | null> =>
-      (await actions.addFlashcard.execute(userId, chapterId, question, answer))?.question ?? null,
+    uploadedImageCount: images.uploadedCount,
+    // Sends the picked images, then saves the definition. The outcome gives
+    // the saved term, to show it under the form.
+    addDefinition: async (
+      term: string,
+      content: string,
+      inputs: readonly ImageInput[],
+    ): Promise<SaveOutcome> => {
+      if (term.trim() === '' || content.trim() === '') return { status: 'INVALID' }
+      const prepared = await images.prepare([], inputs)
+      if (!prepared.ok) return { status: 'FAILED', error: prepared.error }
+      const added = await actions.addDefinition.execute(
+        userId,
+        chapterId,
+        term,
+        content,
+        '',
+        prepared.images,
+      )
+      return added ? { status: 'SAVED', label: added.term } : { status: 'INVALID' }
+    },
+    // Same for a flashcard, whose images go with the question
+    addFlashcard: async (
+      question: string,
+      answer: string,
+      inputs: readonly ImageInput[],
+    ): Promise<SaveOutcome> => {
+      if (question.trim() === '' || answer.trim() === '') return { status: 'INVALID' }
+      const prepared = await images.prepare([], inputs)
+      if (!prepared.ok) return { status: 'FAILED', error: prepared.error }
+      const added = await actions.addFlashcard.execute(
+        userId,
+        chapterId,
+        question,
+        answer,
+        '',
+        prepared.images,
+      )
+      return added ? { status: 'SAVED', label: added.question } : { status: 'INVALID' }
+    },
   }
 }

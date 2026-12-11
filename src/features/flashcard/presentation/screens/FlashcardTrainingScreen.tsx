@@ -10,6 +10,7 @@ import type { FlashcardResult } from '../../domain/entities/Flashcard'
 import { BigFlashcard, type SwipeDirection } from '../components/BigFlashcard'
 import { EditFlashcardDialog } from '../components/EditFlashcardDialog'
 import { RESULT_COLORS, RESULT_LABELS } from '../components/resultLabels'
+import { ImageGallery } from '../../../image/presentation/components/ImageGallery'
 import { ResultBadge } from '../components/ResultMark'
 import { useFlashcardTrainingViewModel } from '../viewmodels/useFlashcardTrainingViewModel'
 import styles from './FlashcardScreens.module.css'
@@ -152,6 +153,7 @@ export function FlashcardTrainingScreen() {
             <>
               <span className={styles.side}>Question</span>
               <p className={styles.cardText}>{flashcard.question}</p>
+              <ImageGallery images={flashcard.images} small />
               <textarea
                 className={styles.answerField}
                 aria-label="Ma réponse"
@@ -209,8 +211,10 @@ export function FlashcardTrainingScreen() {
           question={flashcard.question}
           answer={flashcard.answer}
           onConfirm={(question, answer) => {
+            // Only the texts: the images are kept
             setEditing(false)
             vm.editFlashcard(question, answer)
+            return Promise.resolve({ status: 'SAVED', label: question })
           }}
           onDismiss={() => setEditing(false)}
         />

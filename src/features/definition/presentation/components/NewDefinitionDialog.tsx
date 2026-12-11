@@ -1,31 +1,54 @@
 import { useRef, useState } from 'react'
 import { Button } from '../../../../shared/components/Button'
 import { Dialog } from '../../../../shared/components/Dialog'
+import type { ImageError, ImageInput } from '../../../image/domain/entities/ElementImage'
+import { ImageEditor } from '../../../image/presentation/components/ImageEditor'
+import { imageErrorMessage } from '../../../image/presentation/components/imageLabels'
+import type { SaveOutcome } from '../../../image/presentation/viewmodels/useImageEditing'
 import styles from './NewDefinitionDialog.module.css'
 import { DefinitionFields } from './DefinitionFields'
 
 interface NewDefinitionDialogProps {
-  // Resolves with the saved term, null when nothing was saved
-  readonly onAdd: (term: string, content: string) => Promise<string | null>
+  readonly onAdd: (
+    term: string,
+    content: string,
+    images: readonly ImageInput[],
+  ) => Promise<SaveOutcome>
+  // Images the user already sent from the device, for the limit
+  readonly uploadedImageCount: number
   readonly onDismiss: () => void
 }
 
 // Adds definitions one after the other: after each one the fields are emptied
-// and "« Diode » ajoutée" is shown, like "En ajouter une autre ?" on Android
-export function NewDefinitionDialog({ onAdd, onDismiss }: NewDefinitionDialogProps) {
+// and "« Diode » ajoutée" is shown, like "En ajouter une autre ?" on Android.
+// The picked images are only sent when the definition is added.
+export function NewDefinitionDialog({
+  onAdd,
+  uploadedImageCount,
+  onDismiss,
+}: NewDefinitionDialogProps) {
   const [term, setTerm] = useState('')
   const [content, setContent] = useState('')
+  const [images, setImages] = useState<readonly ImageInput[]>([])
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<ImageError | null>(null)
   const [added, setAdded] = useState<string | null>(null)
   const form = useRef<HTMLFormElement>(null)
-  const canAdd = term.trim() !== '' && content.trim() !== ''
+  const canAdd = !saving && term.trim() !== '' && content.trim() !== ''
+  const sending = saving && images.some((it) => it.kind === 'file')
 
   const add = async () => {
     if (!canAdd) return
-    const saved = await onAdd(term, content)
-    if (saved === null) return
-    setAdded(saved)
+    setSaving(true)
+    setError(null)
+    const outcome = await onAdd(term, content, images)
+    setSaving(false)
+    if (outcome.status === 'FAILED') setError(outcome.error)
+    if (outcome.status !== 'SAVED') return
+    setAdded(outcome.label)
     setTerm('')
     setContent('')
+    setImages([])
     form.current?.querySelector('input')?.focus()
   }
 
@@ -39,7 +62,7 @@ export function NewDefinitionDialog({ onAdd, onDismiss }: NewDefinitionDialogPro
             {added ? 'Terminer' : 'Annuler'}
           </Button>
           <Button variant="text" disabled={!canAdd} onClick={() => void add()}>
-            Ajouter
+            {sending ? 'Envoi des images…' : 'Ajouter'}
           </Button>
         </>
       }
@@ -61,7 +84,21 @@ export function NewDefinitionDialog({ onAdd, onDismiss }: NewDefinitionDialogPro
           }}
           onContentChange={setContent}
         />
+        <ImageEditor
+          images={images}
+          onChange={(value) => {
+            setImages(value)
+            setError(null)
+          }}
+          uploadedCount={uploadedImageCount}
+          disabled={saving}
+        />
       </form>
+      {error && (
+        <p className={styles.error} role="alert">
+          {imageErrorMessage(error)}
+        </p>
+      )}
       {added && (
         <p className={styles.added} role="status">
           « {added} » ajoutée. En ajouter une autre ?
