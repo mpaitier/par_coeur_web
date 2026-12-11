@@ -144,6 +144,29 @@ test('an exercise creates the progress, then adds to its history', async () => {
   ])
 })
 
+describe('markdown', () => {
+  const markdown =
+    'La **mitochondrie** produit l’_énergie_ de la cellule :\n- respiration\n- [ ] fermentation'
+  const plain = 'La mitochondrie produit l’énergie de la cellule :\n\nrespiration\nfermentation'
+
+  test('the blanks are made in the plain text', () => {
+    const exercise = buildExercise(
+      definition({ content: markdown, level: 'LEVEL_1_MANY_BLANKS' }),
+      noShuffle,
+    )
+    const rebuilt = exercise.parts
+      .map((part) => (part.type === 'TEXT' ? part.text : part.answer))
+      .join('')
+    expect(rebuilt).toBe(plain)
+    expect(exercise.content).toBe(markdown)
+  })
+
+  test('a blank page is compared without the markdown on both sides', () => {
+    expect(isExact(checkBlankPage(markdown, plain))).toBe(true)
+    expect(isExact(checkBlankPage(markdown, markdown))).toBe(true)
+  })
+})
+
 describe('PickExerciseDefinitionsUseCase', () => {
   const definitions = [
     definition({ id: 'new' }),

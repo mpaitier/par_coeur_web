@@ -63,6 +63,10 @@
   overflow-wrap: anywhere;
 }
 
+.cardMarkdown {
+  font-size: 1.25rem;
+}
+
 .hint {
   margin: -8px 0 0;
   color: var(--on-surface-variant);

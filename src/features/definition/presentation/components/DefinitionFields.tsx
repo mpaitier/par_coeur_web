@@ -1,4 +1,4 @@
-import { TextArea } from '../../../../shared/components/TextArea'
+import { MarkdownTextArea } from '../../../../shared/components/markdown/MarkdownTextArea'
 import { TextField } from '../../../../shared/components/TextField'
 
 interface DefinitionFieldsProps {
@@ -8,7 +8,8 @@ interface DefinitionFieldsProps {
   readonly onContentChange: (content: string) => void
 }
 
-// Term and content of a definition, for the creation and the edition
+// Term and content of a definition, for the creation and the edition. The
+// content is written in Markdown.
 export function DefinitionFields({
   term,
   content,
@@ -18,7 +19,7 @@ export function DefinitionFields({
   return (
     <>
       <TextField label="Terme" value={term} onChange={onTermChange} />
-      <TextArea label="Définition" value={content} onChange={onContentChange} />
+      <MarkdownTextArea label="Définition" value={content} onChange={onContentChange} />
     </>
   )
 }

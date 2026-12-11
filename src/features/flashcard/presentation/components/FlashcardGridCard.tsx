@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { flashcardPath } from '../../../../navigation/routes'
 import { IconButton } from '../../../../shared/components/IconButton'
+import { MarkdownText } from '../../../../shared/components/markdown/MarkdownText'
 import { VisibilityLabel } from '../../../../shared/components/VisibilityLabel'
 import { lastReviewedAt, recentResults, type Flashcard } from '../../domain/entities/Flashcard'
 import styles from './FlashcardGridCard.module.css'
@@ -39,8 +40,9 @@ export function FlashcardGridCard({ flashcard }: { readonly flashcard: Flashcard
           </div>
         </div>
         <div className={`${styles.face} ${styles.back}`} aria-hidden={!flipped} inert={!flipped}>
+          {/* Inside the link: the links of the answer only show their text */}
           <Link to={flashcardPath(flashcard.id)} className={`${styles.text} ${styles.answer}`}>
-            {flashcard.answer}
+            <MarkdownText markdown={flashcard.answer} links={false} />
           </Link>
           {flip('Revenir à la question')}
         </div>

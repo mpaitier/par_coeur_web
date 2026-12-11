@@ -23,11 +23,6 @@
   outline-offset: 2px;
 }
 
-.text {
-  display: block;
-  white-space: pre-wrap;
-}
-
 .blurred {
   filter: blur(8px);
   user-select: none;
