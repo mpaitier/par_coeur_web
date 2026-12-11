@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { flashcardTrainingPath, Routes, type ExerciseState } from '../../../../navigation/routes'
 import { Button } from '../../../../shared/components/Button'
+import { MarkdownText } from '../../../../shared/components/markdown/MarkdownText'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { shuffled } from '../../../learning/domain/usecases/random'
@@ -164,7 +165,7 @@ export function FlashcardTrainingScreen() {
           back={
             <>
               <span className={styles.side}>Réponse</span>
-              <p className={styles.cardText}>{flashcard.answer}</p>
+              <MarkdownText markdown={flashcard.answer} className={styles.cardMarkdown} />
               <p className={styles.mine}>
                 Ma réponse : {vm.answer.trim() === '' ? '—' : vm.answer}
               </p>

@@ -14,6 +14,7 @@ import {
 import { Button } from '../../../../shared/components/Button'
 import { IconButton } from '../../../../shared/components/IconButton'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
+import { MarkdownText } from '../../../../shared/components/markdown/MarkdownText'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { VisibilityLabel } from '../../../../shared/components/VisibilityLabel'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
@@ -91,7 +92,12 @@ export function FlashcardDetailScreen() {
               back={
                 <>
                   <span className={styles.side}>Réponse</span>
-                  <p className={styles.cardText}>{flashcard.answer}</p>
+                  {/* Inside the card button: the links only show their text */}
+                  <MarkdownText
+                    markdown={flashcard.answer}
+                    className={styles.cardMarkdown}
+                    links={false}
+                  />
                 </>
               }
             />

@@ -116,6 +116,12 @@ test('only the exact text is right on its own', () => {
   expect(isExactAnswer('Le volt', 'le volt')).toBe(false)
 })
 
+test('the markdown of an answer does not count, its text still must be exact', () => {
+  expect(isExactAnswer('Le **volt**', 'Le volt')).toBe(true)
+  expect(isExactAnswer('- ATP\n- ADP', 'ATP\nADP')).toBe(true)
+  expect(isExactAnswer('**Volt**', 'volt')).toBe(false)
+})
+
 test('an unknown result is left out of the history', () => {
   expect(
     flashcardProgressMapping.read('f', {

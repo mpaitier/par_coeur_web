@@ -1,3 +1,4 @@
+import { markdownToPlainText } from '../../../../core/markdown/markdown'
 import type { ChapterRepository } from '../../../chapter/domain/repositories/ChapterRepository'
 import type { LibraryEntryRepository } from '../../../library/domain/repositories/LibraryEntryRepository'
 import { shuffled, type RandomSource } from '../../../learning/domain/usecases/random'
@@ -49,10 +50,11 @@ export function sortFlashcards(flashcards: readonly Flashcard[], sort: Flashcard
 }
 
 // An answer is right on its own only when it is exactly the expected text.
-// Spaces and line breaks around it do not count. Anything else is judged by
-// the user: a typo can still mean the answer was known.
+// Spaces and line breaks around it do not count, nor does the Markdown of the
+// expected answer: it is compared without its formatting. Anything else is
+// judged by the user: a typo can still mean the answer was known.
 export const isExactAnswer = (expected: string, given: string): boolean =>
-  given.trim() === expected.trim()
+  markdownToPlainText(given).trim() === markdownToPlainText(expected).trim()
 
 // A new flashcard is public by default: in the library right away when its
 // chapter is. null when the question or the answer is blank. clock gives the
