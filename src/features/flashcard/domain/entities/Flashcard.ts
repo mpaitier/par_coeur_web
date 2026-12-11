@@ -16,6 +16,8 @@ export type FlashcardStatus = (typeof FLASHCARD_STATUSES)[number]
 // A question on one side, its answer on the other. reviews is the history of
 // the user, oldest first. Like a definition, isPublic is the choice made on
 // the flashcard and isShared tells whether it is really in the library.
+// createdAt is the creation time in epoch milliseconds, 0 for the flashcards
+// created before it was recorded.
 export interface Flashcard {
   readonly id: string
   readonly chapterId: string
@@ -26,6 +28,7 @@ export interface Flashcard {
   readonly isShared: boolean
   // Id of the library item it was copied from; empty when the user created it
   readonly sourceId: string
+  readonly createdAt: number
 }
 
 // Number of results on the history arrow

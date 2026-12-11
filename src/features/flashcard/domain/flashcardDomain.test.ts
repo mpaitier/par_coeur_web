@@ -71,8 +71,15 @@ test('add, update, review and delete a flashcard', async () => {
     flashcardRepository,
     chapterRepository,
     () => 'f',
+    () => 5,
   ).execute(U, 'chapter-1', ' Unité ? ', ' Le volt ')
-  expect(added).toMatchObject({ question: 'Unité ?', answer: 'Le volt', isShared: true })
+  expect(added).toMatchObject({
+    question: 'Unité ?',
+    answer: 'Le volt',
+    isShared: true,
+    createdAt: 5,
+  })
+  expect((await stores.flashcards.getAll(U))[0]?.createdAt).toBe(5)
   expect(await stores.flashcardProgress.getAll(U)).toEqual([])
 
   expect(await new UpdateFlashcardUseCase(flashcardRepository).execute(U, 'f', 'Q', ' ')).toBe(

@@ -24,20 +24,24 @@ export const isExactAnswer = (expected: string, given: string): boolean =>
   given.trim() === expected.trim()
 
 // A new flashcard is public by default: in the library right away when its
-// chapter is. null when the question or the answer is blank.
+// chapter is. null when the question or the answer is blank. clock gives the
+// creation time, used to sort by the most recently added.
 export class AddFlashcardUseCase {
   readonly #repository: FlashcardRepository
   readonly #chapterRepository: ChapterRepository
   readonly #newId: () => string
+  readonly #clock: () => number
 
   constructor(
     repository: FlashcardRepository,
     chapterRepository: ChapterRepository,
     newId: () => string = () => crypto.randomUUID(),
+    clock: () => number = Date.now,
   ) {
     this.#repository = repository
     this.#chapterRepository = chapterRepository
     this.#newId = newId
+    this.#clock = clock
   }
 
   async execute(
@@ -60,6 +64,7 @@ export class AddFlashcardUseCase {
       isPublic: true,
       isShared: chapters.find((it) => it.id === chapterId)?.isShared === true,
       sourceId,
+      createdAt: this.#clock(),
     }
     await this.#repository.addFlashcard(userId, flashcard)
     return flashcard

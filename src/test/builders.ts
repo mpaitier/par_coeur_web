@@ -85,6 +85,7 @@ export const testFlashcardText = (overrides: Partial<FlashcardText> = {}): Flash
   isPublic: true,
   isShared: false,
   sourceId: '',
+  createdAt: 0,
   ...overrides,
 })
 
