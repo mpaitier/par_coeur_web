@@ -59,6 +59,16 @@
   font-weight: 500;
 }
 
+.trailing {
+  display: flex;
+  margin-left: auto;
+  padding-left: 12px;
+}
+
+.item[aria-checked='true'] .trailing svg {
+  color: inherit;
+}
+
 .item svg {
   flex-shrink: 0;
   color: var(--on-surface-variant);

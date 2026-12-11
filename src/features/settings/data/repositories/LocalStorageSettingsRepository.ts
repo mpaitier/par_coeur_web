@@ -3,6 +3,11 @@ import {
   type FabId,
   type FabPosition,
 } from '../../domain/entities/FabPosition'
+import {
+  DEFAULT_FLASHCARD_SORT,
+  FLASHCARD_SORT_ORDERS,
+  type FlashcardSort,
+} from '../../../flashcard/domain/entities/FlashcardSort'
 import { THEME_MODES, type ThemeMode } from '../../domain/entities/ThemeMode'
 import type { SettingsRepository } from '../../domain/repositories/SettingsRepository'
 
@@ -12,6 +17,8 @@ const THEME_KEY = 'theme_mode'
 // {"add":{"side":"LEFT","bottom":120},"exercise":{...}}. The site only: the
 // app has no floating buttons to move.
 const FAB_POSITIONS_KEY = 'fab_positions'
+// Stored as JSON, like FlashcardSortModel.kt: {"order":"CREATION","ascending":false}
+const FLASHCARD_SORT_KEY = 'flashcard_sort'
 
 export class LocalStorageSettingsRepository implements SettingsRepository {
   readonly #storage: Storage
@@ -53,6 +60,29 @@ export class LocalStorageSettingsRepository implements SettingsRepository {
       this.#storage.setItem(FAB_POSITIONS_KEY, JSON.stringify(positions))
     } catch {
       // The button then goes back to its place when the page is reloaded
+    }
+  }
+
+  getFlashcardSort(): FlashcardSort {
+    try {
+      const stored: unknown = JSON.parse(this.#storage.getItem(FLASHCARD_SORT_KEY) ?? 'null')
+      if (typeof stored !== 'object' || stored === null) return DEFAULT_FLASHCARD_SORT
+      const { order, ascending } = stored as Record<string, unknown>
+      const known = FLASHCARD_SORT_ORDERS.find((it) => it === order)
+      // An unknown order is read as the default sort
+      return known && typeof ascending === 'boolean'
+        ? { order: known, ascending }
+        : DEFAULT_FLASHCARD_SORT
+    } catch {
+      return DEFAULT_FLASHCARD_SORT
+    }
+  }
+
+  setFlashcardSort(sort: FlashcardSort): void {
+    try {
+      this.#storage.setItem(FLASHCARD_SORT_KEY, JSON.stringify(sort))
+    } catch {
+      // The choice then only lasts until the page is closed
     }
   }
 

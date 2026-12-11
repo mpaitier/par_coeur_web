@@ -10,6 +10,12 @@ export interface MenuAction {
   readonly selected?: boolean
   // Shown before the label
   readonly icon?: IconName
+  // Shown after the label (the direction of a sort), read by screen readers
+  // as trailingLabel
+  readonly trailingIcon?: IconName
+  readonly trailingLabel?: string
+  // The menu stays open after this action (flipping a sort shows its new arrow)
+  readonly keepOpen?: boolean
 }
 
 interface ActionsMenuProps {
@@ -59,14 +65,22 @@ export function ActionsMenu({ actions, label, icon = 'more' }: ActionsMenuProps)
                 type="button"
                 role={action.selected === undefined ? 'menuitem' : 'menuitemradio'}
                 aria-checked={action.selected}
+                aria-label={
+                  action.trailingLabel ? `${action.label}, ${action.trailingLabel}` : undefined
+                }
                 className={styles.item}
                 onClick={() => {
-                  setOpen(false)
+                  if (!action.keepOpen) setOpen(false)
                   action.onSelect()
                 }}
               >
                 {action.icon && <Icon name={action.icon} size={20} />}
                 {action.label}
+                {action.trailingIcon && (
+                  <span className={styles.trailing}>
+                    <Icon name={action.trailingIcon} size={20} />
+                  </span>
+                )}
               </button>
             </li>
           ))}

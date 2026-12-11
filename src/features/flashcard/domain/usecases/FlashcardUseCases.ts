@@ -3,6 +3,7 @@ import type { LibraryEntryRepository } from '../../../library/domain/repositorie
 import { shuffled, type RandomSource } from '../../../learning/domain/usecases/random'
 import { statusOf, type Flashcard, type FlashcardResult } from '../entities/Flashcard'
 import type { FlashcardFilter } from '../entities/FlashcardFilter'
+import type { FlashcardSort } from '../entities/FlashcardSort'
 import type { FlashcardRepository } from '../repositories/FlashcardRepository'
 
 const collator = new Intl.Collator('fr')
@@ -15,6 +16,36 @@ export function flashcardsOfChapter(
   return flashcards
     .filter((it) => it.chapterId === chapterId)
     .sort((a, b) => collator.compare(a.question, b.question))
+}
+
+const RESULT_RANK = { WRONG: 0, ALMOST: 1, RIGHT: 2 } as const
+
+// Orders the flashcards of a chapter, like SortFlashcardsUseCase.kt. Ties are
+// broken by question, A to Z, so the result is stable (flashcards created
+// before the creation time was recorded all have 0).
+export function sortFlashcards(flashcards: readonly Flashcard[], sort: FlashcardSort): Flashcard[] {
+  const direction = sort.ascending ? 1 : -1
+  const byQuestion = (a: Flashcard, b: Flashcard) => collator.compare(a.question, b.question)
+  switch (sort.order) {
+    case 'QUESTION':
+      return [...flashcards].sort((a, b) => direction * byQuestion(a, b))
+    case 'CREATION':
+      return [...flashcards].sort(
+        (a, b) => direction * (a.createdAt - b.createdAt) || byQuestion(a, b),
+      )
+    case 'LAST_RESULT': {
+      const rank = (flashcard: Flashcard): number => {
+        const status = statusOf(flashcard)
+        return status === 'NEW' ? 0 : RESULT_RANK[status]
+      }
+      const reviewed = flashcards.filter((it) => statusOf(it) !== 'NEW')
+      const neverReviewed = flashcards.filter((it) => statusOf(it) === 'NEW')
+      return [
+        ...reviewed.sort((a, b) => direction * (rank(a) - rank(b)) || byQuestion(a, b)),
+        ...neverReviewed.sort(byQuestion),
+      ]
+    }
+  }
 }
 
 // An answer is right on its own only when it is exactly the expected text.

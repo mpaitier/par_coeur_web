@@ -13,6 +13,7 @@ import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { chapterTitle } from '../../../chapter/domain/usecases/ChapterOrder'
 import { FlashcardGridCard } from '../../../flashcard/presentation/components/FlashcardGridCard'
+import { FlashcardSortMenu } from '../../../flashcard/presentation/components/FlashcardSortMenu'
 import { NewFlashcardDialog } from '../../../flashcard/presentation/components/NewFlashcardDialog'
 import { ExerciseDialog } from '../../../learning/presentation/components/ExerciseDialog'
 import { DefinitionCard } from '../components/DefinitionCard'
@@ -48,6 +49,13 @@ export function DefinitionListScreen() {
         title={chapterTitle(state.chapter, state.number)}
         backTo={coursePath(state.course.id)}
         accentColor={toHexColor(state.course.color)}
+        actions={
+          // Sorting is offered on the flashcards tab, once there is something to sort
+          tab === 'flashcards' &&
+          state.flashcards.length > 1 && (
+            <FlashcardSortMenu sort={state.flashcardSort} onSelect={vm.selectFlashcardSort} />
+          )
+        }
       />
       <div className={styles.tabs} role="tablist" aria-label="Contenu du chapitre">
         {(['definitions', 'flashcards'] as const).map((value) => (
