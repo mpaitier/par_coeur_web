@@ -12,6 +12,7 @@ import type { FlashcardRepository } from '../../features/flashcard/domain/reposi
 import type { ImageRepository } from '../../features/image/domain/repositories/ImageRepository'
 import type { LibraryEntryRepository } from '../../features/library/domain/repositories/LibraryEntryRepository'
 import type { LibraryRepository } from '../../features/library/domain/repositories/LibraryRepository'
+import type { TermsRepository } from '../../features/moderation/domain/repositories/TermsRepository'
 import type { SettingsRepository } from '../../features/settings/domain/repositories/SettingsRepository'
 import type { LastPlaceRepository } from '../../features/year/domain/repositories/LastPlaceRepository'
 import type { YearRepository } from '../../features/year/domain/repositories/YearRepository'
@@ -23,6 +24,8 @@ export interface AppContainer {
   readonly authRepository: AuthRepository
   readonly profileRepository: ProfileRepository
   readonly schoolRepository: SchoolRepository
+  // Version of the terms of use accepted, a field of the profile document
+  readonly termsRepository: TermsRepository
   readonly userDataRepository: UserDataRepository
   readonly yearRepository: YearRepository
   readonly courseRepository: CourseRepository

@@ -3,12 +3,16 @@
   max-width: 720px;
   margin: 0 auto;
   padding: 0 16px;
+  overflow-x: auto;
   border-bottom: 1px solid var(--outline-variant);
+  scrollbar-width: none;
 }
 
+/* On a narrow phone the four tabs scroll sideways instead of breaking */
 .tab {
-  flex: 1;
+  flex: 1 0 auto;
   padding: 12px 8px;
+  white-space: nowrap;
   border: none;
   border-bottom: 3px solid transparent;
   background: transparent;

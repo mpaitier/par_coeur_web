@@ -6,6 +6,8 @@ export const Routes = {
   signIn: '/sign-in',
   signUp: '/sign-up',
   profileSetup: '/profile-setup',
+  // Terms of use to accept, before the profile step and the site
+  termsAcceptance: '/terms-acceptance',
   // Courses of a period, or of no year
   coursesOfPeriod: '/years/:yearId/:period',
   unplacedCourses: '/unplaced',
@@ -14,6 +16,8 @@ export const Routes = {
   courseDeadlines: '/courses/:courseId/deadlines',
   calendar: '/calendar',
   settings: '/settings',
+  // Terms of use already accepted, opened from the settings
+  terms: '/terms',
   library: '/library',
   // A chapter and its definitions
   chapter: '/chapters/:chapterId',
@@ -24,6 +28,9 @@ export const Routes = {
   // A round of flashcards, same parameters
   flashcardTraining: '/flashcard-training',
 } as const
+
+// The settings tab with the terms of use and the privacy policy
+export const privacyTabPath = `${Routes.settings}?tab=privacy`
 
 export const coursesPath = (place: YearPlace): string =>
   place.yearId === ''

@@ -27,6 +27,7 @@ import { FirebaseImageRepository } from '../../features/image/data/repositories/
 import { libraryEntryMapping } from '../../features/library/data/models/LibraryEntryModel'
 import { FirestoreLibraryRepository } from '../../features/library/data/repositories/FirestoreLibraryRepository'
 import { LibraryEntryRepositoryImpl } from '../../features/library/data/repositories/LibraryEntryRepositoryImpl'
+import { FirestoreTermsRepository } from '../../features/moderation/data/repositories/FirestoreTermsRepository'
 import { LocalStorageSettingsRepository } from '../../features/settings/data/repositories/LocalStorageSettingsRepository'
 import { yearMapping } from '../../features/year/data/models/YearModel'
 import { LocalStorageLastPlaceRepository } from '../../features/year/data/repositories/LocalStorageLastPlaceRepository'
@@ -65,6 +66,7 @@ export function createFirebaseContainer(): AppContainer {
         collection(firestore, USERNAMES),
       ),
     ),
+    termsRepository: new FirestoreTermsRepository(collection(firestore, USERS)),
     schoolRepository: new SchoolRepositoryImpl(
       new FirestoreSchoolDataSource(collection(firestore, SCHOOLS)),
     ),
