@@ -55,6 +55,7 @@ export function buildLibraryEntries(
       school: profile.school,
       promo: profile.promo,
       author: profile.username,
+      ownerId: '',
       level: year?.level ?? null,
       naming: year?.naming ?? 'DEGREE',
       periodType: year?.periodType ?? null,

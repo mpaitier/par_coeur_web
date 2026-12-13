@@ -2,12 +2,19 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 12px 8px 4px 16px;
+  padding: 4px 8px 4px 16px;
   border-radius: var(--radius-medium);
   background: var(--surface-container-low);
 }
 
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .type {
+  flex: 1;
   margin: 0;
   color: var(--rose);
   font-size: 0.75rem;

@@ -32,7 +32,7 @@ export class FakeLibraryRepository implements LibraryRepository {
     return this.#answer(() =>
       this.#data.entries
         .filter((it) => it.ownerId !== userId)
-        .map((it) => it.entry)
+        .map((it) => ({ ...it.entry, ownerId: it.ownerId }))
         .filter((entry) => tokens.every((token) => entry.keywords.includes(token))),
     )
   }

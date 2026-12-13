@@ -33,6 +33,12 @@ import { FakeLibraryRepository, type SharedData } from './FakeLibraryRepository'
 import { FakeUserDataRepository } from './FakeUserDataRepository'
 import { FakeImageRepository } from './FakeImageRepository'
 import { FakeSchoolRepository } from './FakeSchoolRepository'
+import { FakeTermsRepository } from './FakeTermsRepository'
+import { BlockRepositoryImpl } from '../features/moderation/data/repositories/BlockRepositoryImpl'
+import type { BlockedUser } from '../features/moderation/domain/entities/BlockedUser'
+import { ReportRepositoryImpl } from '../features/moderation/data/repositories/ReportRepositoryImpl'
+import type { Report } from '../features/moderation/domain/entities/Report'
+import { TERMS_VERSION } from '../features/moderation/domain/entities/TermsOfUse'
 
 // Every test user has the id user-1 (see testUser)
 export const TEST_USER_ID = 'user-1'
@@ -48,6 +54,7 @@ export interface TestData {
   readonly flashcardProgress?: FlashcardProgress[]
   readonly deadlines?: Deadline[]
   readonly library?: LibraryEntry[]
+  readonly blocks?: BlockedUser[]
   // What other users shared
   readonly shared?: SharedData
 }
@@ -66,6 +73,8 @@ export function createTestRepositories(data: TestData = {}) {
     flashcardProgress: memory(data.flashcardProgress),
     deadlines: memory(data.deadlines),
     library: memory(data.library),
+    reports: memory<Report>(),
+    blocks: memory(data.blocks),
   }
   return {
     stores,
@@ -79,6 +88,8 @@ export function createTestRepositories(data: TestData = {}) {
     libraryEntryRepository: new LibraryEntryRepositoryImpl(stores.library),
     userDataRepository: new FakeUserDataRepository(Object.values(stores)),
     libraryRepository: new FakeLibraryRepository(data.shared),
+    reportRepository: new ReportRepositoryImpl(stores.reports),
+    blockRepository: new BlockRepositoryImpl(stores.blocks),
     lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
     recentColorRepository: new LocalStorageRecentColorRepository(localStorage),
     settingsRepository: new LocalStorageSettingsRepository(localStorage),
@@ -93,6 +104,9 @@ interface RenderAppOptions extends TestData {
   readonly schools?: string[]
   // The server never says whether the profile step is needed (offline)
   readonly setupUnknown?: boolean
+  // Version of the terms of use every user accepted: below TERMS_VERSION,
+  // the terms show first
+  readonly termsVersion?: number
 }
 
 // Renders the whole app at the given address. The repositories are the real
@@ -103,6 +117,7 @@ export function renderApp({
   username = 'Marie',
   schools = [],
   setupUnknown = false,
+  termsVersion = TERMS_VERSION,
   ...data
 }: RenderAppOptions = {}) {
   window.history.replaceState(null, '', path)
@@ -111,11 +126,14 @@ export function renderApp({
   profileRepository.unknownSetup = setupUnknown
   if (username !== '') profileRepository.setProfile(TEST_USER_ID, { username })
   const schoolRepository = new FakeSchoolRepository(schools)
+  const termsRepository = new FakeTermsRepository(termsVersion)
+  termsRepository.unknown = setupUnknown
   const { stores, ...repositories } = createTestRepositories(data)
   const container: AppContainer = {
     authRepository,
     profileRepository,
     schoolRepository,
+    termsRepository,
     ...repositories,
   }
   const events = userEvent.setup()
@@ -125,6 +143,7 @@ export function renderApp({
     authRepository,
     profileRepository,
     schoolRepository,
+    termsRepository,
     stores,
     user: events,
   }

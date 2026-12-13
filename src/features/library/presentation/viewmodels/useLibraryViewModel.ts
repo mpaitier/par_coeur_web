@@ -9,6 +9,13 @@ import {
 import type { Course } from '../../../course/domain/entities/Course'
 import type { Definition } from '../../../definition/domain/entities/Definition'
 import type { Flashcard } from '../../../flashcard/domain/entities/Flashcard'
+import type { BlockedUser } from '../../../moderation/domain/entities/BlockedUser'
+import type { ReportReason, ReportTarget } from '../../../moderation/domain/entities/Report'
+import {
+  BlockAuthorUseCase,
+  ObserveBlockedUsersUseCase,
+} from '../../../moderation/domain/usecases/BlockUseCases'
+import { ReportLibraryEntryUseCase } from '../../../moderation/domain/usecases/ReportUseCases'
 import type { StudyYear, YearPlace } from '../../../year/domain/entities/StudyYear'
 import type { YearChanges } from '../../../year/domain/repositories/YearRepository'
 import { AddYearUseCase } from '../../../year/domain/usecases/YearUseCases'
@@ -29,10 +36,15 @@ export interface CopyTarget {
   readonly chapters: readonly Chapter[]
 }
 
-// Result of the last copy, shown under the search field: the name of the
-// course or chapter it went into, empty for a whole course
-export type CopyMessage =
-  { readonly kind: 'COPIED'; readonly target: string } | { readonly kind: 'FAILED' }
+// Result of the last copy, report or block, shown under the search field.
+// target is the name of the course or chapter a copy went into, empty for a
+// whole course.
+export type LibraryMessage =
+  | { readonly kind: 'COPIED'; readonly target: string }
+  | { readonly kind: 'COPY_FAILED' }
+  | { readonly kind: 'REPORTED' }
+  | { readonly kind: 'REPORT_FAILED' }
+  | { readonly kind: 'BLOCKED'; readonly username: string }
 
 export interface LibraryUiState {
   readonly query: string
@@ -49,7 +61,7 @@ export interface LibraryUiState {
   readonly hasSearched: boolean
   readonly searchFailed: boolean
   readonly isCopying: boolean
-  readonly message: CopyMessage | null
+  readonly message: LibraryMessage | null
 }
 
 const INITIAL: LibraryUiState = {
@@ -71,15 +83,31 @@ const collator = new Intl.Collator('fr')
 // Search in what the other users shared, and copy it, like LibraryViewModel.kt
 export function useLibraryViewModel(userId: string) {
   const container = useAppContainer()
-  const { libraryRepository, yearRepository, recentColorRepository } = container
+  const {
+    libraryRepository,
+    yearRepository,
+    recentColorRepository,
+    reportRepository,
+    blockRepository,
+  } = container
   const actions = useMemo(
     () => ({
       copy: new CopyLibraryUseCases(libraryRepository, container),
       addYear: new AddYearUseCase(yearRepository),
       getRecentColors: new GetRecentColorsUseCase(recentColorRepository),
       addRecentColor: new AddRecentColorUseCase(recentColorRepository),
+      report: new ReportLibraryEntryUseCase(reportRepository),
+      observeBlocked: new ObserveBlockedUsersUseCase(blockRepository),
+      block: new BlockAuthorUseCase(blockRepository),
     }),
-    [container, libraryRepository, yearRepository, recentColorRepository],
+    [
+      container,
+      libraryRepository,
+      yearRepository,
+      recentColorRepository,
+      reportRepository,
+      blockRepository,
+    ],
   )
   const [state, setState] = useState(INITIAL)
   const [courses, setCourses] = useState<readonly Course[]>([])
@@ -87,6 +115,7 @@ export function useLibraryViewModel(userId: string) {
   const [definitions, setDefinitions] = useState<readonly Definition[]>([])
   const [flashcards, setFlashcards] = useState<readonly Flashcard[]>([])
   const [years, setYears] = useState<readonly StudyYear[]>([])
+  const [blocked, setBlocked] = useState<readonly BlockedUser[]>([])
   const [recentColors, setRecentColors] = useState(() => actions.getRecentColors.execute())
   // Only the answer of the last search counts
   const searchId = useRef(0)
@@ -109,9 +138,11 @@ export function useLibraryViewModel(userId: string) {
     [container, userId],
   )
   useEffect(() => yearRepository.observeYears(userId, setYears), [yearRepository, userId])
+  useEffect(() => actions.observeBlocked.execute(userId, setBlocked), [actions, userId])
 
   // Arranged again whenever the user copies or deletes something, so a copied
-  // item turns into "already added" right away
+  // item turns into "already added" right away, and whenever an author is
+  // blocked, so their items disappear at once
   const results = useMemo(
     (): LibrarySearchResults =>
       arrangeLibraryResults(
@@ -119,6 +150,7 @@ export function useLibraryViewModel(userId: string) {
         state.searchedQuery,
         addedSources(courses, chapters, definitions, flashcards),
         state.onlyNotAdded,
+        new Set(blocked.map((it) => it.userId)),
       ),
     [
       state.entries,
@@ -128,6 +160,7 @@ export function useLibraryViewModel(userId: string) {
       chapters,
       definitions,
       flashcards,
+      blocked,
     ],
   )
 
@@ -171,7 +204,7 @@ export function useLibraryViewModel(userId: string) {
     setState((s) => ({
       ...s,
       isCopying: false,
-      message: result.ok ? { kind: 'COPIED', target } : { kind: 'FAILED' },
+      message: result.ok ? { kind: 'COPIED', target } : { kind: 'COPY_FAILED' },
     }))
     return result.ok ? result.value : null
   }
@@ -206,5 +239,20 @@ export function useLibraryViewModel(userId: string) {
       void copy(target.title, () => actions.copy.copyDefinition(userId, entry.itemId, target.id)),
     copyFlashcard: (entry: LibraryEntry, target: Chapter) =>
       void copy(target.title, () => actions.copy.copyFlashcard(userId, entry.itemId, target.id)),
+    // Saved in the Firestore cache right away, sent once online
+    report: async (
+      entry: LibraryEntry,
+      target: ReportTarget,
+      reason: ReportReason,
+      comment: string,
+    ) => {
+      const sent = await actions.report.execute(userId, entry, target, reason, comment)
+      setState((s) => ({ ...s, message: { kind: sent ? 'REPORTED' : 'REPORT_FAILED' } }))
+    },
+    blockAuthor: async (entry: LibraryEntry) => {
+      if (await actions.block.execute(userId, entry.ownerId, entry.author)) {
+        setState((s) => ({ ...s, message: { kind: 'BLOCKED', username: entry.author } }))
+      }
+    },
   }
 }

@@ -65,6 +65,14 @@ gcloud storage buckets update gs://par-coeur-83.firebasestorage.app --cors-file=
 
 Sans ce réglage, la copie garde un lien vers l'image de l'auteur au lieu de la dupliquer.
 
+### Conditions d'utilisation et modération
+
+Comme dans l'app, il faut accepter les conditions d'utilisation avant d'utiliser le site : à la création du compte, ou à la première visite pour un compte qui ne les a pas encore acceptées. Seules sorties possibles : accepter ou se déconnecter. La version acceptée est écrite dans le profil (`users/{uid}`, champs `termsVersion` et `termsAcceptedAt`), si bien qu'une acceptation sur le téléphone vaut aussi pour le site, et inversement.
+
+Le texte est une copie de celui de l'app (`app/src/main/res/raw/terms_of_use.md` côté Android, `src/features/moderation/presentation/components/termsOfUse.md` ici), et sa version est `TERMS_VERSION` (`TermsOfUse.VERSION` côté Android). Pour publier un nouveau texte, on change le fichier et la version dans les deux dépôts en même temps : chacun devra l'accepter à nouveau.
+
+Dans la librairie, le menu de chaque résultat permet de signaler le contenu ou son auteur (motif, commentaire de 500 caractères au plus, obligatoire pour « Autre chose ») et de bloquer l'auteur. Les signalements vont dans la collection `reports` et se lisent depuis la console Firebase. Les blocages sont des documents privés de `blocks` : les résultats d'un auteur bloqué sont écartés dans le navigateur. L'onglet Confidentialité des paramètres liste les auteurs bloqués, permet de les débloquer et ouvre les conditions d'utilisation et la politique de confidentialité. Les règles Firestore de ces deux collections sont dans le dépôt Android.
+
 ## Déploiement
 
 Le site est hébergé sur Firebase Hosting, dans le même projet, à l'adresse <https://par-coeur-83.web.app>. Ce domaine et `localhost` sont autorisés d'office pour la connexion Google.

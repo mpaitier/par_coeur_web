@@ -13,9 +13,18 @@ import { FlashcardDetailScreen } from '../features/flashcard/presentation/screen
 import { FlashcardTrainingScreen } from '../features/flashcard/presentation/screens/FlashcardTrainingScreen'
 import { ExerciseScreen } from '../features/learning/presentation/screens/ExerciseScreen'
 import { LibraryScreen } from '../features/library/presentation/screens/LibraryScreen'
+import { TermsAcceptanceScreen } from '../features/moderation/presentation/screens/TermsAcceptanceScreen'
+import { TermsScreen } from '../features/moderation/presentation/screens/TermsScreen'
 import { SettingsScreen } from '../features/settings/presentation/screens/SettingsScreen'
 import { YearListScreen } from '../features/year/presentation/screens/YearListScreen'
-import { ProfileSetupOnly, RedirectIfSignedIn, RequireAuth, RequireProfile } from './guards'
+import {
+  ProfileSetupOnly,
+  RedirectIfSignedIn,
+  RequireAuth,
+  RequireProfile,
+  RequireTerms,
+  TermsAcceptanceOnly,
+} from './guards'
 import { Routes } from './routes'
 
 export const appRoutes: RouteObject[] = [
@@ -30,73 +39,83 @@ export const appRoutes: RouteObject[] = [
     element: <RequireAuth />,
     children: [
       {
-        element: <ProfileSetupOnly />,
-        children: [{ path: Routes.profileSetup, element: <ProfileSetupScreen /> }],
+        element: <TermsAcceptanceOnly />,
+        children: [{ path: Routes.termsAcceptance, element: <TermsAcceptanceScreen /> }],
       },
       {
-        element: <RequireProfile />,
+        element: <RequireTerms />,
         children: [
-          { path: Routes.home, element: <YearListScreen /> },
-          { path: Routes.calendar, element: <CalendarScreen /> },
-          { path: Routes.settings, element: <SettingsScreen /> },
-          { path: Routes.library, element: <LibraryScreen /> },
-          { path: Routes.coursesOfPeriod, element: <CourseListScreen /> },
-          { path: Routes.unplacedCourses, element: <CourseListScreen /> },
           {
-            path: Routes.course,
-            element: (
-              <CourseThemed target="course">
-                <ChapterListScreen />
-              </CourseThemed>
-            ),
+            element: <ProfileSetupOnly />,
+            children: [{ path: Routes.profileSetup, element: <ProfileSetupScreen /> }],
           },
           {
-            path: Routes.courseDeadlines,
-            element: (
-              <CourseThemed target="course">
-                <DeadlineListScreen />
-              </CourseThemed>
-            ),
-          },
-          {
-            path: Routes.chapter,
-            element: (
-              <CourseThemed target="chapter">
-                <DefinitionListScreen />
-              </CourseThemed>
-            ),
-          },
-          {
-            path: Routes.definition,
-            element: (
-              <CourseThemed target="definition">
-                <DefinitionDetailScreen />
-              </CourseThemed>
-            ),
-          },
-          {
-            path: Routes.exercise,
-            element: (
-              <CourseThemed target="exercise">
-                <ExerciseScreen />
-              </CourseThemed>
-            ),
-          },
-          {
-            path: Routes.flashcard,
-            element: (
-              <CourseThemed target="flashcard">
-                <FlashcardDetailScreen />
-              </CourseThemed>
-            ),
-          },
-          {
-            path: Routes.flashcardTraining,
-            element: (
-              <CourseThemed target="flashcardTraining">
-                <FlashcardTrainingScreen />
-              </CourseThemed>
-            ),
+            element: <RequireProfile />,
+            children: [
+              { path: Routes.home, element: <YearListScreen /> },
+              { path: Routes.calendar, element: <CalendarScreen /> },
+              { path: Routes.settings, element: <SettingsScreen /> },
+              { path: Routes.terms, element: <TermsScreen /> },
+              { path: Routes.library, element: <LibraryScreen /> },
+              { path: Routes.coursesOfPeriod, element: <CourseListScreen /> },
+              { path: Routes.unplacedCourses, element: <CourseListScreen /> },
+              {
+                path: Routes.course,
+                element: (
+                  <CourseThemed target="course">
+                    <ChapterListScreen />
+                  </CourseThemed>
+                ),
+              },
+              {
+                path: Routes.courseDeadlines,
+                element: (
+                  <CourseThemed target="course">
+                    <DeadlineListScreen />
+                  </CourseThemed>
+                ),
+              },
+              {
+                path: Routes.chapter,
+                element: (
+                  <CourseThemed target="chapter">
+                    <DefinitionListScreen />
+                  </CourseThemed>
+                ),
+              },
+              {
+                path: Routes.definition,
+                element: (
+                  <CourseThemed target="definition">
+                    <DefinitionDetailScreen />
+                  </CourseThemed>
+                ),
+              },
+              {
+                path: Routes.exercise,
+                element: (
+                  <CourseThemed target="exercise">
+                    <ExerciseScreen />
+                  </CourseThemed>
+                ),
+              },
+              {
+                path: Routes.flashcard,
+                element: (
+                  <CourseThemed target="flashcard">
+                    <FlashcardDetailScreen />
+                  </CourseThemed>
+                ),
+              },
+              {
+                path: Routes.flashcardTraining,
+                element: (
+                  <CourseThemed target="flashcardTraining">
+                    <FlashcardTrainingScreen />
+                  </CourseThemed>
+                ),
+              },
+            ],
           },
         ],
       },

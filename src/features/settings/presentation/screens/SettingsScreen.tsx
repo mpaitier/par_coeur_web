@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { AccountTab } from '../../../account/presentation/components/AccountTab'
 import { ProfileTab } from '../../../account/presentation/components/ProfileTab'
+import { PrivacyTab } from '../../../moderation/presentation/components/PrivacyTab'
 import { AppearanceTab } from '../components/AppearanceTab'
 import styles from './SettingsScreen.module.css'
 
@@ -10,6 +11,7 @@ import styles from './SettingsScreen.module.css'
 const TABS = [
   { id: 'appearance', label: 'Apparence' },
   { id: 'profile', label: 'Profil' },
+  { id: 'privacy', label: 'Confidentialité' },
   { id: 'account', label: 'Compte' },
 ] as const
 type Tab = (typeof TABS)[number]['id']
@@ -41,6 +43,7 @@ export function SettingsScreen() {
       <main className={styles.content} role="tabpanel" aria-label={label}>
         {tab === 'appearance' && <AppearanceTab />}
         {tab === 'profile' && <ProfileTab />}
+        {tab === 'privacy' && <PrivacyTab />}
         {tab === 'account' && <AccountTab />}
       </main>
     </>

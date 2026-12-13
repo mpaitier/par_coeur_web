@@ -27,6 +27,11 @@ import { FirebaseImageRepository } from '../../features/image/data/repositories/
 import { libraryEntryMapping } from '../../features/library/data/models/LibraryEntryModel'
 import { FirestoreLibraryRepository } from '../../features/library/data/repositories/FirestoreLibraryRepository'
 import { LibraryEntryRepositoryImpl } from '../../features/library/data/repositories/LibraryEntryRepositoryImpl'
+import { blockMapping } from '../../features/moderation/data/models/BlockModel'
+import { reportMapping } from '../../features/moderation/data/models/ReportModel'
+import { BlockRepositoryImpl } from '../../features/moderation/data/repositories/BlockRepositoryImpl'
+import { ReportRepositoryImpl } from '../../features/moderation/data/repositories/ReportRepositoryImpl'
+import { FirestoreTermsRepository } from '../../features/moderation/data/repositories/FirestoreTermsRepository'
 import { LocalStorageSettingsRepository } from '../../features/settings/data/repositories/LocalStorageSettingsRepository'
 import { yearMapping } from '../../features/year/data/models/YearModel'
 import { LocalStorageLastPlaceRepository } from '../../features/year/data/repositories/LocalStorageLastPlaceRepository'
@@ -49,6 +54,10 @@ const FLASHCARDS = 'flashcards'
 const FLASHCARD_PROGRESS = 'flashcardProgress'
 const DEADLINES = 'deadlines'
 const LIBRARY = 'library'
+// Library items and users reported, reviewed from the Firebase console
+const REPORTS = 'reports'
+// Authors each user blocked, private like the deadlines
+const BLOCKS = 'blocks'
 
 const store = <T>(db: Firestore, name: string, mapping: FirestoreMapping<T>) =>
   new FirestoreListStore(collection(db, name), mapping)
@@ -65,6 +74,7 @@ export function createFirebaseContainer(): AppContainer {
         collection(firestore, USERNAMES),
       ),
     ),
+    termsRepository: new FirestoreTermsRepository(collection(firestore, USERS)),
     schoolRepository: new SchoolRepositoryImpl(
       new FirestoreSchoolDataSource(collection(firestore, SCHOOLS)),
     ),
@@ -81,6 +91,8 @@ export function createFirebaseContainer(): AppContainer {
         DEADLINES,
         LIBRARY,
         USERNAMES,
+        REPORTS,
+        BLOCKS,
       ].map((name) => collection(firestore, name)),
       collection(firestore, USERS),
       (userId) => imageRepository.deleteAll(userId),
@@ -92,6 +104,8 @@ export function createFirebaseContainer(): AppContainer {
       definitions: collection(firestore, DEFINITIONS),
       flashcards: collection(firestore, FLASHCARDS),
     }),
+    reportRepository: new ReportRepositoryImpl(store(firestore, REPORTS, reportMapping)),
+    blockRepository: new BlockRepositoryImpl(store(firestore, BLOCKS, blockMapping)),
     yearRepository: new YearRepositoryImpl(store(firestore, YEARS, yearMapping)),
     courseRepository: new CourseRepositoryImpl(store(firestore, COURSES, courseMapping)),
     chapterRepository: new ChapterRepositoryImpl(store(firestore, CHAPTERS, chapterMapping)),
