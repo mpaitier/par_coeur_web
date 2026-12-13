@@ -12,6 +12,7 @@ import type { FlashcardRepository } from '../../features/flashcard/domain/reposi
 import type { ImageRepository } from '../../features/image/domain/repositories/ImageRepository'
 import type { LibraryEntryRepository } from '../../features/library/domain/repositories/LibraryEntryRepository'
 import type { LibraryRepository } from '../../features/library/domain/repositories/LibraryRepository'
+import type { BlockRepository } from '../../features/moderation/domain/repositories/BlockRepository'
 import type { ReportRepository } from '../../features/moderation/domain/repositories/ReportRepository'
 import type { TermsRepository } from '../../features/moderation/domain/repositories/TermsRepository'
 import type { SettingsRepository } from '../../features/settings/domain/repositories/SettingsRepository'
@@ -41,6 +42,8 @@ export interface AppContainer {
   readonly libraryRepository: LibraryRepository
   // Library items and authors reported, reviewed from the Firebase console
   readonly reportRepository: ReportRepository
+  // Authors the user blocked, hidden from the library
+  readonly blockRepository: BlockRepository
   readonly lastPlaceRepository: LastPlaceRepository
   readonly recentColorRepository: RecentColorRepository
   readonly settingsRepository: SettingsRepository

@@ -70,15 +70,18 @@ const matchesItself = (entry: LibraryEntry, tokens: readonly string[]): boolean 
 // Splits the entries between those matching by their own fields and those
 // found through the name of their course or chapter. In each group, items
 // the user does not have yet come first, then those already copied, each by
-// title. onlyNotAdded drops the copied ones. Same as ArrangeLibraryResultsUseCase.kt.
+// title. onlyNotAdded drops the copied ones, and the items shared by a
+// blocked author never show. Same as ArrangeLibraryResultsUseCase.kt.
 export function arrangeLibraryResults(
   entries: readonly LibraryEntry[],
   query: string,
   added: AddedSources,
   onlyNotAdded: boolean,
+  blockedUserIds: ReadonlySet<string> = new Set(),
 ): LibrarySearchResults {
   const tokens = searchTokens(query)
   const results: LibraryResult[] = entries
+    .filter((entry) => !blockedUserIds.has(entry.ownerId))
     .map((entry) => ({ entry, alreadyAdded: isAdded(added, entry) }))
     .filter((it) => !(onlyNotAdded && it.alreadyAdded))
     .sort(

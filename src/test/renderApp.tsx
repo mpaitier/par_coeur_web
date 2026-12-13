@@ -34,6 +34,8 @@ import { FakeUserDataRepository } from './FakeUserDataRepository'
 import { FakeImageRepository } from './FakeImageRepository'
 import { FakeSchoolRepository } from './FakeSchoolRepository'
 import { FakeTermsRepository } from './FakeTermsRepository'
+import { BlockRepositoryImpl } from '../features/moderation/data/repositories/BlockRepositoryImpl'
+import type { BlockedUser } from '../features/moderation/domain/entities/BlockedUser'
 import { ReportRepositoryImpl } from '../features/moderation/data/repositories/ReportRepositoryImpl'
 import type { Report } from '../features/moderation/domain/entities/Report'
 import { TERMS_VERSION } from '../features/moderation/domain/entities/TermsOfUse'
@@ -52,6 +54,7 @@ export interface TestData {
   readonly flashcardProgress?: FlashcardProgress[]
   readonly deadlines?: Deadline[]
   readonly library?: LibraryEntry[]
+  readonly blocks?: BlockedUser[]
   // What other users shared
   readonly shared?: SharedData
 }
@@ -71,6 +74,7 @@ export function createTestRepositories(data: TestData = {}) {
     deadlines: memory(data.deadlines),
     library: memory(data.library),
     reports: memory<Report>(),
+    blocks: memory(data.blocks),
   }
   return {
     stores,
@@ -85,6 +89,7 @@ export function createTestRepositories(data: TestData = {}) {
     userDataRepository: new FakeUserDataRepository(Object.values(stores)),
     libraryRepository: new FakeLibraryRepository(data.shared),
     reportRepository: new ReportRepositoryImpl(stores.reports),
+    blockRepository: new BlockRepositoryImpl(stores.blocks),
     lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
     recentColorRepository: new LocalStorageRecentColorRepository(localStorage),
     settingsRepository: new LocalStorageSettingsRepository(localStorage),

@@ -29,7 +29,8 @@ export const Routes = {
   flashcardTraining: '/flashcard-training',
 } as const
 
-// The settings tab with the terms of use and the privacy policy
+// The settings tab with the blocked authors, the terms of use and the privacy
+// policy
 export const privacyTabPath = `${Routes.settings}?tab=privacy`
 
 export const coursesPath = (place: YearPlace): string =>

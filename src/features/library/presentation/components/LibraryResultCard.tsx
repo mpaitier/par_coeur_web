@@ -17,17 +17,20 @@ interface LibraryResultCardProps {
   readonly enabled: boolean
   readonly onAdd: () => void
   readonly onReport: (target: ReportTarget) => void
+  readonly onBlockAuthor: () => void
 }
 
 // A shared item: kind and year, title, where it comes from, start of the
 // text, author, teachers, school and promo. Same as LibraryResultCard.kt.
-// The menu at the top right reports the item or its author.
+// The menu at the top right reports the item or its author, or blocks the
+// author.
 export function LibraryResultCard({
   entry,
   alreadyAdded,
   enabled,
   onAdd,
   onReport,
+  onBlockAuthor,
 }: LibraryResultCardProps) {
   const place = entryPlaceLabel(entry)
   const source = entrySourceLabel(entry)
@@ -41,7 +44,7 @@ export function LibraryResultCard({
         </p>
         <ActionsMenu
           label={`Plus d’actions pour ${entry.title}`}
-          actions={menuActions(entry, onReport)}
+          actions={menuActions(entry, onReport, onBlockAuthor)}
         />
       </div>
       <h2 className={styles.title}>{entry.title}</h2>
@@ -71,12 +74,19 @@ export function LibraryResultCard({
 }
 
 // The author actions need their user id, missing only on very old entries
-function menuActions(entry: LibraryEntry, onReport: (target: ReportTarget) => void): MenuAction[] {
+function menuActions(
+  entry: LibraryEntry,
+  onReport: (target: ReportTarget) => void,
+  onBlockAuthor: () => void,
+): MenuAction[] {
   const actions: MenuAction[] = [
     { label: 'Signaler ce contenu', icon: 'flag', onSelect: () => onReport('CONTENT') },
   ]
   if (entry.ownerId.trim() !== '') {
-    actions.push({ label: 'Signaler l’auteur', icon: 'flag', onSelect: () => onReport('AUTHOR') })
+    actions.push(
+      { label: 'Signaler l’auteur', icon: 'flag', onSelect: () => onReport('AUTHOR') },
+      { label: 'Bloquer l’auteur', icon: 'block', onSelect: onBlockAuthor },
+    )
   }
   return actions
 }

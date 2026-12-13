@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { coursePath } from '../../../../navigation/routes'
+import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { YearPlaceDialog } from '../../../year/presentation/components/YearPlaceDialog'
@@ -22,13 +23,16 @@ interface PendingReport {
 
 // Search in what the other users shared, and copy it into my courses, like
 // LibraryScreen.kt. Every copy first asks where it goes; a copied course
-// opens right away. The menu of a result reports it or its author.
+// opens right away. The menu of a result reports it or its author, or blocks
+// the author.
 export function LibraryScreen() {
   const user = useCurrentUser()
   const vm = useLibraryViewModel(user.id)
   const navigate = useNavigate()
   const [pending, setPending] = useState<LibraryEntry | null>(null)
   const [reporting, setReporting] = useState<PendingReport | null>(null)
+  // Entry whose author the user is about to block
+  const [blocking, setBlocking] = useState<LibraryEntry | null>(null)
   const { state, results } = vm
   const onReport = (entry: LibraryEntry, target: ReportTarget) => setReporting({ entry, target })
 
@@ -110,6 +114,7 @@ export function LibraryScreen() {
               enabled={!state.isCopying}
               onAdd={setPending}
               onReport={onReport}
+              onBlockAuthor={setBlocking}
             />
             {results.related.length > 0 && (
               <>
@@ -128,6 +133,7 @@ export function LibraryScreen() {
                     enabled={!state.isCopying}
                     onAdd={setPending}
                     onReport={onReport}
+                    onBlockAuthor={setBlocking}
                   />
                 )}
               </>
@@ -145,6 +151,19 @@ export function LibraryScreen() {
             void vm.report(reporting.entry, reporting.target, reason, comment)
           }}
           onDismiss={() => setReporting(null)}
+        />
+      )}
+      {blocking && (
+        <ConfirmDialog
+          title={`Bloquer ${blocking.author} ?`}
+          message="Ses cours, chapitres, définitions et flashcards n’apparaîtront plus dans tes recherches. Il n’est pas prévenu, et tu peux le débloquer quand tu veux dans les paramètres, onglet Confidentialité."
+          confirmLabel="Bloquer"
+          onConfirm={() => {
+            const entry = blocking
+            setBlocking(null)
+            void vm.blockAuthor(entry)
+          }}
+          onDismiss={() => setBlocking(null)}
         />
       )}
       {pending?.type === 'COURSE' && (
@@ -202,11 +221,13 @@ function ResultList({
   enabled,
   onAdd,
   onReport,
+  onBlockAuthor,
 }: {
   readonly results: readonly LibraryResult[]
   readonly enabled: boolean
   readonly onAdd: (entry: LibraryEntry) => void
   readonly onReport: (entry: LibraryEntry, target: ReportTarget) => void
+  readonly onBlockAuthor: (entry: LibraryEntry) => void
 }) {
   return results.map((result) => (
     <LibraryResultCard
@@ -216,6 +237,7 @@ function ResultList({
       enabled={enabled}
       onAdd={() => onAdd(result.entry)}
       onReport={(target) => onReport(result.entry, target)}
+      onBlockAuthor={() => onBlockAuthor(result.entry)}
     />
   ))
 }
@@ -246,6 +268,12 @@ function LibraryFeedback({ message }: { readonly message: LibraryMessage | null 
       return (
         <p className={styles.error} role="alert">
           Le signalement n’a pas pu être envoyé.
+        </p>
+      )
+    case 'BLOCKED':
+      return (
+        <p className={styles.success} role="status">
+          {message.username} est bloqué, ses contenus n’apparaissent plus.
         </p>
       )
   }
