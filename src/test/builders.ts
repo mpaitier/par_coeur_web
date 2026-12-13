@@ -111,6 +111,7 @@ export const testLibraryEntry = (overrides: Partial<LibraryEntry> = {}): Library
   school: 'ISEN',
   promo: '2026',
   author: 'Lucie',
+  ownerId: '',
   level: 'FIRST',
   naming: 'DEGREE',
   periodType: 'SEMESTER',

@@ -1,0 +1,55 @@
+.subject {
+  margin: 0;
+  color: var(--rose);
+  font-weight: 500;
+}
+
+.reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.question {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--on-surface);
+}
+
+.reason {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 8px;
+  border-radius: var(--radius-small);
+  color: var(--on-surface);
+  cursor: pointer;
+}
+
+.reason:has(input:checked) {
+  background: var(--rose-container);
+  color: var(--on-rose-container);
+}
+
+.reason input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--rose);
+}
+
+.counter {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  text-align: right;
+}
+
+.info {
+  margin: 0;
+  font-size: 0.875rem;
+}

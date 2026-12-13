@@ -34,6 +34,8 @@ import { FakeUserDataRepository } from './FakeUserDataRepository'
 import { FakeImageRepository } from './FakeImageRepository'
 import { FakeSchoolRepository } from './FakeSchoolRepository'
 import { FakeTermsRepository } from './FakeTermsRepository'
+import { ReportRepositoryImpl } from '../features/moderation/data/repositories/ReportRepositoryImpl'
+import type { Report } from '../features/moderation/domain/entities/Report'
 import { TERMS_VERSION } from '../features/moderation/domain/entities/TermsOfUse'
 
 // Every test user has the id user-1 (see testUser)
@@ -68,6 +70,7 @@ export function createTestRepositories(data: TestData = {}) {
     flashcardProgress: memory(data.flashcardProgress),
     deadlines: memory(data.deadlines),
     library: memory(data.library),
+    reports: memory<Report>(),
   }
   return {
     stores,
@@ -81,6 +84,7 @@ export function createTestRepositories(data: TestData = {}) {
     libraryEntryRepository: new LibraryEntryRepositoryImpl(stores.library),
     userDataRepository: new FakeUserDataRepository(Object.values(stores)),
     libraryRepository: new FakeLibraryRepository(data.shared),
+    reportRepository: new ReportRepositoryImpl(stores.reports),
     lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
     recentColorRepository: new LocalStorageRecentColorRepository(localStorage),
     settingsRepository: new LocalStorageSettingsRepository(localStorage),

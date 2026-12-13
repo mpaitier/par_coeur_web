@@ -89,6 +89,8 @@ export const ICONS = {
     'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
   ],
   chevronLeft: ['M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z'],
+  // Library moderation
+  flag: ['M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z'],
 } as const satisfies Record<string, readonly string[]>
 
 export type IconName = keyof typeof ICONS

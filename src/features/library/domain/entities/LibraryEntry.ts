@@ -8,7 +8,8 @@ export type LibraryItemType = (typeof LIBRARY_ITEM_TYPES)[number]
 // and searches it. Same fields as LibraryEntry.kt: courseName and
 // chapterTitle place the item (empty for the course or the chapter itself),
 // detail is the start of a definition or of an answer, author is the
-// username of the user who shared it.
+// username of the user who shared it, ownerId their user id (empty for the
+// entries built here, it is only read back from Firestore).
 export interface LibraryEntry {
   readonly id: string
   readonly type: LibraryItemType
@@ -21,6 +22,7 @@ export interface LibraryEntry {
   readonly school: string
   readonly promo: string
   readonly author: string
+  readonly ownerId: string
   // Year and period of the course as the author placed it; level is null
   // when the course has no year
   readonly level: StudyLevel | null

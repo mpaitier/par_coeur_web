@@ -9,18 +9,28 @@ import type { LibraryResult } from '../../domain/entities/PublicContent'
 import { ChapterTargetDialog, CourseTargetDialog } from '../components/CopyTargetDialogs'
 import { entryPlaceLabel, relatedLabel, TYPE_LABELS } from '../components/libraryLabels'
 import { LibraryResultCard } from '../components/LibraryResultCard'
-import { useLibraryViewModel, type CopyMessage } from '../viewmodels/useLibraryViewModel'
+import type { ReportTarget } from '../../../moderation/domain/entities/Report'
+import { ReportDialog } from '../../../moderation/presentation/components/ReportDialog'
+import { useLibraryViewModel, type LibraryMessage } from '../viewmodels/useLibraryViewModel'
 import styles from './LibraryScreen.module.css'
+
+// An entry being reported, and whether the item or its author is
+interface PendingReport {
+  readonly entry: LibraryEntry
+  readonly target: ReportTarget
+}
 
 // Search in what the other users shared, and copy it into my courses, like
 // LibraryScreen.kt. Every copy first asks where it goes; a copied course
-// opens right away.
+// opens right away. The menu of a result reports it or its author.
 export function LibraryScreen() {
   const user = useCurrentUser()
   const vm = useLibraryViewModel(user.id)
   const navigate = useNavigate()
   const [pending, setPending] = useState<LibraryEntry | null>(null)
+  const [reporting, setReporting] = useState<PendingReport | null>(null)
   const { state, results } = vm
+  const onReport = (entry: LibraryEntry, target: ReportTarget) => setReporting({ entry, target })
 
   const close = () => setPending(null)
   // With no direct match, the related items are the whole answer: shown at once
@@ -77,7 +87,7 @@ export function LibraryScreen() {
         {(state.isSearching || state.isCopying) && (
           <div className={styles.progress} role="progressbar" aria-label="Chargement" />
         )}
-        <CopyFeedback message={state.message} />
+        <LibraryFeedback message={state.message} />
       </div>
 
       <main className={styles.results}>
@@ -95,7 +105,12 @@ export function LibraryScreen() {
           !state.isSearching && <p className={styles.empty}>Aucun résultat</p>
         ) : (
           <>
-            <ResultList results={results.direct} enabled={!state.isCopying} onAdd={setPending} />
+            <ResultList
+              results={results.direct}
+              enabled={!state.isCopying}
+              onAdd={setPending}
+              onReport={onReport}
+            />
             {results.related.length > 0 && (
               <>
                 <button
@@ -112,6 +127,7 @@ export function LibraryScreen() {
                     results={results.related}
                     enabled={!state.isCopying}
                     onAdd={setPending}
+                    onReport={onReport}
                   />
                 )}
               </>
@@ -120,6 +136,17 @@ export function LibraryScreen() {
         )}
       </main>
 
+      {reporting && (
+        <ReportDialog
+          target={reporting.target}
+          subject={reporting.target === 'CONTENT' ? reporting.entry.title : reporting.entry.author}
+          onConfirm={(reason, comment) => {
+            setReporting(null)
+            void vm.report(reporting.entry, reporting.target, reason, comment)
+          }}
+          onDismiss={() => setReporting(null)}
+        />
+      )}
       {pending?.type === 'COURSE' && (
         <YearPlaceDialog
           title="Ajouter à mes cours"
@@ -174,10 +201,12 @@ function ResultList({
   results,
   enabled,
   onAdd,
+  onReport,
 }: {
   readonly results: readonly LibraryResult[]
   readonly enabled: boolean
   readonly onAdd: (entry: LibraryEntry) => void
+  readonly onReport: (entry: LibraryEntry, target: ReportTarget) => void
 }) {
   return results.map((result) => (
     <LibraryResultCard
@@ -186,24 +215,40 @@ function ResultList({
       alreadyAdded={result.alreadyAdded}
       enabled={enabled}
       onAdd={() => onAdd(result.entry)}
+      onReport={(target) => onReport(result.entry, target)}
     />
   ))
 }
 
-function CopyFeedback({ message }: { readonly message: CopyMessage | null }) {
-  if (!message) return null
-  if (message.kind === 'FAILED') {
-    return (
-      <p className={styles.error} role="alert">
-        La copie a échoué. Vérifier la connexion puis réessayer.
-      </p>
-    )
+function LibraryFeedback({ message }: { readonly message: LibraryMessage | null }) {
+  switch (message?.kind) {
+    case undefined:
+      return null
+    case 'COPIED':
+      return (
+        <p className={styles.success} role="status">
+          {message.target === '' ? 'Cours ajouté' : `Ajouté à « ${message.target} »`}
+        </p>
+      )
+    case 'COPY_FAILED':
+      return (
+        <p className={styles.error} role="alert">
+          La copie a échoué. Vérifier la connexion puis réessayer.
+        </p>
+      )
+    case 'REPORTED':
+      return (
+        <p className={styles.success} role="status">
+          Signalement envoyé, merci.
+        </p>
+      )
+    case 'REPORT_FAILED':
+      return (
+        <p className={styles.error} role="alert">
+          Le signalement n’a pas pu être envoyé.
+        </p>
+      )
   }
-  return (
-    <p className={styles.success} role="status">
-      {message.target === '' ? 'Cours ajouté' : `Ajouté à « ${message.target} »`}
-    </p>
-  )
 }
 
 // "« Électronique » est rangé en L1 · S1 par son auteur", or just the title

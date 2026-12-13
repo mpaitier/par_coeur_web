@@ -1,4 +1,6 @@
+import { ActionsMenu, type MenuAction } from '../../../../shared/components/ActionsMenu'
 import { Button } from '../../../../shared/components/Button'
+import type { ReportTarget } from '../../../moderation/domain/entities/Report'
 import type { LibraryEntry } from '../../domain/entities/LibraryEntry'
 import {
   ADD_LABELS,
@@ -14,20 +16,34 @@ interface LibraryResultCardProps {
   readonly alreadyAdded: boolean
   readonly enabled: boolean
   readonly onAdd: () => void
+  readonly onReport: (target: ReportTarget) => void
 }
 
 // A shared item: kind and year, title, where it comes from, start of the
 // text, author, teachers, school and promo. Same as LibraryResultCard.kt.
-export function LibraryResultCard({ entry, alreadyAdded, enabled, onAdd }: LibraryResultCardProps) {
+// The menu at the top right reports the item or its author.
+export function LibraryResultCard({
+  entry,
+  alreadyAdded,
+  enabled,
+  onAdd,
+  onReport,
+}: LibraryResultCardProps) {
   const place = entryPlaceLabel(entry)
   const source = entrySourceLabel(entry)
   const studies = [entry.school, entry.promo].filter((it) => it.trim() !== '')
   return (
     <article className={styles.card} aria-label={entry.title}>
-      <p className={styles.type}>
-        {TYPE_LABELS[entry.type]}
-        {place && ` · ${place}`}
-      </p>
+      <div className={styles.header}>
+        <p className={styles.type}>
+          {TYPE_LABELS[entry.type]}
+          {place && ` · ${place}`}
+        </p>
+        <ActionsMenu
+          label={`Plus d’actions pour ${entry.title}`}
+          actions={menuActions(entry, onReport)}
+        />
+      </div>
       <h2 className={styles.title}>{entry.title}</h2>
       {source && <p className={styles.secondary}>{source}</p>}
       {entry.detail !== '' && <p className={styles.detail}>{entry.detail}</p>}
@@ -52,4 +68,15 @@ export function LibraryResultCard({ entry, alreadyAdded, enabled, onAdd }: Libra
       </Button>
     </article>
   )
+}
+
+// The author actions need their user id, missing only on very old entries
+function menuActions(entry: LibraryEntry, onReport: (target: ReportTarget) => void): MenuAction[] {
+  const actions: MenuAction[] = [
+    { label: 'Signaler ce contenu', icon: 'flag', onSelect: () => onReport('CONTENT') },
+  ]
+  if (entry.ownerId.trim() !== '') {
+    actions.push({ label: 'Signaler l’auteur', icon: 'flag', onSelect: () => onReport('AUTHOR') })
+  }
+  return actions
 }
