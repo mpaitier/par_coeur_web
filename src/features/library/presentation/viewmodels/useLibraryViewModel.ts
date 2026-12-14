@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useAppContainer } from '../../../../core/di/AppContainer'
+import { useAppContainer, type AppContainer } from '../../../../core/di/AppContainer'
 import type { BlockedUser } from '../../../moderation/domain/entities/BlockedUser'
 import type { ReportReason, ReportTarget } from '../../../moderation/domain/entities/Report'
 import {
@@ -10,18 +10,9 @@ import { ReportLibraryEntryUseCase } from '../../../moderation/domain/usecases/R
 import type { LibraryEntry, LibraryItemType } from '../../domain/entities/LibraryEntry'
 import type { LibrarySearchResults } from '../../domain/entities/PublicContent'
 import { arrangeLibraryResults, searchLibrary } from '../../domain/usecases/LibraryUseCases'
+import type { LibraryMessage } from './libraryMessage'
 import { useAddedSources } from './useAddedSources'
 import { destinationName, useLibraryCopier, type CopyDestination } from './useLibraryCopier'
-
-// Result of the last copy, report or block, shown under the search field.
-// target is the name of the course or chapter a copy went into, empty for a
-// whole course.
-export type LibraryMessage =
-  | { readonly kind: 'COPIED'; readonly target: string }
-  | { readonly kind: 'COPY_FAILED' }
-  | { readonly kind: 'REPORTED' }
-  | { readonly kind: 'REPORT_FAILED' }
-  | { readonly kind: 'BLOCKED'; readonly username: string }
 
 export interface LibraryUiState {
   readonly query: string
@@ -55,6 +46,22 @@ const INITIAL: LibraryUiState = {
   message: null,
 }
 
+// The last search, kept while the site is open: coming back from the page of
+// a user shows the same results, like the ViewModel kept in the back stack on
+// Android. Kept per container (one for the site, a new one in each test) and
+// never given to another user.
+const lastSearches = new WeakMap<
+  AppContainer,
+  { readonly userId: string; readonly state: LibraryUiState }
+>()
+
+function restoredState(container: AppContainer, userId: string): LibraryUiState {
+  const last = lastSearches.get(container)
+  return last?.userId === userId
+    ? { ...last.state, isSearching: false, isCopying: false, message: null }
+    : INITIAL
+}
+
 // Search in what the other users shared, and copy it, like LibraryViewModel.kt
 export function useLibraryViewModel(userId: string) {
   const container = useAppContainer()
@@ -69,13 +76,16 @@ export function useLibraryViewModel(userId: string) {
   )
   const copier = useLibraryCopier(userId)
   const added = useAddedSources(userId)
-  const [state, setState] = useState(INITIAL)
+  const [state, setState] = useState(() => restoredState(container, userId))
   const [blocked, setBlocked] = useState<readonly BlockedUser[]>([])
   // Only the answer of the last search counts
   const searchId = useRef(0)
   const copying = useRef(false)
 
   useEffect(() => actions.observeBlocked.execute(userId, setBlocked), [actions, userId])
+  useEffect(() => {
+    lastSearches.set(container, { userId, state })
+  }, [container, userId, state])
 
   // Arranged again whenever the user copies or deletes something, so a copied
   // item turns into "already added" right away, and whenever an author is

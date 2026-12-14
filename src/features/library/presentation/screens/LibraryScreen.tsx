@@ -1,17 +1,18 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { coursePath } from '../../../../navigation/routes'
+import { authorPath, coursePath } from '../../../../navigation/routes'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { LIBRARY_ITEM_TYPES, type LibraryEntry } from '../../domain/entities/LibraryEntry'
 import type { LibraryResult } from '../../domain/entities/PublicContent'
 import { CopyEntryDialog } from '../components/CopyEntryDialog'
+import { LibraryFeedback } from '../components/LibraryFeedback'
 import { relatedLabel, TYPE_LABELS } from '../components/libraryLabels'
 import { LibraryResultCard } from '../components/LibraryResultCard'
 import type { ReportTarget } from '../../../moderation/domain/entities/Report'
 import { ReportDialog } from '../../../moderation/presentation/components/ReportDialog'
-import { useLibraryViewModel, type LibraryMessage } from '../viewmodels/useLibraryViewModel'
+import { useLibraryViewModel } from '../viewmodels/useLibraryViewModel'
 import styles from './LibraryScreen.module.css'
 
 // An entry being reported, and whether the item or its author is
@@ -22,8 +23,8 @@ interface PendingReport {
 
 // Search in what the other users shared, and copy it into my courses, like
 // LibraryScreen.kt. Every copy first asks where it goes and under which name;
-// a copied course opens right away. The menu of a result reports it or its
-// author, or blocks the author.
+// a copied course opens right away. The menu of a result opens the page of
+// its author, reports it or its author, or blocks the author.
 export function LibraryScreen() {
   const user = useCurrentUser()
   const vm = useLibraryViewModel(user.id)
@@ -34,6 +35,7 @@ export function LibraryScreen() {
   const [blocking, setBlocking] = useState<LibraryEntry | null>(null)
   const { state, results } = vm
   const onReport = (entry: LibraryEntry, target: ReportTarget) => setReporting({ entry, target })
+  const openAuthor = (entry: LibraryEntry) => void navigate(authorPath(entry.ownerId))
 
   const close = () => setPending(null)
   // With no direct match, the related items are the whole answer: shown at once
@@ -112,6 +114,7 @@ export function LibraryScreen() {
               results={results.direct}
               enabled={!state.isCopying}
               onAdd={setPending}
+              onOpenAuthor={openAuthor}
               onReport={onReport}
               onBlockAuthor={setBlocking}
             />
@@ -131,6 +134,7 @@ export function LibraryScreen() {
                     results={results.related}
                     enabled={!state.isCopying}
                     onAdd={setPending}
+                    onOpenAuthor={openAuthor}
                     onReport={onReport}
                     onBlockAuthor={setBlocking}
                   />
@@ -188,12 +192,14 @@ function ResultList({
   results,
   enabled,
   onAdd,
+  onOpenAuthor,
   onReport,
   onBlockAuthor,
 }: {
   readonly results: readonly LibraryResult[]
   readonly enabled: boolean
   readonly onAdd: (entry: LibraryEntry) => void
+  readonly onOpenAuthor: (entry: LibraryEntry) => void
   readonly onReport: (entry: LibraryEntry, target: ReportTarget) => void
   readonly onBlockAuthor: (entry: LibraryEntry) => void
 }) {
@@ -204,45 +210,9 @@ function ResultList({
       alreadyAdded={result.alreadyAdded}
       enabled={enabled}
       onAdd={() => onAdd(result.entry)}
+      onOpenAuthor={() => onOpenAuthor(result.entry)}
       onReport={(target) => onReport(result.entry, target)}
       onBlockAuthor={() => onBlockAuthor(result.entry)}
     />
   ))
-}
-
-function LibraryFeedback({ message }: { readonly message: LibraryMessage | null }) {
-  switch (message?.kind) {
-    case undefined:
-      return null
-    case 'COPIED':
-      return (
-        <p className={styles.success} role="status">
-          {message.target === '' ? 'Cours ajouté' : `Ajouté à « ${message.target} »`}
-        </p>
-      )
-    case 'COPY_FAILED':
-      return (
-        <p className={styles.error} role="alert">
-          La copie a échoué. Vérifier la connexion puis réessayer.
-        </p>
-      )
-    case 'REPORTED':
-      return (
-        <p className={styles.success} role="status">
-          Signalement envoyé, merci.
-        </p>
-      )
-    case 'REPORT_FAILED':
-      return (
-        <p className={styles.error} role="alert">
-          Le signalement n’a pas pu être envoyé.
-        </p>
-      )
-    case 'BLOCKED':
-      return (
-        <p className={styles.success} role="status">
-          {message.username} est bloqué, ses contenus n’apparaissent plus.
-        </p>
-      )
-  }
 }

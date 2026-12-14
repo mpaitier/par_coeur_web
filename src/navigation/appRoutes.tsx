@@ -12,6 +12,7 @@ import { DefinitionListScreen } from '../features/definition/presentation/screen
 import { FlashcardDetailScreen } from '../features/flashcard/presentation/screens/FlashcardDetailScreen'
 import { FlashcardTrainingScreen } from '../features/flashcard/presentation/screens/FlashcardTrainingScreen'
 import { ExerciseScreen } from '../features/learning/presentation/screens/ExerciseScreen'
+import { AuthorScreen } from '../features/library/presentation/screens/AuthorScreen'
 import { LibraryScreen } from '../features/library/presentation/screens/LibraryScreen'
 import { TermsAcceptanceScreen } from '../features/moderation/presentation/screens/TermsAcceptanceScreen'
 import { TermsScreen } from '../features/moderation/presentation/screens/TermsScreen'
@@ -57,6 +58,7 @@ export const appRoutes: RouteObject[] = [
               { path: Routes.settings, element: <SettingsScreen /> },
               { path: Routes.terms, element: <TermsScreen /> },
               { path: Routes.library, element: <LibraryScreen /> },
+              { path: Routes.author, element: <AuthorScreen /> },
               { path: Routes.coursesOfPeriod, element: <CourseListScreen /> },
               { path: Routes.unplacedCourses, element: <CourseListScreen /> },
               {

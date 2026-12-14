@@ -98,20 +98,6 @@
   }
 }
 
-.success,
-.error {
-  margin: 0;
-  font-size: 0.875rem;
-}
-
-.success {
-  color: var(--rose);
-}
-
-.error {
-  color: var(--error);
-}
-
 .results {
   display: flex;
   flex-direction: column;

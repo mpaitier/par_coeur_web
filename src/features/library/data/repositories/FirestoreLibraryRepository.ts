@@ -83,6 +83,20 @@ export class FirestoreLibraryRepository implements LibraryRepository {
     })
   }
 
+  // The rules let any signed-in user read the library: the entries of one
+  // user give their page, like LibraryDataSource.entriesOf
+  getAuthorEntries(ownerId: string): Promise<LibraryResultOf<LibraryEntry[]>> {
+    return attempt(async () => {
+      const snapshot = await getDocs(
+        query(this.#collections.library, where(OWNER_ID_FIELD, '==', ownerId)),
+      )
+      return snapshot.docs.flatMap((document) => {
+        const entry = libraryEntryMapping.read(document.id, document.data())
+        return entry ? [entry] : []
+      })
+    })
+  }
+
   getCourse(courseId: string) {
     return attempt(async () => {
       const data = await this.#read(this.#collections.courses, courseId)

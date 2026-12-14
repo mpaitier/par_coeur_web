@@ -16,6 +16,8 @@ export interface LibraryRepository {
   // Entries whose keywords contain every token (see searchTokens), without
   // those of the signed-in user
   search(userId: string, tokens: readonly string[]): Promise<LibraryResultOf<LibraryEntry[]>>
+  // Every entry shared by one user, to show their page
+  getAuthorEntries(ownerId: string): Promise<LibraryResultOf<LibraryEntry[]>>
   getCourse(courseId: string): Promise<LibraryResultOf<PublicCourse>>
   getChapter(chapterId: string): Promise<LibraryResultOf<PublicChapter>>
   getDefinition(definitionId: string): Promise<LibraryResultOf<PublicDefinition>>
