@@ -6,13 +6,15 @@ import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { LIBRARY_ITEM_TYPES, type LibraryEntry } from '../../domain/entities/LibraryEntry'
 import type { LibraryResult } from '../../domain/entities/PublicContent'
+import type { AuthorSummary } from '../../domain/entities/AuthorSummary'
+import { AuthorResultCard } from '../components/AuthorCards'
 import { CopyEntryDialog } from '../components/CopyEntryDialog'
 import { LibraryFeedback } from '../components/LibraryFeedback'
 import { relatedLabel, TYPE_LABELS } from '../components/libraryLabels'
 import { LibraryResultCard } from '../components/LibraryResultCard'
 import type { ReportTarget } from '../../../moderation/domain/entities/Report'
 import { ReportDialog } from '../../../moderation/presentation/components/ReportDialog'
-import { useLibraryViewModel } from '../viewmodels/useLibraryViewModel'
+import { useLibraryViewModel, type LibraryUiState } from '../viewmodels/useLibraryViewModel'
 import styles from './LibraryScreen.module.css'
 
 // An entry being reported, and whether the item or its author is
@@ -57,7 +59,11 @@ export function LibraryScreen() {
             type="search"
             className={styles.input}
             aria-label="Rechercher dans la librairie"
-            placeholder="Cours, chapitre, définition, flashcard, prof, école…"
+            placeholder={
+              state.searchUsers
+                ? 'Nom d’utilisateur'
+                : 'Cours, chapitre, définition, flashcard, prof, école…'
+            }
             value={state.query}
             onChange={(event) => vm.onQueryChange(event.target.value)}
           />
@@ -72,22 +78,34 @@ export function LibraryScreen() {
                 key={type}
                 type="button"
                 role="radio"
-                aria-checked={state.type === type}
+                aria-checked={!state.searchUsers && state.type === type}
                 className={styles.chip}
                 onClick={() => vm.onTypeChange(type)}
               >
                 {TYPE_LABELS[type]}
               </button>
             ))}
+            <button
+              type="button"
+              role="radio"
+              aria-checked={state.searchUsers}
+              className={styles.chip}
+              onClick={vm.onSearchUsers}
+            >
+              Utilisateurs
+            </button>
           </div>
-          <button
-            type="button"
-            aria-pressed={state.onlyNotAdded}
-            className={styles.chip}
-            onClick={() => vm.onOnlyNotAddedChange(!state.onlyNotAdded)}
-          >
-            Pas encore ajoutés
-          </button>
+          {/* Users are never "added": the filter only applies to items */}
+          {!state.searchUsers && (
+            <button
+              type="button"
+              aria-pressed={state.onlyNotAdded}
+              className={styles.chip}
+              onClick={() => vm.onOnlyNotAddedChange(!state.onlyNotAdded)}
+            >
+              Pas encore ajoutés
+            </button>
+          )}
         </div>
         {(state.isSearching || state.isCopying) && (
           <div className={styles.progress} role="progressbar" aria-label="Chargement" />
@@ -96,7 +114,9 @@ export function LibraryScreen() {
       </div>
 
       <main className={styles.results}>
-        {!state.hasSearched ? (
+        {state.searchUsers ? (
+          <AuthorResults state={state} authors={vm.authors} />
+        ) : !state.hasSearched ? (
           <p className={styles.empty}>
             Les cours, chapitres, définitions et flashcards partagés par les autres utilisateurs. La
             recherche porte sur les titres, les termes, les questions, les profs, l’école, la promo
@@ -186,6 +206,38 @@ export function LibraryScreen() {
       )}
     </>
   )
+}
+
+function AuthorResults({
+  state,
+  authors,
+}: {
+  readonly state: LibraryUiState
+  readonly authors: readonly AuthorSummary[]
+}) {
+  if (!state.hasSearched) {
+    return (
+      <p className={styles.empty}>
+        Tape le nom d’utilisateur de quelqu’un, ou son début, pour ouvrir sa page et voir tout ce
+        qu’il partage.
+      </p>
+    )
+  }
+  if (state.searchFailed) {
+    return (
+      <p className={styles.empty}>
+        La recherche n’a pas abouti. Vérifier la connexion puis réessayer.
+      </p>
+    )
+  }
+  if (authors.length === 0) {
+    return state.isSearching ? null : (
+      <p className={styles.empty}>Aucun utilisateur ne partage sous ce nom</p>
+    )
+  }
+  return authors.map((author) => (
+    <AuthorResultCard key={author.ownerId} author={author} to={authorPath(author.ownerId)} />
+  ))
 }
 
 function ResultList({

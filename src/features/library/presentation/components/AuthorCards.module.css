@@ -79,3 +79,30 @@
 .add {
   align-self: flex-end;
 }
+
+.authorCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-medium);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  text-decoration: none;
+}
+
+.authorCard:hover,
+.authorCard:focus-visible {
+  background: color-mix(in srgb, var(--rose) 8%, var(--surface-container-low));
+}
+
+.authorText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.authorName {
+  font-size: 1.0625rem;
+  font-weight: 500;
+}

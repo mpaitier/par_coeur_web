@@ -4,6 +4,7 @@ import { Icon } from '../../../../shared/components/Icon'
 import { MarkdownText } from '../../../../shared/components/markdown/MarkdownText'
 import { ImageGallery } from '../../../image/presentation/components/ImageGallery'
 import type { AuthorProfile } from '../../domain/entities/AuthorProfile'
+import type { AuthorSummary } from '../../domain/entities/AuthorSummary'
 import {
   LIBRARY_ITEM_TYPES,
   type LibraryEntry,
@@ -60,6 +61,26 @@ export function AuthorHeader({ profile }: { readonly profile: AuthorProfile }) {
       {studies !== '' && <p className={styles.secondary}>{studies}</p>}
       {counts !== '' && <p className={styles.counts}>{counts}</p>}
     </section>
+  )
+}
+
+// A user found in the library search: opens their page
+export function AuthorResultCard({
+  author,
+  to,
+}: {
+  readonly author: AuthorSummary
+  readonly to: string
+}) {
+  const studies = studiesOf(author)
+  return (
+    <Link to={to} className={styles.authorCard}>
+      <Icon name="person" />
+      <span className={styles.authorText}>
+        <span className={styles.authorName}>{author.username}</span>
+        {studies !== '' && <span className={styles.secondary}>{studies}</span>}
+      </span>
+    </Link>
   )
 }
 

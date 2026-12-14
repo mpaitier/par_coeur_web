@@ -1,5 +1,6 @@
 import { success } from '../../../../core/utils/result'
 import type { AuthorProfile } from '../entities/AuthorProfile'
+import type { AuthorSummary } from '../entities/AuthorSummary'
 import type { LibraryEntry, LibraryItemType } from '../entities/LibraryEntry'
 import type {
   PublicChapter,
@@ -8,6 +9,7 @@ import type {
   PublicFlashcard,
 } from '../entities/PublicContent'
 import type { LibraryRepository, LibraryResultOf } from '../repositories/LibraryRepository'
+import { libraryKeywords, searchTokens } from './libraryKeywords'
 
 const collator = new Intl.Collator('fr')
 
@@ -39,6 +41,33 @@ export async function getAuthorProfile(
       .sort((a, b) => collator.compare(a.title, b.title)),
     counts,
   })
+}
+
+// Users whose username matches every word of the query, sorted by username.
+// They are found through what they share: a user who shares nothing has no
+// page to open, so they are not listed. Same as SearchAuthorsUseCase.kt.
+export async function searchAuthors(
+  repository: LibraryRepository,
+  userId: string,
+  query: string,
+): Promise<LibraryResultOf<AuthorSummary[]>> {
+  const tokens = searchTokens(query)
+  if (tokens.length === 0) return success([])
+  const result = await repository.search(userId, tokens)
+  if (!result.ok) return result
+  const byOwner = new Map<string, AuthorSummary>()
+  for (const entry of result.value) {
+    if (entry.ownerId.trim() === '' || byOwner.has(entry.ownerId)) continue
+    const own = new Set(libraryKeywords([entry.author]))
+    if (!tokens.every((token) => own.has(token))) continue
+    byOwner.set(entry.ownerId, {
+      ownerId: entry.ownerId,
+      username: entry.author,
+      school: entry.school,
+      promo: entry.promo,
+    })
+  }
+  return success([...byOwner.values()].sort((a, b) => collator.compare(a.username, b.username)))
 }
 
 // A course shared by another user with its public chapters, definitions and

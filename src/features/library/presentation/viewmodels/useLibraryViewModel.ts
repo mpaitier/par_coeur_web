@@ -7,8 +7,10 @@ import {
   ObserveBlockedUsersUseCase,
 } from '../../../moderation/domain/usecases/BlockUseCases'
 import { ReportLibraryEntryUseCase } from '../../../moderation/domain/usecases/ReportUseCases'
+import type { AuthorSummary } from '../../domain/entities/AuthorSummary'
 import type { LibraryEntry, LibraryItemType } from '../../domain/entities/LibraryEntry'
 import type { LibrarySearchResults } from '../../domain/entities/PublicContent'
+import { searchAuthors } from '../../domain/usecases/AuthorUseCases'
 import { arrangeLibraryResults, searchLibrary } from '../../domain/usecases/LibraryUseCases'
 import type { LibraryMessage } from './libraryMessage'
 import { useAddedSources } from './useAddedSources'
@@ -17,11 +19,14 @@ import { destinationName, useLibraryCopier, type CopyDestination } from './useLi
 export interface LibraryUiState {
   readonly query: string
   readonly type: LibraryItemType
+  // Searches usernames instead of items: the results open the page of a user
+  readonly searchUsers: boolean
   // Hides the items the user already copied
   readonly onlyNotAdded: boolean
   // Entries of the last search and the query that found them (the field may
   // have changed since)
   readonly entries: readonly LibraryEntry[]
+  readonly foundAuthors: readonly AuthorSummary[]
   readonly searchedQuery: string
   readonly relatedExpanded: boolean
   readonly isSearching: boolean
@@ -35,8 +40,10 @@ export interface LibraryUiState {
 const INITIAL: LibraryUiState = {
   query: '',
   type: 'COURSE',
+  searchUsers: false,
   onlyNotAdded: false,
   entries: [],
+  foundAuthors: [],
   searchedQuery: '',
   relatedExpanded: false,
   isSearching: false,
@@ -102,9 +109,27 @@ export function useLibraryViewModel(userId: string) {
     [state.entries, state.searchedQuery, state.onlyNotAdded, added, blocked],
   )
 
-  const search = async (query: string, type: LibraryItemType) => {
+  // Users found by their username, without those the user blocked
+  const authors = useMemo(() => {
+    const blockedIds = new Set(blocked.map((it) => it.userId))
+    return state.foundAuthors.filter((it) => !blockedIds.has(it.ownerId))
+  }, [state.foundAuthors, blocked])
+
+  const search = async (query: string, type: LibraryItemType, users: boolean) => {
     const id = ++searchId.current
     setState((s) => ({ ...s, isSearching: true, searchFailed: false, message: null }))
+    if (users) {
+      const found = await searchAuthors(libraryRepository, userId, query)
+      if (id !== searchId.current) return
+      setState((s) => ({
+        ...s,
+        foundAuthors: found.ok ? found.value : [],
+        isSearching: false,
+        hasSearched: true,
+        searchFailed: !found.ok,
+      }))
+      return
+    }
     const result = await searchLibrary(libraryRepository, userId, query, type)
     if (id !== searchId.current) return
     setState((s) => ({
@@ -139,14 +164,19 @@ export function useLibraryViewModel(userId: string) {
     results,
     copier,
     onQueryChange: (query: string) => setState((s) => ({ ...s, query })),
+    authors,
     onTypeChange: (type: LibraryItemType) => {
-      setState((s) => ({ ...s, type }))
-      if (state.hasSearched) void search(state.query, type)
+      setState((s) => ({ ...s, type, searchUsers: false }))
+      if (state.hasSearched) void search(state.query, type, false)
+    },
+    onSearchUsers: () => {
+      setState((s) => ({ ...s, searchUsers: true }))
+      if (state.hasSearched) void search(state.query, state.type, true)
     },
     onOnlyNotAddedChange: (onlyNotAdded: boolean) => setState((s) => ({ ...s, onlyNotAdded })),
     onRelatedExpandedChange: (relatedExpanded: boolean) =>
       setState((s) => ({ ...s, relatedExpanded })),
-    search: () => void search(state.query, state.type),
+    search: () => void search(state.query, state.type, state.searchUsers),
     // Copies the entry under name: the id of the copy, to open a copied
     // course; null when the copy failed
     copy,
