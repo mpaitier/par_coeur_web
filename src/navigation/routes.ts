@@ -32,6 +32,8 @@ export const Routes = {
   flashcardTraining: '/flashcard-training',
   // How to delete an account, readable without being signed in (Play Store)
   accountDeletion: '/suppression-compte',
+  // Privacy policy, readable without being signed in (Play Store)
+  privacyPolicy: '/confidentialite',
 } as const
 
 // A tab of the settings, the first one without a parameter

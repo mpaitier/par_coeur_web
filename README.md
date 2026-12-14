@@ -93,6 +93,8 @@ En ajoutant un élément de la librairie, on peut le renommer (nom du cours, tit
 
 ### Publication sur le Play Store
 
+La page <https://par-coeur-83.web.app/confidentialite> affiche la politique de confidentialité sans compte. Son texte, `src/features/moderation/presentation/components/privacyPolicy.md`, est une copie de `docs/confidentialite.md` du dépôt Android : à recopier à chaque modification, comme les conditions d'utilisation.
+
 La page <https://par-coeur-83.web.app/suppression-compte> se lit sans compte : c'est l'adresse à donner dans le formulaire Sécurité des données de la Play Console. Elle explique où supprimer son compte dans l'app et sur le site, ce qui est effacé et à qui écrire sans accès au compte. La suppression efface les mêmes collections que l'app (`OWNED_COLLECTIONS` dans `src/core/firebase/collections.ts`), y compris `feedback` que seule l'app écrit pour l'instant.
 
 En bas du menu ☰, « Télécharger pour Android » mène à la dernière version publiée sur GitHub, préversions comprises, demandée à l'API GitHub à l'ouverture du menu. Une fois l'app sur le Play Store, renseigner `PLAY_STORE_URL` dans `src/features/download/data/repositories/GitHubAndroidAppRepository.ts` : le lien mènera au store.

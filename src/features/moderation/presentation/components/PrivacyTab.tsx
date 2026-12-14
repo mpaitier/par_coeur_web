@@ -8,10 +8,6 @@ import {
 import { useBlockedUsersViewModel } from '../viewmodels/useBlockedUsersViewModel'
 import styles from './PrivacyTab.module.css'
 
-// Published with the code of the app, readable without an account
-export const PRIVACY_POLICY_URL =
-  'https://github.com/mpaitier/par_coeur/blob/main/docs/confidentialite.md'
-
 // Blocked authors, and the terms of use and the privacy policy, like PrivacyTab.kt
 export function PrivacyTab() {
   const user = useCurrentUser()
@@ -57,7 +53,7 @@ export function PrivacyTab() {
         <ButtonLink variant="outlined" to={Routes.terms}>
           Conditions d’utilisation
         </ButtonLink>
-        <ButtonLink variant="outlined" to={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer">
+        <ButtonLink variant="outlined" to={Routes.privacyPolicy}>
           Politique de confidentialité
         </ButtonLink>
       </SettingsSection>
