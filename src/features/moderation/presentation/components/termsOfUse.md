@@ -45,4 +45,4 @@ Ces conditions peuvent évoluer avec l'app. Si elles changent, l'app te demander
 
 ## Contact
 
-Pour une question, ou pour signaler un problème en dehors de l'app, tu peux ouvrir une [issue sur GitHub](https://github.com/mpaitier/par_coeur/issues).
+Pour une question, ou pour signaler un problème en dehors de l'app, écris à [mpaitier.apps@gmail.com](mailto:mpaitier.apps@gmail.com).

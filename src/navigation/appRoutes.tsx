@@ -1,4 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router'
+import { AccountDeletionScreen } from '../features/account/presentation/screens/AccountDeletionScreen'
 import { ProfileSetupScreen } from '../features/account/presentation/screens/ProfileSetupScreen'
 import { SignInScreen } from '../features/auth/presentation/screens/SignInScreen'
 import { SignUpScreen } from '../features/auth/presentation/screens/SignUpScreen'
@@ -29,6 +30,8 @@ import {
 import { Routes } from './routes'
 
 export const appRoutes: RouteObject[] = [
+  // Public: signed in or not, terms accepted or not
+  { path: Routes.accountDeletion, element: <AccountDeletionScreen /> },
   {
     element: <RedirectIfSignedIn />,
     children: [

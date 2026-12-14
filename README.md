@@ -83,6 +83,12 @@ Le bouton « Suivre » de la page crée un document privé dans `follows` : la p
 
 En ajoutant un élément de la librairie, on peut le renommer (nom du cours, titre du chapitre, terme ou question). Laissé vide, le champ garde le nom d'origine.
 
+### Publication sur le Play Store
+
+La page <https://par-coeur-83.web.app/suppression-compte> se lit sans compte : c'est l'adresse à donner dans le formulaire Sécurité des données de la Play Console. Elle explique où supprimer son compte dans l'app et sur le site, ce qui est effacé et à qui écrire sans accès au compte. La suppression efface les mêmes collections que l'app (`OWNED_COLLECTIONS` dans `src/core/firebase/collections.ts`), y compris `feedback` que seule l'app écrit pour l'instant.
+
+En bas du menu ☰, « Télécharger pour Android » mène à la dernière version publiée sur GitHub, préversions comprises, demandée à l'API GitHub à l'ouverture du menu. Une fois l'app sur le Play Store, renseigner `PLAY_STORE_URL` dans `src/features/download/data/repositories/GitHubAndroidAppRepository.ts` : le lien mènera au store.
+
 ## Déploiement
 
 Le site est hébergé sur Firebase Hosting, dans le même projet, à l'adresse <https://par-coeur-83.web.app>. Ce domaine et `localhost` sont autorisés d'office pour la connexion Google.

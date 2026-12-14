@@ -53,3 +53,11 @@ test('the privacy tab opens the terms and the privacy policy', async () => {
     '/settings?tab=privacy',
   )
 })
+
+test('the terms give an e-mail address to write to, like on Android', async () => {
+  renderApp({ path: '/terms', user: testUser() })
+  expect(await screen.findByRole('link', { name: 'mpaitier.apps@gmail.com' })).toHaveAttribute(
+    'href',
+    'mailto:mpaitier.apps@gmail.com',
+  )
+})

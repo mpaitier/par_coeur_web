@@ -26,6 +26,7 @@ import { LibraryEntryRepositoryImpl } from '../features/library/data/repositorie
 import { LocalStorageLastPlaceRepository } from '../features/year/data/repositories/LocalStorageLastPlaceRepository'
 import { YearRepositoryImpl } from '../features/year/data/repositories/YearRepositoryImpl'
 import type { StudyYear } from '../features/year/domain/entities/StudyYear'
+import { FakeAndroidAppRepository } from './FakeAndroidAppRepository'
 import { FakeAuthRepository } from './FakeAuthRepository'
 import { FakeProfileRepository } from './FakeProfileRepository'
 import { LocalStorageSettingsRepository } from '../features/settings/data/repositories/LocalStorageSettingsRepository'
@@ -98,6 +99,7 @@ export function createTestRepositories(data: TestData = {}) {
     lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
     recentColorRepository: new LocalStorageRecentColorRepository(localStorage),
     settingsRepository: new LocalStorageSettingsRepository(localStorage),
+    androidAppRepository: new FakeAndroidAppRepository(),
   }
 }
 

@@ -117,6 +117,12 @@
   background: color-mix(in srgb, var(--on-surface) 8%, transparent);
 }
 
+.footer {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--outline-variant);
+}
+
 .item[aria-current='page'] {
   background: var(--rose-container);
   color: var(--on-rose-container);
