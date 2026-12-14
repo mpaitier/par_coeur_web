@@ -24,6 +24,8 @@ import {
 } from '../../features/flashcard/data/models/FlashcardModels'
 import { FlashcardRepositoryImpl } from '../../features/flashcard/data/repositories/FlashcardRepositoryImpl'
 import { GitHubAndroidAppRepository } from '../../features/download/data/repositories/GitHubAndroidAppRepository'
+import { feedbackMapping } from '../../features/feedback/data/models/FeedbackModel'
+import { FeedbackRepositoryImpl } from '../../features/feedback/data/repositories/FeedbackRepositoryImpl'
 import { FirebaseImageRepository } from '../../features/image/data/repositories/FirebaseImageRepository'
 import { followMapping } from '../../features/library/data/models/FollowModel'
 import { FollowRepositoryImpl } from '../../features/library/data/repositories/FollowRepositoryImpl'
@@ -45,6 +47,7 @@ import {
   COURSES,
   DEADLINES,
   DEFINITIONS,
+  FEEDBACK,
   FLASHCARDS,
   FLASHCARD_PROGRESS,
   FOLLOWS,
@@ -115,6 +118,7 @@ export function createFirebaseContainer(): AppContainer {
     lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
     recentColorRepository: new LocalStorageRecentColorRepository(localStorage),
     settingsRepository: new LocalStorageSettingsRepository(localStorage),
+    feedbackRepository: new FeedbackRepositoryImpl(store(firestore, FEEDBACK, feedbackMapping)),
     androidAppRepository: new GitHubAndroidAppRepository(),
   }
 }

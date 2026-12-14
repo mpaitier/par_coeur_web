@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { AccountTab } from '../../../account/presentation/components/AccountTab'
 import { ProfileTab } from '../../../account/presentation/components/ProfileTab'
+import { HelpTab } from '../../../feedback/presentation/components/HelpTab'
 import { PrivacyTab } from '../../../moderation/presentation/components/PrivacyTab'
 import { AppearanceTab } from '../components/AppearanceTab'
 import styles from './SettingsScreen.module.css'
@@ -70,9 +71,14 @@ export function SettingsScreen() {
           </>
         )}
         {tab === 'help' && (
-          <SettingsPart title="Confidentialité" first>
-            <PrivacyTab />
-          </SettingsPart>
+          <>
+            <SettingsPart title="Aide" first>
+              <HelpTab />
+            </SettingsPart>
+            <SettingsPart title="Confidentialité">
+              <PrivacyTab />
+            </SettingsPart>
+          </>
         )}
       </main>
     </>

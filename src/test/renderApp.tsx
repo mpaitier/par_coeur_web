@@ -41,6 +41,8 @@ import { BlockRepositoryImpl } from '../features/moderation/data/repositories/Bl
 import type { BlockedUser } from '../features/moderation/domain/entities/BlockedUser'
 import { ReportRepositoryImpl } from '../features/moderation/data/repositories/ReportRepositoryImpl'
 import type { Report } from '../features/moderation/domain/entities/Report'
+import { FeedbackRepositoryImpl } from '../features/feedback/data/repositories/FeedbackRepositoryImpl'
+import type { Feedback } from '../features/feedback/domain/entities/Feedback'
 import { TERMS_VERSION } from '../features/moderation/domain/entities/TermsOfUse'
 
 // Every test user has the id user-1 (see testUser)
@@ -78,6 +80,7 @@ export function createTestRepositories(data: TestData = {}) {
     deadlines: memory(data.deadlines),
     library: memory(data.library),
     reports: memory<Report>(),
+    feedback: memory<Feedback>(),
     blocks: memory(data.blocks),
     follows: memory(data.follows),
   }
@@ -99,6 +102,7 @@ export function createTestRepositories(data: TestData = {}) {
     lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
     recentColorRepository: new LocalStorageRecentColorRepository(localStorage),
     settingsRepository: new LocalStorageSettingsRepository(localStorage),
+    feedbackRepository: new FeedbackRepositoryImpl(stores.feedback),
     androidAppRepository: new FakeAndroidAppRepository(),
   }
 }

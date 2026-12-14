@@ -9,6 +9,7 @@ import type { CourseRepository } from '../../features/course/domain/repositories
 import type { DeadlineRepository } from '../../features/deadline/domain/repositories/DeadlineRepository'
 import type { AndroidAppRepository } from '../../features/download/domain/repositories/AndroidAppRepository'
 import type { DefinitionRepository } from '../../features/definition/domain/repositories/DefinitionRepository'
+import type { FeedbackRepository } from '../../features/feedback/domain/repositories/FeedbackRepository'
 import type { FlashcardRepository } from '../../features/flashcard/domain/repositories/FlashcardRepository'
 import type { ImageRepository } from '../../features/image/domain/repositories/ImageRepository'
 import type { LibraryEntryRepository } from '../../features/library/domain/repositories/LibraryEntryRepository'
@@ -48,6 +49,8 @@ export interface AppContainer {
   readonly reportRepository: ReportRepository
   // Authors the user blocked, hidden from the library
   readonly blockRepository: BlockRepository
+  // Bug reports and ideas sent from the help tab
+  readonly feedbackRepository: FeedbackRepository
   readonly lastPlaceRepository: LastPlaceRepository
   readonly recentColorRepository: RecentColorRepository
   readonly settingsRepository: SettingsRepository

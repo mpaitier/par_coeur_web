@@ -1,8 +1,13 @@
+import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
+const { version } = JSON.parse(readFileSync('./package.json', 'utf8')) as { version: string }
+
 export default defineConfig({
   plugins: [react()],
+  // Shown in the help tab and sent with each feedback
+  define: { PAR_COEUR_VERSION: JSON.stringify(version) },
   build: {
     // Firestore with its offline cache weighs about 620 kB on its own
     chunkSizeWarningLimit: 700,

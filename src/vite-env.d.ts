@@ -12,3 +12,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+// Version of package.json, set by vite.config.ts
+declare const PAR_COEUR_VERSION: string

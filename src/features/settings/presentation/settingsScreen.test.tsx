@@ -118,7 +118,10 @@ test('the settings have three tabs, each grouping titled parts', async () => {
   expect(parts).toEqual(['Profil', 'Compte'])
 
   await user.click(screen.getByRole('tab', { name: 'Aide' }))
-  expect(screen.getByRole('heading', { level: 2, name: 'Confidentialité' })).toBeInTheDocument()
+  expect(screen.getAllByRole('heading', { level: 2 }).map((it) => it.textContent)).toEqual([
+    'Aide',
+    'Confidentialité',
+  ])
   await user.click(screen.getByRole('tab', { name: 'Préférences' }))
   expect(window.location.search).toBe('')
 })
