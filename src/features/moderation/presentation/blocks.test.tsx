@@ -49,7 +49,7 @@ test('blocking an author hides all their items at once', async () => {
 
 test('the privacy tab lists the blocked authors and unblocks them', async () => {
   const { user, stores } = renderApp({
-    path: '/settings?tab=privacy',
+    path: '/settings?tab=help',
     user: testUser(),
     blocks: [
       { id: 'b1', userId: 'paul', username: 'Paul', blockedAt: 1 },
@@ -70,6 +70,6 @@ test('the privacy tab lists the blocked authors and unblocks them', async () => 
 })
 
 test('the privacy tab explains how to block when nobody is', async () => {
-  renderApp({ path: '/settings?tab=privacy', user: testUser() })
+  renderApp({ path: '/settings?tab=help', user: testUser() })
   expect(await screen.findByText(/Aucun auteur bloqué/)).toBeInTheDocument()
 })

@@ -68,6 +68,22 @@ export class DefinitionRepositoryImpl implements DefinitionRepository {
     return this.#texts.update(userId, (texts) => [...texts, text])
   }
 
+  async addDefinitions(userId: string, definitions: readonly Definition[]): Promise<void> {
+    if (definitions.length === 0) return
+    const texts = definitions.map(({ level: _level, practiceDates: _dates, ...text }) => text)
+    const progress = definitions
+      .filter((it) => it.level !== 'NOT_STARTED' || it.practiceDates.length > 0)
+      .map((it): DefinitionProgress => ({
+        definitionId: it.id,
+        level: it.level,
+        practiceDates: [...it.practiceDates].sort((a, b) => a - b),
+      }))
+    await this.#texts.update(userId, (items) => [...items, ...texts])
+    if (progress.length > 0) {
+      await this.#progress.update(userId, (items) => [...items, ...progress])
+    }
+  }
+
   updateVisibility(userId: string, changes: readonly VisibilityChange[]): Promise<void> {
     if (changes.length === 0) return Promise.resolve()
     return this.#texts.update(userId, (items) => applyVisibility(items, changes))

@@ -1,12 +1,10 @@
+import { CONTACT_EMAIL } from '../../../../core/utils/contact'
+import { Link } from 'react-router'
 import { Routes, settingsTabPath } from '../../../../navigation/routes'
 import { AppLogo } from '../../../../shared/components/AppLogo'
 import { ButtonLink } from '../../../../shared/components/Button'
 import { useSession } from '../../../auth/presentation/viewmodels/session'
-import { PRIVACY_POLICY_URL } from '../../../moderation/presentation/components/PrivacyTab'
 import styles from './AccountDeletionScreen.module.css'
-
-// Address answered by the developer, the same as in the privacy policy
-export const CONTACT_EMAIL = 'mpaitier.apps@gmail.com'
 
 // What the deletion erases, in the order of UserDataDataSource.kt and of the
 // privacy policy
@@ -79,10 +77,7 @@ export function AccountDeletionScreen() {
           </p>
           <p>
             Le détail des données enregistrées est dans la{' '}
-            <a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer">
-              politique de confidentialité
-            </a>
-            .
+            <Link to={Routes.privacyPolicy}>politique de confidentialité</Link>.
           </p>
         </div>
         {session.status !== 'LOADING' && (

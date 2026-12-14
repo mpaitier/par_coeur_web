@@ -1,25 +1,40 @@
+import type { ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { AccountTab } from '../../../account/presentation/components/AccountTab'
 import { ProfileTab } from '../../../account/presentation/components/ProfileTab'
+import { BackupSection } from '../../../backup/presentation/components/BackupSection'
+import { HelpTab } from '../../../feedback/presentation/components/HelpTab'
 import { PrivacyTab } from '../../../moderation/presentation/components/PrivacyTab'
 import { AppearanceTab } from '../components/AppearanceTab'
 import styles from './SettingsScreen.module.css'
 
-// The notifications tab of the app is left out: reminders and vibrations
-// only exist on the phone
+// Three tabs, each grouping parts that keep their own title, like
+// SettingsScreen.kt. The notifications part of the app is left out: reminders
+// and vibrations only exist on the phone.
 const TABS = [
-  { id: 'appearance', label: 'Apparence' },
-  { id: 'profile', label: 'Profil' },
-  { id: 'privacy', label: 'Confidentialité' },
+  { id: 'preferences', label: 'Préférences' },
   { id: 'account', label: 'Compte' },
+  { id: 'help', label: 'Aide' },
 ] as const
 type Tab = (typeof TABS)[number]['id']
 
-// One tab per subject, like SettingsScreen.kt. The tab is in the address.
+// Addresses of the four tabs used before, still opened at the right place
+const FORMER_TABS: Readonly<Record<string, Tab>> = {
+  appearance: 'preferences',
+  profile: 'account',
+  privacy: 'help',
+}
+
+const tabOf = (param: string | null): Tab =>
+  TABS.find((it) => it.id === param)?.id ??
+  (param === null ? undefined : FORMER_TABS[param]) ??
+  'preferences'
+
+// The tab is in the address
 export function SettingsScreen() {
   const [params, setParams] = useSearchParams()
-  const tab: Tab = TABS.find((it) => it.id === params.get('tab'))?.id ?? 'appearance'
+  const tab = tabOf(params.get('tab'))
   const label = TABS.find((it) => it.id === tab)?.label ?? ''
   return (
     <>
@@ -33,7 +48,7 @@ export function SettingsScreen() {
             className={styles.tab}
             aria-selected={tab === it.id}
             onClick={() =>
-              setParams(it.id === 'appearance' ? {} : { tab: it.id }, { replace: true })
+              setParams(it.id === 'preferences' ? {} : { tab: it.id }, { replace: true })
             }
           >
             {it.label}
@@ -41,11 +56,54 @@ export function SettingsScreen() {
         ))}
       </div>
       <main className={styles.content} role="tabpanel" aria-label={label}>
-        {tab === 'appearance' && <AppearanceTab />}
-        {tab === 'profile' && <ProfileTab />}
-        {tab === 'privacy' && <PrivacyTab />}
-        {tab === 'account' && <AccountTab />}
+        {tab === 'preferences' && (
+          <SettingsPart title="Apparence" first>
+            <AppearanceTab />
+          </SettingsPart>
+        )}
+        {tab === 'account' && (
+          <>
+            <SettingsPart title="Profil" first>
+              <ProfileTab />
+            </SettingsPart>
+            <SettingsPart title="Sauvegarde">
+              <BackupSection />
+            </SettingsPart>
+            <SettingsPart title="Compte">
+              <AccountTab />
+            </SettingsPart>
+          </>
+        )}
+        {tab === 'help' && (
+          <>
+            <SettingsPart title="Aide" first>
+              <HelpTab />
+            </SettingsPart>
+            <SettingsPart title="Confidentialité">
+              <PrivacyTab />
+            </SettingsPart>
+          </>
+        )}
       </main>
     </>
+  )
+}
+
+// One part of a tab, under its title, separated from the previous one by a
+// line across the page, like SettingsPartTitle.kt
+function SettingsPart({
+  title,
+  first = false,
+  children,
+}: {
+  readonly title: string
+  readonly first?: boolean
+  readonly children: ReactNode
+}) {
+  return (
+    <div className={first ? styles.part : `${styles.part} ${styles.divided}`}>
+      <h2 className={styles.partTitle}>{title}</h2>
+      {children}
+    </div>
   )
 }

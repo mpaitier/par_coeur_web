@@ -6,6 +6,7 @@ import { ProfileRepositoryImpl } from '../../features/account/data/repositories/
 import { SchoolRepositoryImpl } from '../../features/account/data/repositories/SchoolRepositoryImpl'
 import { FirebaseAuthDataSource } from '../../features/auth/data/datasources/FirebaseAuthDataSource'
 import { AuthRepositoryImpl } from '../../features/auth/data/repositories/AuthRepositoryImpl'
+import { BrowserBackupRepository } from '../../features/backup/data/repositories/BrowserBackupRepository'
 import { chapterMapping } from '../../features/chapter/data/models/ChapterModel'
 import { ChapterRepositoryImpl } from '../../features/chapter/data/repositories/ChapterRepositoryImpl'
 import { LocalStorageRecentColorRepository } from '../../features/color/data/repositories/LocalStorageRecentColorRepository'
@@ -24,6 +25,8 @@ import {
 } from '../../features/flashcard/data/models/FlashcardModels'
 import { FlashcardRepositoryImpl } from '../../features/flashcard/data/repositories/FlashcardRepositoryImpl'
 import { GitHubAndroidAppRepository } from '../../features/download/data/repositories/GitHubAndroidAppRepository'
+import { feedbackMapping } from '../../features/feedback/data/models/FeedbackModel'
+import { FeedbackRepositoryImpl } from '../../features/feedback/data/repositories/FeedbackRepositoryImpl'
 import { FirebaseImageRepository } from '../../features/image/data/repositories/FirebaseImageRepository'
 import { followMapping } from '../../features/library/data/models/FollowModel'
 import { FollowRepositoryImpl } from '../../features/library/data/repositories/FollowRepositoryImpl'
@@ -45,6 +48,7 @@ import {
   COURSES,
   DEADLINES,
   DEFINITIONS,
+  FEEDBACK,
   FLASHCARDS,
   FLASHCARD_PROGRESS,
   FOLLOWS,
@@ -115,6 +119,8 @@ export function createFirebaseContainer(): AppContainer {
     lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
     recentColorRepository: new LocalStorageRecentColorRepository(localStorage),
     settingsRepository: new LocalStorageSettingsRepository(localStorage),
+    backupRepository: new BrowserBackupRepository(),
+    feedbackRepository: new FeedbackRepositoryImpl(store(firestore, FEEDBACK, feedbackMapping)),
     androidAppRepository: new GitHubAndroidAppRepository(),
   }
 }

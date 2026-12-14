@@ -4,6 +4,7 @@ import { App } from '../App'
 import type { AppContainer } from '../core/di/AppContainer'
 import { InMemoryListStore } from '../core/storage/InMemoryListStore'
 import type { User } from '../features/auth/domain/entities/User'
+import { BrowserBackupRepository } from '../features/backup/data/repositories/BrowserBackupRepository'
 import { ChapterRepositoryImpl } from '../features/chapter/data/repositories/ChapterRepositoryImpl'
 import type { Chapter } from '../features/chapter/domain/entities/Chapter'
 import { LocalStorageRecentColorRepository } from '../features/color/data/repositories/LocalStorageRecentColorRepository'
@@ -41,6 +42,8 @@ import { BlockRepositoryImpl } from '../features/moderation/data/repositories/Bl
 import type { BlockedUser } from '../features/moderation/domain/entities/BlockedUser'
 import { ReportRepositoryImpl } from '../features/moderation/data/repositories/ReportRepositoryImpl'
 import type { Report } from '../features/moderation/domain/entities/Report'
+import { FeedbackRepositoryImpl } from '../features/feedback/data/repositories/FeedbackRepositoryImpl'
+import type { Feedback } from '../features/feedback/domain/entities/Feedback'
 import { TERMS_VERSION } from '../features/moderation/domain/entities/TermsOfUse'
 
 // Every test user has the id user-1 (see testUser)
@@ -78,6 +81,7 @@ export function createTestRepositories(data: TestData = {}) {
     deadlines: memory(data.deadlines),
     library: memory(data.library),
     reports: memory<Report>(),
+    feedback: memory<Feedback>(),
     blocks: memory(data.blocks),
     follows: memory(data.follows),
   }
@@ -99,6 +103,9 @@ export function createTestRepositories(data: TestData = {}) {
     lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
     recentColorRepository: new LocalStorageRecentColorRepository(localStorage),
     settingsRepository: new LocalStorageSettingsRepository(localStorage),
+    // Images of a ZIP: none in the tests, the network is never used
+    backupRepository: new BrowserBackupRepository(() => Promise.reject(new Error('offline'))),
+    feedbackRepository: new FeedbackRepositoryImpl(stores.feedback),
     androidAppRepository: new FakeAndroidAppRepository(),
   }
 }

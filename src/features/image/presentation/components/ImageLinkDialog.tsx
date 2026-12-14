@@ -3,6 +3,7 @@ import { Button } from '../../../../shared/components/Button'
 import { Dialog } from '../../../../shared/components/Dialog'
 import { TextField } from '../../../../shared/components/TextField'
 import { isValidImageLink } from '../../domain/entities/ElementImage'
+import { ImageHostingInfoButton } from './ImageHostingInfo'
 import styles from './Images.module.css'
 
 interface ImageLinkDialogProps {
@@ -32,6 +33,7 @@ export function ImageLinkDialog({ onConfirm, onDismiss }: ImageLinkDialogProps) 
     <Dialog
       title="Image depuis un lien"
       onDismiss={onDismiss}
+      titleAction={<ImageHostingInfoButton />}
       actions={
         <>
           <Button variant="text" onClick={onDismiss}>

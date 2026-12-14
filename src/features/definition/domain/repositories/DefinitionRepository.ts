@@ -12,6 +12,9 @@ export interface DefinitionRepository {
   getDefinitions(userId: string): Promise<readonly Definition[]>
   // A new definition has no progress document until its first exercise
   addDefinition(userId: string, definition: Definition): Promise<void>
+  // Adds many definitions at once (an import), with their progress: a
+  // progress document only for those with a level or exercises
+  addDefinitions(userId: string, definitions: readonly Definition[]): Promise<void>
   // Changes the term and the content, and the images when given; the
   // progress is kept
   updateDefinition(

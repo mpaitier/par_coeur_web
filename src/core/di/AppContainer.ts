@@ -3,12 +3,14 @@ import type { ProfileRepository } from '../../features/account/domain/repositori
 import type { UserDataRepository } from '../../features/account/domain/repositories/UserDataRepository'
 import type { SchoolRepository } from '../../features/account/domain/repositories/SchoolRepository'
 import type { AuthRepository } from '../../features/auth/domain/repositories/AuthRepository'
+import type { BackupRepository } from '../../features/backup/domain/repositories/BackupRepository'
 import type { ChapterRepository } from '../../features/chapter/domain/repositories/ChapterRepository'
 import type { RecentColorRepository } from '../../features/color/domain/repositories/RecentColorRepository'
 import type { CourseRepository } from '../../features/course/domain/repositories/CourseRepository'
 import type { DeadlineRepository } from '../../features/deadline/domain/repositories/DeadlineRepository'
 import type { AndroidAppRepository } from '../../features/download/domain/repositories/AndroidAppRepository'
 import type { DefinitionRepository } from '../../features/definition/domain/repositories/DefinitionRepository'
+import type { FeedbackRepository } from '../../features/feedback/domain/repositories/FeedbackRepository'
 import type { FlashcardRepository } from '../../features/flashcard/domain/repositories/FlashcardRepository'
 import type { ImageRepository } from '../../features/image/domain/repositories/ImageRepository'
 import type { LibraryEntryRepository } from '../../features/library/domain/repositories/LibraryEntryRepository'
@@ -48,6 +50,10 @@ export interface AppContainer {
   readonly reportRepository: ReportRepository
   // Authors the user blocked, hidden from the library
   readonly blockRepository: BlockRepository
+  // Backup files of the account, made and read in the browser
+  readonly backupRepository: BackupRepository
+  // Bug reports and ideas sent from the help tab
+  readonly feedbackRepository: FeedbackRepository
   readonly lastPlaceRepository: LastPlaceRepository
   readonly recentColorRepository: RecentColorRepository
   readonly settingsRepository: SettingsRepository

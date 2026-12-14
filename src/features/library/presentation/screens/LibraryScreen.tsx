@@ -185,7 +185,7 @@ export function LibraryScreen() {
       {blocking && (
         <ConfirmDialog
           title={`Bloquer ${blocking.author} ?`}
-          message="Ses cours, chapitres, définitions et flashcards n’apparaîtront plus dans tes recherches. Il n’est pas prévenu, et tu peux le débloquer quand tu veux dans les paramètres, onglet Confidentialité."
+          message="Ses cours, chapitres, définitions et flashcards n’apparaîtront plus dans tes recherches. Il n’est pas prévenu, et tu peux le débloquer quand tu veux dans les paramètres, onglet Aide, partie Confidentialité."
           confirmLabel="Bloquer"
           onConfirm={() => {
             const entry = blocking

@@ -27,3 +27,11 @@ test('the deletion page does not ask to accept the terms first', async () => {
   expect(await screen.findByRole('heading', { name: 'Supprimer son compte' })).toBeInTheDocument()
   expect(window.location.pathname).toBe('/suppression-compte')
 })
+
+test('the deletion page links to the privacy policy of the site', async () => {
+  renderApp({ path: '/suppression-compte' })
+  expect(await screen.findByRole('link', { name: 'politique de confidentialité' })).toHaveAttribute(
+    'href',
+    '/confidentialite',
+  )
+})

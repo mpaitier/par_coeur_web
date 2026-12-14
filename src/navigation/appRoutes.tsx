@@ -16,6 +16,7 @@ import { ExerciseScreen } from '../features/learning/presentation/screens/Exerci
 import { AuthorScreen } from '../features/library/presentation/screens/AuthorScreen'
 import { LibraryScreen } from '../features/library/presentation/screens/LibraryScreen'
 import { TermsAcceptanceScreen } from '../features/moderation/presentation/screens/TermsAcceptanceScreen'
+import { PrivacyPolicyScreen } from '../features/moderation/presentation/screens/PrivacyPolicyScreen'
 import { TermsScreen } from '../features/moderation/presentation/screens/TermsScreen'
 import { SettingsScreen } from '../features/settings/presentation/screens/SettingsScreen'
 import { YearListScreen } from '../features/year/presentation/screens/YearListScreen'
@@ -32,6 +33,7 @@ import { Routes } from './routes'
 export const appRoutes: RouteObject[] = [
   // Public: signed in or not, terms accepted or not
   { path: Routes.accountDeletion, element: <AccountDeletionScreen /> },
+  { path: Routes.privacyPolicy, element: <PrivacyPolicyScreen /> },
   {
     element: <RedirectIfSignedIn />,
     children: [

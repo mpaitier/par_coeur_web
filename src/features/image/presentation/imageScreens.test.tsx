@@ -109,7 +109,7 @@ test('once the limit of sent images is reached, only links can be added', async 
   const dialog = screen.getByRole('dialog', { name: 'Nouvelle définition' })
   expect(within(dialog).getByRole('button', { name: 'Ajouter depuis l’appareil' })).toBeDisabled()
   expect(within(dialog).getByRole('button', { name: 'Ajouter par lien' })).toBeEnabled()
-  expect(within(dialog).getByText(/Limite de 30 images importées atteinte/)).toBeInTheDocument()
+  expect(within(dialog).getByText(/Limite de 50 images importées atteinte/)).toBeInTheDocument()
 })
 
 test('the images of a definition open in full screen', async () => {
@@ -157,4 +157,31 @@ test('the question of a flashcard gets its images from the edit dialog', async (
   expect(await screen.findByRole('button', { name: 'Agrandir l’image 1' })).toBeInTheDocument()
   const [flashcard] = await flashcardRepository.getFlashcards(U)
   expect(flashcard?.images.map((it) => it.origin)).toEqual(['UPLOAD'])
+})
+
+test('the (i) button explains how to host an image and paste its link', async () => {
+  const { user } = renderApp({
+    user: testUser(),
+    path: '/chapters/chapter-1',
+    years: [testYear()],
+    courses: [testCourse()],
+    chapters: [testChapter()],
+  })
+  await user.click(await screen.findByRole('button', { name: 'Nouvelle définition' }))
+  const hosting = 'Héberger une image et coller son lien'
+  await user.click(screen.getByRole('button', { name: hosting }))
+  const info = screen.getByRole('dialog', { name: hosting })
+  expect(within(info).getByText(/limitées à 50 par compte/)).toBeInTheDocument()
+  expect(within(info).getByRole('link', { name: 'Postimages' })).toHaveAttribute(
+    'href',
+    'https://postimages.org',
+  )
+  await user.click(within(info).getByRole('button', { name: 'Compris' }))
+  expect(screen.queryByRole('dialog', { name: hosting })).toBeNull()
+
+  // Also in the link dialog, whose field still gets the focus
+  await user.click(screen.getByRole('button', { name: 'Ajouter par lien' }))
+  const link = screen.getByRole('dialog', { name: 'Image depuis un lien' })
+  expect(within(link).getByLabelText('Adresse de l’image')).toHaveFocus()
+  expect(within(link).getByRole('button', { name: hosting })).toBeInTheDocument()
 })

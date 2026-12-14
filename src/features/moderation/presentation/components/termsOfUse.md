@@ -25,7 +25,7 @@ Tu restes responsable de ce que tu partages. Il est interdit de partager :
 
 ## Signaler et bloquer
 
-Dans la librairie, le menu de chaque résultat permet de signaler un contenu ou son auteur, et de bloquer un auteur. Un auteur bloqué n'apparaît plus dans tes recherches. La liste des auteurs bloqués se trouve dans les paramètres, onglet Confidentialité, où tu peux aussi les débloquer.
+Dans la librairie, le menu de chaque résultat permet de signaler un contenu ou son auteur, et de bloquer un auteur. Un auteur bloqué n'apparaît plus dans tes recherches. La liste des auteurs bloqués se trouve dans les paramètres, onglet Aide, partie Confidentialité, où tu peux aussi les débloquer.
 
 Chaque signalement est lu. Un contenu qui ne respecte pas ces règles peut être retiré de la librairie sans préavis. En cas d'abus grave ou répété, le compte concerné peut être suspendu ou supprimé.
 

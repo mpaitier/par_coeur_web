@@ -8,7 +8,7 @@
   scrollbar-width: none;
 }
 
-/* On a narrow phone the four tabs scroll sideways instead of breaking */
+/* On a narrow phone the tabs scroll sideways instead of breaking */
 .tab {
   flex: 1 0 auto;
   padding: 12px 8px;
@@ -28,10 +28,26 @@
 }
 
 .content {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 16px 48px;
+}
+
+.part {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 16px 16px 48px;
+}
+
+/* The line is as wide as the line under the tabs */
+.divided {
+  margin: 32px -16px 0;
+  padding: 0 16px;
+  border-top: 1px solid var(--outline-variant);
+}
+
+.partTitle {
+  margin: 24px 8px 4px;
+  font-size: 1.5rem;
+  font-weight: 400;
 }

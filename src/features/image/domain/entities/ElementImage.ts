@@ -21,7 +21,7 @@ export type ImageInput =
   | { readonly kind: 'file'; readonly file: Blob; readonly previewUrl: string }
 
 // Same limits as ImageLimits.kt
-export const MAX_UPLOADS_PER_USER = 30
+export const MAX_UPLOADS_PER_USER = 50
 export const MAX_IMAGES_PER_ELEMENT = 5
 
 // QUOTA_REACHED: the user already sent MAX_UPLOADS_PER_USER images.

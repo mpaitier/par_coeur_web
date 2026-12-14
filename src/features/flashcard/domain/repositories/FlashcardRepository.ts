@@ -11,6 +11,9 @@ export interface FlashcardRepository {
   getFlashcards(userId: string): Promise<readonly Flashcard[]>
   // A new flashcard has no history document until its first review
   addFlashcard(userId: string, flashcard: Flashcard): Promise<void>
+  // Adds many flashcards at once (an import), with a history document for
+  // those already reviewed
+  addFlashcards(userId: string, flashcards: readonly Flashcard[]): Promise<void>
   // Changes the question and the answer; the history is kept
   updateVisibility(userId: string, changes: readonly VisibilityChange[]): Promise<void>
   // Changes the question and the answer, and the images when given

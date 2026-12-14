@@ -1,0 +1,64 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 6px 14px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.chip[aria-checked='true'] {
+  border-color: transparent;
+  background: var(--rose-container);
+  color: var(--on-rose-container);
+}
+
+/* Under the message, aligned with the counter of the subject */
+.counter {
+  margin-top: -8px;
+  padding: 0 16px;
+  color: var(--on-surface-variant);
+  font-size: 0.75rem;
+}
+
+.consent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.consent input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--rose);
+}
+
+.mail {
+  align-self: flex-start;
+  padding: 10px 20px;
+  border: 1px solid var(--outline);
+  border-radius: 999px;
+  color: var(--rose);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.mail:hover {
+  background: color-mix(in srgb, var(--rose) 8%, transparent);
+}

@@ -55,7 +55,7 @@ Ces valeurs ne sont pas des secrets au sens strict (elles finissent dans le Java
 
 ### Images
 
-Les définitions et les questions des flashcards peuvent avoir jusqu'à 5 images, comme dans l'app : un lien vers une image en ligne, ou un fichier de l'appareil compressé dans le navigateur (JPEG, 1600 px au plus) puis envoyé sur Firebase Storage, dans la limite de 30 par compte. Les règles de Storage (`storage.rules`) sont versionnées dans le dépôt Android, comme celles de Firestore.
+Les définitions et les questions des flashcards peuvent avoir jusqu'à 5 images, comme dans l'app : un lien vers une image en ligne, ou un fichier de l'appareil compressé dans le navigateur (JPEG, 1600 px au plus) puis envoyé sur Firebase Storage, dans la limite de 50 par compte. Le bouton (i) à côté des images explique comment héberger une image sur Postimages ou ImgBB et coller son lien direct, qui ne compte pas dans la limite. Les règles de Storage (`storage.rules`) sont versionnées dans le dépôt Android, comme celles de Firestore.
 
 Copier depuis la librairie un élément dont l'image a été importée duplique le fichier : le navigateur doit pouvoir le lire, ce que Storage refuse tant que le bucket n'autorise pas les adresses du site (CORS). À faire une fois, avec le fichier `storage-cors.json` du dépôt :
 
@@ -63,7 +63,7 @@ Copier depuis la librairie un élément dont l'image a été importée duplique 
 gcloud storage buckets update gs://par-coeur-83.firebasestorage.app --cors-file=storage-cors.json
 ```
 
-Sans ce réglage, la copie garde un lien vers l'image de l'auteur au lieu de la dupliquer.
+Sans ce réglage, la copie garde un lien vers l'image de l'auteur au lieu de la dupliquer, et l'export en ZIP échoue sur les images.
 
 ### Conditions d'utilisation et modération
 
@@ -71,7 +71,15 @@ Comme dans l'app, il faut accepter les conditions d'utilisation avant d'utiliser
 
 Le texte est une copie de celui de l'app (`app/src/main/res/raw/terms_of_use.md` côté Android, `src/features/moderation/presentation/components/termsOfUse.md` ici), et sa version est `TERMS_VERSION` (`TermsOfUse.VERSION` côté Android). Pour publier un nouveau texte, on change le fichier et la version dans les deux dépôts en même temps : chacun devra l'accepter à nouveau.
 
-Dans la librairie, le menu de chaque résultat permet de signaler le contenu ou son auteur (motif, commentaire de 500 caractères au plus, obligatoire pour « Autre chose ») et de bloquer l'auteur. Les signalements vont dans la collection `reports` et se lisent depuis la console Firebase. Les blocages sont des documents privés de `blocks` : les résultats d'un auteur bloqué sont écartés dans le navigateur. L'onglet Confidentialité des paramètres liste les auteurs bloqués, permet de les débloquer et ouvre les conditions d'utilisation et la politique de confidentialité. Les règles Firestore de ces deux collections sont dans le dépôt Android.
+Dans la librairie, le menu de chaque résultat permet de signaler le contenu ou son auteur (motif, commentaire de 500 caractères au plus, obligatoire pour « Autre chose ») et de bloquer l'auteur. Les signalements vont dans la collection `reports` et se lisent depuis la console Firebase. Les blocages sont des documents privés de `blocks` : les résultats d'un auteur bloqué sont écartés dans le navigateur. La partie Confidentialité de l'onglet Aide des paramètres liste les auteurs bloqués, permet de les débloquer et ouvre les conditions d'utilisation et la politique de confidentialité. Les règles Firestore de ces deux collections sont dans le dépôt Android.
+
+### Paramètres, retours et sauvegarde
+
+Les paramètres ont trois onglets, comme dans l'app : Préférences (Apparence), Compte (Profil, Sauvegarde, Compte) et Aide (Aide, Confidentialité). Les anciennes adresses (`?tab=profile`, `?tab=privacy`) ouvrent l'onglet qui contient maintenant leur partie.
+
+La partie Aide envoie un bug ou une idée dans la collection `feedback`, avec la version du site (celle de `package.json`) et le navigateur à la place du téléphone. L'adresse du compte n'est jointe que si la case « J'accepte d'être recontacté » est cochée. La Cloud Function `notifyFeedback` du dépôt Android l'envoie ensuite par e-mail.
+
+La partie Sauvegarde exporte le compte en JSON ou en ZIP, au même format que l'app (décrit dans `docs/sauvegarde.md` du dépôt Android) : un fichier exporté par l'app s'importe sur le site, et inversement. Le ZIP est fait dans le navigateur avec [fflate](https://github.com/101arrowz/fflate). L'import ajoute tout à côté de l'existant, avec de nouveaux ids et la progression ; les cours reviennent non publiés, et les images d'un ZIP sont envoyées à nouveau dans la limite de 50.
 
 ### Pages utilisateur et abonnements
 
@@ -84,6 +92,8 @@ Le bouton « Suivre » de la page crée un document privé dans `follows` : la p
 En ajoutant un élément de la librairie, on peut le renommer (nom du cours, titre du chapitre, terme ou question). Laissé vide, le champ garde le nom d'origine.
 
 ### Publication sur le Play Store
+
+La page <https://par-coeur-83.web.app/confidentialite> affiche la politique de confidentialité sans compte. Son texte, `src/features/moderation/presentation/components/privacyPolicy.md`, est une copie de `docs/confidentialite.md` du dépôt Android : à recopier à chaque modification, comme les conditions d'utilisation.
 
 La page <https://par-coeur-83.web.app/suppression-compte> se lit sans compte : c'est l'adresse à donner dans le formulaire Sécurité des données de la Play Console. Elle explique où supprimer son compte dans l'app et sur le site, ce qui est effacé et à qui écrire sans accès au compte. La suppression efface les mêmes collections que l'app (`OWNED_COLLECTIONS` dans `src/core/firebase/collections.ts`), y compris `feedback` que seule l'app écrit pour l'instant.
 
