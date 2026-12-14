@@ -1,7 +1,7 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { testChapter, testCourse, testDefinitionText, testYear } from '../../../test/builders'
 import { testUser } from '../../../test/FakeAuthRepository'
-import { renderApp } from '../../../test/renderApp'
+import { renderApp, TEST_USER_ID } from '../../../test/renderApp'
 
 // The files given to the browser to download
 function captureDownloads() {
@@ -66,4 +66,67 @@ test('the ZIP is named like the app, with a folder per year and period', async (
     'par-coeur.json',
     'L1 · S1/Électronique/01 - Diodes - définitions.md',
   ])
+})
+
+test('a backup of the app is imported next to the existing courses after a confirmation', async () => {
+  const { user, courseRepository, definitionRepository } = renderApp({
+    user: testUser(),
+    path: '/settings?tab=account',
+    courses: [testCourse({ id: 'existing', name: 'Déjà là' })],
+  })
+  // A file exported by the app, reduced to what matters here
+  const file = new File(
+    [
+      JSON.stringify({
+        app: 'par-coeur',
+        version: 1,
+        courses: [{ id: 'c1', name: 'Maths', isPublic: true }],
+        chapters: [{ id: 'h1', courseId: 'c1', title: 'Limites' }],
+        definitions: [
+          {
+            id: 'd1',
+            chapterId: 'h1',
+            term: 'Limite',
+            content: 'Valeur approchée',
+            level: 'LEVEL_4',
+            practiceDates: [1, 2],
+          },
+        ],
+      }),
+    ],
+    'par-coeur-2026-12-14.json',
+    { type: 'application/json' },
+  )
+  await user.upload(await screen.findByLabelText('Choisir une sauvegarde'), file)
+  const dialog = await screen.findByRole('dialog', { name: 'Importer cette sauvegarde ?' })
+  expect(
+    within(dialog).getByText('1 cours, 1 chapitre, 1 définition, 0 flashcard, 0 échéance'),
+  ).toBeInTheDocument()
+  await user.click(within(dialog).getByRole('button', { name: 'Importer' }))
+
+  expect(
+    await screen.findByText(
+      'Import terminé : 1 cours, 1 chapitre, 1 définition, 0 flashcard, 0 échéance.',
+    ),
+  ).toBeInTheDocument()
+  const courses = await courseRepository.getCourses(TEST_USER_ID)
+  expect(courses.map((it) => [it.name, it.isPublic])).toEqual([
+    ['Déjà là', false],
+    ['Maths', false],
+  ])
+  const [definition] = await definitionRepository.getDefinitions(TEST_USER_ID)
+  expect(definition).toEqual(expect.objectContaining({ level: 'LEVEL_4', practiceDates: [1, 2] }))
+})
+
+test('a file that is not a backup is refused without importing anything', async () => {
+  const { user, courseRepository } = renderApp({ user: testUser(), path: '/settings?tab=account' })
+  await user.upload(
+    await screen.findByLabelText('Choisir une sauvegarde'),
+    new File(['{"name": "autre"}'], 'autre.json', { type: 'application/json' }),
+  )
+  expect(
+    await screen.findByText('Ce fichier n’est pas une sauvegarde de Par cœur, ou il est abîmé.'),
+  ).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(await courseRepository.getCourses(TEST_USER_ID)).toEqual([])
 })

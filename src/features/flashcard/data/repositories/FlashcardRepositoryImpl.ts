@@ -60,6 +60,18 @@ export class FlashcardRepositoryImpl implements FlashcardRepository {
     return this.#texts.update(userId, (texts) => [...texts, text])
   }
 
+  async addFlashcards(userId: string, flashcards: readonly Flashcard[]): Promise<void> {
+    if (flashcards.length === 0) return
+    const texts = flashcards.map(({ reviews: _reviews, ...text }) => text)
+    const progress = flashcards
+      .filter((it) => it.reviews.length > 0)
+      .map((it): FlashcardProgress => ({ flashcardId: it.id, reviews: it.reviews }))
+    await this.#texts.update(userId, (items) => [...items, ...texts])
+    if (progress.length > 0) {
+      await this.#progress.update(userId, (items) => [...items, ...progress])
+    }
+  }
+
   updateVisibility(userId: string, changes: readonly VisibilityChange[]): Promise<void> {
     if (changes.length === 0) return Promise.resolve()
     return this.#texts.update(userId, (items) => applyVisibility(items, changes))
