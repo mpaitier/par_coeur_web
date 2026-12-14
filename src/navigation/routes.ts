@@ -30,11 +30,17 @@ export const Routes = {
   exercise: '/exercise',
   // A round of flashcards, same parameters
   flashcardTraining: '/flashcard-training',
+  // How to delete an account, readable without being signed in (Play Store)
+  accountDeletion: '/suppression-compte',
 } as const
+
+// A tab of the settings, the first one without a parameter
+export const settingsTabPath = (tab: string): string =>
+  `${Routes.settings}?${new URLSearchParams({ tab }).toString()}`
 
 // The settings tab with the blocked authors, the terms of use and the privacy
 // policy
-export const privacyTabPath = `${Routes.settings}?tab=privacy`
+export const privacyTabPath = settingsTabPath('privacy')
 
 export const authorPath = (
   ownerId: string,
