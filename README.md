@@ -118,7 +118,7 @@ firebase login                  # une seule fois
 npm run deploy                  # build puis mise en ligne
 ```
 
-`firebase.json` renvoie toutes les adresses vers `index.html` pour que la navigation côté navigateur marche aussi après un rechargement de page. Les fichiers de `assets/`, dont le nom change à chaque build, sont mis en cache un an ; `index.html` est revérifié à chaque visite.
+`firebase.json` renvoie toutes les adresses vers `index.html` pour que la navigation côté navigateur marche aussi après un rechargement de page. Les fichiers de `assets/`, dont le nom change à chaque build, sont mis en cache un an. `index.html` est revérifié à chaque visite, y compris quand il est servi sous une autre adresse (`/confidentialite`, `/courses/…`) : sans ce réglage, Firebase Hosting laisse le navigateur garder ces pages une heure, et une adresse ajoutée par un déploiement renverrait vers l'accueil pendant ce temps.
 
 ## Vérifications
 
