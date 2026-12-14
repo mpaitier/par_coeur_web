@@ -217,3 +217,50 @@ test('direct matches come first, the copied ones last, and the year follows the 
   })
   expect(matchYearPlace([], testLibraryEntry())).toEqual({ yearId: '', period: 1 })
 })
+
+test('a chapter is renamed while it is added', async () => {
+  const { user, chapterRepository } = renderApp({ ...base, path: '/library' })
+  await user.click(await screen.findByRole('radio', { name: 'Chapitre' }))
+  await user.type(screen.getByRole('searchbox'), 'jonction{Enter}')
+  const card = await screen.findByRole('article', { name: 'Jonction PN' })
+  await user.click(within(card).getByRole('button', { name: 'Ajouter à un cours' }))
+  const dialog = screen.getByRole('dialog', { name: 'Dans quel cours ?' })
+  const title = within(dialog).getByLabelText('Titre du chapitre')
+  expect(title).toHaveValue('Jonction PN')
+  await user.clear(title)
+  await user.type(title, '  La jonction  ')
+  await user.click(within(dialog).getByRole('button', { name: 'Électronique' }))
+  expect(await screen.findByRole('status')).toHaveTextContent('Ajouté à « Électronique »')
+  expect((await chapterRepository.getChapters(U)).find((it) => it.sourceId === 'jn')).toMatchObject(
+    { title: 'La jonction' },
+  )
+})
+
+test('a blank name keeps the original term of a definition', async () => {
+  const { user, definitionRepository } = renderApp({ ...base, path: '/library' })
+  await user.click(await screen.findByRole('radio', { name: 'Définition' }))
+  await user.type(screen.getByRole('searchbox'), 'dopage{Enter}')
+  const card = await screen.findByRole('article', { name: 'Dopage' })
+  await user.click(within(card).getByRole('button', { name: 'Ajouter à un chapitre' }))
+  const target = screen.getByRole('dialog', { name: 'Dans quel chapitre ?' })
+  await user.clear(within(target).getByLabelText('Terme'))
+  await user.click(within(target).getByRole('button', { name: 'Diodes' }))
+  expect(await screen.findByRole('status')).toHaveTextContent('Ajouté à « Diodes »')
+  const copy = (await definitionRepository.getDefinitions(U)).find((it) => it.sourceId === 'dop')
+  expect(copy?.term).toBe('Dopage')
+})
+
+test('a course is added under the name typed in the year dialog', async () => {
+  const { user, courseRepository } = renderApp({ ...base, path: '/library' })
+  await user.type(await screen.findByRole('searchbox'), 'durand{Enter}')
+  await user.click(await screen.findByRole('button', { name: 'Ajouter à mes cours' }))
+  const dialog = screen.getByRole('dialog', { name: 'Ajouter à mes cours' })
+  const name = within(dialog).getByLabelText('Nom du cours')
+  await user.clear(name)
+  await user.type(name, 'Semi S1')
+  await user.click(within(dialog).getByRole('button', { name: 'Ajouter' }))
+  expect(await screen.findByRole('heading', { level: 1, name: 'Semi S1' })).toBeInTheDocument()
+  expect((await courseRepository.getCourses(U)).find((it) => it.sourceId === 'sc')?.name).toBe(
+    'Semi S1',
+  )
+})

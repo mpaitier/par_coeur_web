@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { ArgbColor } from '../../../../core/utils/color'
 import { Button } from '../../../../shared/components/Button'
 import { Dialog } from '../../../../shared/components/Dialog'
+import { TextField } from '../../../../shared/components/TextField'
 import { isPeriodOf, periodsOf, seasonOf } from '../../domain/entities/PeriodType'
 import type { StudyYear, YearPlace } from '../../domain/entities/StudyYear'
 import type { YearChanges } from '../../domain/repositories/YearRepository'
@@ -24,6 +25,12 @@ interface YearPlaceDialogProps {
   // Fills the year dialog, with the year of the original course for a copy
   readonly suggestion?: YearChanges
   readonly message?: string
+  // A name field above the year, to rename a course while copying it
+  readonly nameField?: {
+    readonly label: string
+    readonly value: string
+    readonly onChange: (value: string) => void
+  }
 }
 
 const DEFAULT_SUGGESTION: YearChanges = {
@@ -47,6 +54,7 @@ export function YearPlaceDialog({
   onDismiss,
   suggestion = DEFAULT_SUGGESTION,
   message,
+  nameField,
 }: YearPlaceDialogProps) {
   const [place, setPlace] = useState(initialPlace)
   const [creatingYear, setCreatingYear] = useState(false)
@@ -77,6 +85,13 @@ export function YearPlaceDialog({
         }
       >
         {message && <p className={styles.message}>{message}</p>}
+        {nameField && (
+          <TextField
+            label={nameField.label}
+            value={nameField.value}
+            onChange={nameField.onChange}
+          />
+        )}
         <label className={styles.field}>
           <span>Année</span>
           <select

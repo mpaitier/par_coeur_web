@@ -1,14 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAppContainer } from '../../../../core/di/AppContainer'
-import type { Chapter } from '../../../chapter/domain/entities/Chapter'
-import { sortChapters } from '../../../chapter/domain/usecases/ChapterOrder'
-import {
-  AddRecentColorUseCase,
-  GetRecentColorsUseCase,
-} from '../../../color/domain/usecases/RecentColorUseCases'
-import type { Course } from '../../../course/domain/entities/Course'
-import type { Definition } from '../../../definition/domain/entities/Definition'
-import type { Flashcard } from '../../../flashcard/domain/entities/Flashcard'
 import type { BlockedUser } from '../../../moderation/domain/entities/BlockedUser'
 import type { ReportReason, ReportTarget } from '../../../moderation/domain/entities/Report'
 import {
@@ -16,25 +7,11 @@ import {
   ObserveBlockedUsersUseCase,
 } from '../../../moderation/domain/usecases/BlockUseCases'
 import { ReportLibraryEntryUseCase } from '../../../moderation/domain/usecases/ReportUseCases'
-import type { StudyYear, YearPlace } from '../../../year/domain/entities/StudyYear'
-import type { YearChanges } from '../../../year/domain/repositories/YearRepository'
-import { AddYearUseCase } from '../../../year/domain/usecases/YearUseCases'
 import type { LibraryEntry, LibraryItemType } from '../../domain/entities/LibraryEntry'
 import type { LibrarySearchResults } from '../../domain/entities/PublicContent'
-import type { LibraryResultOf } from '../../domain/repositories/LibraryRepository'
-import {
-  addedSources,
-  arrangeLibraryResults,
-  CopyLibraryUseCases,
-  matchYearPlace,
-  searchLibrary,
-} from '../../domain/usecases/LibraryUseCases'
-
-// A course of the user and its chapters in their order, where a copy can go
-export interface CopyTarget {
-  readonly course: Course
-  readonly chapters: readonly Chapter[]
-}
+import { arrangeLibraryResults, searchLibrary } from '../../domain/usecases/LibraryUseCases'
+import { useAddedSources } from './useAddedSources'
+import { destinationName, useLibraryCopier, type CopyDestination } from './useLibraryCopier'
 
 // Result of the last copy, report or block, shown under the search field.
 // target is the name of the course or chapter a copy went into, empty for a
@@ -78,66 +55,26 @@ const INITIAL: LibraryUiState = {
   message: null,
 }
 
-const collator = new Intl.Collator('fr')
-
 // Search in what the other users shared, and copy it, like LibraryViewModel.kt
 export function useLibraryViewModel(userId: string) {
   const container = useAppContainer()
-  const {
-    libraryRepository,
-    yearRepository,
-    recentColorRepository,
-    reportRepository,
-    blockRepository,
-  } = container
+  const { libraryRepository, reportRepository, blockRepository } = container
   const actions = useMemo(
     () => ({
-      copy: new CopyLibraryUseCases(libraryRepository, container),
-      addYear: new AddYearUseCase(yearRepository),
-      getRecentColors: new GetRecentColorsUseCase(recentColorRepository),
-      addRecentColor: new AddRecentColorUseCase(recentColorRepository),
       report: new ReportLibraryEntryUseCase(reportRepository),
       observeBlocked: new ObserveBlockedUsersUseCase(blockRepository),
       block: new BlockAuthorUseCase(blockRepository),
     }),
-    [
-      container,
-      libraryRepository,
-      yearRepository,
-      recentColorRepository,
-      reportRepository,
-      blockRepository,
-    ],
+    [reportRepository, blockRepository],
   )
+  const copier = useLibraryCopier(userId)
+  const added = useAddedSources(userId)
   const [state, setState] = useState(INITIAL)
-  const [courses, setCourses] = useState<readonly Course[]>([])
-  const [chapters, setChapters] = useState<readonly Chapter[]>([])
-  const [definitions, setDefinitions] = useState<readonly Definition[]>([])
-  const [flashcards, setFlashcards] = useState<readonly Flashcard[]>([])
-  const [years, setYears] = useState<readonly StudyYear[]>([])
   const [blocked, setBlocked] = useState<readonly BlockedUser[]>([])
-  const [recentColors, setRecentColors] = useState(() => actions.getRecentColors.execute())
   // Only the answer of the last search counts
   const searchId = useRef(0)
   const copying = useRef(false)
 
-  useEffect(
-    () => container.courseRepository.observeCourses(userId, setCourses),
-    [container, userId],
-  )
-  useEffect(
-    () => container.chapterRepository.observeChapters(userId, setChapters),
-    [container, userId],
-  )
-  useEffect(
-    () => container.definitionRepository.observeDefinitions(userId, setDefinitions),
-    [container, userId],
-  )
-  useEffect(
-    () => container.flashcardRepository.observeFlashcards(userId, setFlashcards),
-    [container, userId],
-  )
-  useEffect(() => yearRepository.observeYears(userId, setYears), [yearRepository, userId])
   useEffect(() => actions.observeBlocked.execute(userId, setBlocked), [actions, userId])
 
   // Arranged again whenever the user copies or deletes something, so a copied
@@ -148,34 +85,11 @@ export function useLibraryViewModel(userId: string) {
       arrangeLibraryResults(
         state.entries,
         state.searchedQuery,
-        addedSources(courses, chapters, definitions, flashcards),
+        added,
         state.onlyNotAdded,
         new Set(blocked.map((it) => it.userId)),
       ),
-    [
-      state.entries,
-      state.searchedQuery,
-      state.onlyNotAdded,
-      courses,
-      chapters,
-      definitions,
-      flashcards,
-      blocked,
-    ],
-  )
-
-  const copyTargets = useMemo(
-    (): CopyTarget[] =>
-      [...courses]
-        .sort((a, b) => collator.compare(a.name, b.name))
-        .map((course) => ({
-          course,
-          chapters: sortChapters(
-            chapters.filter((it) => it.courseId === course.id),
-            'CREATION',
-          ),
-        })),
-    [courses, chapters],
+    [state.entries, state.searchedQuery, state.onlyNotAdded, added, blocked],
   )
 
   const search = async (query: string, type: LibraryItemType) => {
@@ -195,11 +109,12 @@ export function useLibraryViewModel(userId: string) {
   }
 
   // One copy at a time
-  const copy = async (target: string, action: () => Promise<LibraryResultOf<string>>) => {
+  const copy = async (entry: LibraryEntry, destination: CopyDestination, name: string) => {
     if (copying.current) return null
     copying.current = true
     setState((s) => ({ ...s, isCopying: true, message: null }))
-    const result = await action()
+    const result = await copier.copy(entry, destination, name)
+    const target = destinationName(destination)
     copying.current = false
     setState((s) => ({
       ...s,
@@ -212,9 +127,7 @@ export function useLibraryViewModel(userId: string) {
   return {
     state,
     results,
-    copyTargets,
-    years,
-    recentColors,
+    copier,
     onQueryChange: (query: string) => setState((s) => ({ ...s, query })),
     onTypeChange: (type: LibraryItemType) => {
       setState((s) => ({ ...s, type }))
@@ -224,21 +137,9 @@ export function useLibraryViewModel(userId: string) {
     onRelatedExpandedChange: (relatedExpanded: boolean) =>
       setState((s) => ({ ...s, relatedExpanded })),
     search: () => void search(state.query, state.type),
-    suggestedPlace: (entry: LibraryEntry): YearPlace => matchYearPlace(years, entry),
-    addYear: async (draft: YearChanges): Promise<StudyYear> => {
-      actions.addRecentColor.execute(draft.color)
-      setRecentColors(actions.getRecentColors.execute())
-      return actions.addYear.execute(userId, draft)
-    },
-    // The id of the new course, to open it; null when the copy failed
-    copyCourse: (entry: LibraryEntry, place: YearPlace) =>
-      copy('', () => actions.copy.copyCourse(userId, entry.itemId, place)),
-    copyChapter: (entry: LibraryEntry, target: Course) =>
-      void copy(target.name, () => actions.copy.copyChapter(userId, entry.itemId, target.id)),
-    copyDefinition: (entry: LibraryEntry, target: Chapter) =>
-      void copy(target.title, () => actions.copy.copyDefinition(userId, entry.itemId, target.id)),
-    copyFlashcard: (entry: LibraryEntry, target: Chapter) =>
-      void copy(target.title, () => actions.copy.copyFlashcard(userId, entry.itemId, target.id)),
+    // Copies the entry under name: the id of the copy, to open a copied
+    // course; null when the copy failed
+    copy,
     // Saved in the Firestore cache right away, sent once online
     report: async (
       entry: LibraryEntry,

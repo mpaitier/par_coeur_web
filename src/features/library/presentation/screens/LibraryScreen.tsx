@@ -4,11 +4,10 @@ import { coursePath } from '../../../../navigation/routes'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
-import { YearPlaceDialog } from '../../../year/presentation/components/YearPlaceDialog'
 import { LIBRARY_ITEM_TYPES, type LibraryEntry } from '../../domain/entities/LibraryEntry'
 import type { LibraryResult } from '../../domain/entities/PublicContent'
-import { ChapterTargetDialog, CourseTargetDialog } from '../components/CopyTargetDialogs'
-import { entryPlaceLabel, relatedLabel, TYPE_LABELS } from '../components/libraryLabels'
+import { CopyEntryDialog } from '../components/CopyEntryDialog'
+import { relatedLabel, TYPE_LABELS } from '../components/libraryLabels'
 import { LibraryResultCard } from '../components/LibraryResultCard'
 import type { ReportTarget } from '../../../moderation/domain/entities/Report'
 import { ReportDialog } from '../../../moderation/presentation/components/ReportDialog'
@@ -22,9 +21,9 @@ interface PendingReport {
 }
 
 // Search in what the other users shared, and copy it into my courses, like
-// LibraryScreen.kt. Every copy first asks where it goes; a copied course
-// opens right away. The menu of a result reports it or its author, or blocks
-// the author.
+// LibraryScreen.kt. Every copy first asks where it goes and under which name;
+// a copied course opens right away. The menu of a result reports it or its
+// author, or blocks the author.
 export function LibraryScreen() {
   const user = useCurrentUser()
   const vm = useLibraryViewModel(user.id)
@@ -166,48 +165,17 @@ export function LibraryScreen() {
           onDismiss={() => setBlocking(null)}
         />
       )}
-      {pending?.type === 'COURSE' && (
-        <YearPlaceDialog
-          title="Ajouter à mes cours"
-          confirmLabel="Ajouter"
-          years={vm.years}
-          initialPlace={vm.suggestedPlace(pending)}
-          recentColors={vm.recentColors}
-          onCreateYear={vm.addYear}
-          onConfirm={(place) => {
+      {pending && (
+        <CopyEntryDialog
+          entry={pending}
+          copier={vm.copier}
+          onConfirm={(destination, name) => {
             const entry = pending
             close()
-            void vm.copyCourse(entry, place).then((courseId) => {
-              if (courseId) void navigate(coursePath(courseId))
+            void vm.copy(entry, destination, name).then((copyId) => {
+              // A copied course opens right away
+              if (copyId && destination.kind === 'PLACE') void navigate(coursePath(copyId))
             })
-          }}
-          onDismiss={close}
-          suggestion={{
-            level: pending.level ?? 'FIRST',
-            naming: pending.naming,
-            color: -12627531,
-            periodType: pending.periodType ?? 'SEMESTER',
-          }}
-          message={authorPlaceMessage(pending)}
-        />
-      )}
-      {pending?.type === 'CHAPTER' && (
-        <CourseTargetDialog
-          targets={vm.copyTargets}
-          onPick={(course) => {
-            close()
-            vm.copyChapter(pending, course)
-          }}
-          onDismiss={close}
-        />
-      )}
-      {(pending?.type === 'DEFINITION' || pending?.type === 'FLASHCARD') && (
-        <ChapterTargetDialog
-          targets={vm.copyTargets}
-          onPick={(chapter) => {
-            close()
-            if (pending.type === 'DEFINITION') vm.copyDefinition(pending, chapter)
-            else vm.copyFlashcard(pending, chapter)
           }}
           onDismiss={close}
         />
@@ -277,10 +245,4 @@ function LibraryFeedback({ message }: { readonly message: LibraryMessage | null 
         </p>
       )
   }
-}
-
-// "« Électronique » est rangé en L1 · S1 par son auteur", or just the title
-function authorPlaceMessage(entry: LibraryEntry): string {
-  const place = entryPlaceLabel(entry)
-  return place ? `« ${entry.title} » est rangé en ${place} par son auteur.` : entry.title
 }

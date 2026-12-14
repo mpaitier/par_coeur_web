@@ -111,6 +111,11 @@ export function matchYearPlace(years: readonly StudyYear[], entry: LibraryEntry)
   return { yearId: year.id, period }
 }
 
+// Name given to a copy: the one typed by the user, or the original when left
+// blank. Same as copyName in CopyName.kt.
+export const copyName = (name: string | undefined, original: string): string =>
+  name?.trim() || original
+
 export interface CopyRepositories {
   readonly courseRepository: CourseRepository
   readonly chapterRepository: ChapterRepository
@@ -123,7 +128,9 @@ export interface CopyRepositories {
 // original, without progress; each copied item keeps the id of its original
 // as sourceId, so the library shows it as already added. Each copy returns
 // the id of the new item. The stored images are duplicated for the user
-// (CopyImagesUseCase). Same as the Copy*UseCase.kt.
+// (CopyImagesUseCase). name renames the copy: the course name, the chapter
+// title, the term or the question, the original one when blank. Same as the
+// Copy*UseCase.kt.
 export class CopyLibraryUseCases {
   readonly #library: LibraryRepository
   readonly #repositories: CopyRepositories
@@ -162,6 +169,7 @@ export class CopyLibraryUseCases {
     userId: string,
     courseId: string,
     place: YearPlace,
+    name?: string,
   ): Promise<LibraryResultOf<string>> {
     const source = await this.#library.getCourse(courseId)
     if (!source.ok) return source
@@ -170,7 +178,7 @@ export class CopyLibraryUseCases {
     const { courseRepository, chapterRepository } = this.#repositories
     await courseRepository.addCourse(userId, {
       id: newCourseId,
-      name: course.name,
+      name: copyName(name, course.name),
       color: course.color,
       numberedChapters: course.numberedChapters,
       chapterSortOrder: course.chapterSortOrder,
@@ -206,13 +214,14 @@ export class CopyLibraryUseCases {
     userId: string,
     chapterId: string,
     targetCourseId: string,
+    title?: string,
   ): Promise<LibraryResultOf<string>> {
     const source = await this.#library.getChapter(chapterId)
     if (!source.ok) return source
     const chapter = await this.#addChapter.execute(
       userId,
       targetCourseId,
-      source.value.title,
+      copyName(title, source.value.title),
       source.value.id,
     )
     if (!chapter) return failure('FAILED')
@@ -224,6 +233,7 @@ export class CopyLibraryUseCases {
     userId: string,
     definitionId: string,
     targetChapterId: string,
+    newTerm?: string,
   ): Promise<LibraryResultOf<string>> {
     const source = await this.#library.getDefinition(definitionId)
     if (!source.ok) return source
@@ -232,7 +242,7 @@ export class CopyLibraryUseCases {
     const copy = await this.#addDefinition.execute(
       userId,
       targetChapterId,
-      term,
+      copyName(newTerm, term),
       content,
       id,
       copiedImages,
@@ -244,6 +254,7 @@ export class CopyLibraryUseCases {
     userId: string,
     flashcardId: string,
     targetChapterId: string,
+    newQuestion?: string,
   ): Promise<LibraryResultOf<string>> {
     const source = await this.#library.getFlashcard(flashcardId)
     if (!source.ok) return source
@@ -252,7 +263,7 @@ export class CopyLibraryUseCases {
     const copy = await this.#addFlashcard.execute(
       userId,
       targetChapterId,
-      question,
+      copyName(newQuestion, question),
       answer,
       id,
       copiedImages,
