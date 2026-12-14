@@ -23,6 +23,7 @@ import {
   flashcardTextMapping,
 } from '../../features/flashcard/data/models/FlashcardModels'
 import { FlashcardRepositoryImpl } from '../../features/flashcard/data/repositories/FlashcardRepositoryImpl'
+import { GitHubAndroidAppRepository } from '../../features/download/data/repositories/GitHubAndroidAppRepository'
 import { FirebaseImageRepository } from '../../features/image/data/repositories/FirebaseImageRepository'
 import { followMapping } from '../../features/library/data/models/FollowModel'
 import { FollowRepositoryImpl } from '../../features/library/data/repositories/FollowRepositoryImpl'
@@ -114,5 +115,6 @@ export function createFirebaseContainer(): AppContainer {
     lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
     recentColorRepository: new LocalStorageRecentColorRepository(localStorage),
     settingsRepository: new LocalStorageSettingsRepository(localStorage),
+    androidAppRepository: new GitHubAndroidAppRepository(),
   }
 }

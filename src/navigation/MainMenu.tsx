@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router'
 import { useCurrentUser } from '../features/auth/presentation/viewmodels/session'
+import { AndroidDownloadLink } from '../features/download/presentation/components/AndroidDownloadLink'
 import { AppLogo } from '../shared/components/AppLogo'
 import { Icon } from '../shared/components/Icon'
 import { courseOfPath } from './courseTree'
@@ -132,6 +133,10 @@ export function MainMenu({ current }: { readonly current: MainDestination }) {
                   )
                 })}
               </ul>
+              {/* Apart from the screens of the site, at the bottom of the panel */}
+              <div className={styles.footer}>
+                <AndroidDownloadLink className={styles.item} />
+              </div>
             </nav>
           </div>,
           document.body,

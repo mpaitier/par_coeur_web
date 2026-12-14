@@ -7,6 +7,7 @@ import type { ChapterRepository } from '../../features/chapter/domain/repositori
 import type { RecentColorRepository } from '../../features/color/domain/repositories/RecentColorRepository'
 import type { CourseRepository } from '../../features/course/domain/repositories/CourseRepository'
 import type { DeadlineRepository } from '../../features/deadline/domain/repositories/DeadlineRepository'
+import type { AndroidAppRepository } from '../../features/download/domain/repositories/AndroidAppRepository'
 import type { DefinitionRepository } from '../../features/definition/domain/repositories/DefinitionRepository'
 import type { FlashcardRepository } from '../../features/flashcard/domain/repositories/FlashcardRepository'
 import type { ImageRepository } from '../../features/image/domain/repositories/ImageRepository'
@@ -50,6 +51,8 @@ export interface AppContainer {
   readonly lastPlaceRepository: LastPlaceRepository
   readonly recentColorRepository: RecentColorRepository
   readonly settingsRepository: SettingsRepository
+  // Latest version of the Android app, linked from the menu
+  readonly androidAppRepository: AndroidAppRepository
 }
 
 export const AppContainerContext = createContext<AppContainer | null>(null)

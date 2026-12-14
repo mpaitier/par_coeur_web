@@ -1,5 +1,6 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { testChapter, testCourse, testYear } from '../test/builders'
+import { TEST_LATEST_RELEASE_URL } from '../test/FakeAndroidAppRepository'
 import { testUser } from '../test/FakeAuthRepository'
 import { renderApp } from '../test/renderApp'
 
@@ -93,4 +94,14 @@ test('inside a chapter, the tree is open down to its course', async () => {
   expect(within(tree).getByRole('link', { name: 'Diodes' })).toHaveAttribute('aria-current', 'page')
   await user.click(within(tree).getByRole('button', { name: 'Replier Électronique' }))
   expect(within(tree).queryByRole('link', { name: 'Diodes' })).toBeNull()
+})
+
+test('the menu links to the latest release of the Android app, in a new tab', async () => {
+  const { user } = renderApp({ user: testUser(), path: '/' })
+  await user.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }))
+  const link = within(screen.getByRole('dialog', { name: 'Par cœur' })).getByRole('link', {
+    name: 'Télécharger pour Android',
+  })
+  expect(link).toHaveAttribute('target', '_blank')
+  await waitFor(() => expect(link).toHaveAttribute('href', TEST_LATEST_RELEASE_URL))
 })
