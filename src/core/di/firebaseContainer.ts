@@ -38,30 +38,27 @@ import { LocalStorageSettingsRepository } from '../../features/settings/data/rep
 import { yearMapping } from '../../features/year/data/models/YearModel'
 import { LocalStorageLastPlaceRepository } from '../../features/year/data/repositories/LocalStorageLastPlaceRepository'
 import { YearRepositoryImpl } from '../../features/year/data/repositories/YearRepositoryImpl'
+import {
+  BLOCKS,
+  CHAPTERS,
+  COURSES,
+  DEADLINES,
+  DEFINITIONS,
+  FLASHCARDS,
+  FLASHCARD_PROGRESS,
+  FOLLOWS,
+  LIBRARY,
+  OWNED_COLLECTIONS,
+  PROGRESS,
+  REPORTS,
+  SCHOOLS,
+  USERNAMES,
+  USERS,
+  YEARS,
+} from '../firebase/collections'
 import { auth, firestore, getImageStorage } from '../firebase/firebase'
 import { FirestoreListStore, type FirestoreMapping } from '../firebase/FirestoreListStore'
 import type { AppContainer } from './AppContainer'
-
-// Collection names shared with the Android app (AppContainer.kt)
-const USERS = 'users'
-// Reserved usernames, one document per username holding the id of its owner
-const USERNAMES = 'usernames'
-const SCHOOLS = 'schools'
-const YEARS = 'years'
-const COURSES = 'courses'
-const CHAPTERS = 'chapters'
-const DEFINITIONS = 'definitions'
-const PROGRESS = 'progress'
-const FLASHCARDS = 'flashcards'
-const FLASHCARD_PROGRESS = 'flashcardProgress'
-const DEADLINES = 'deadlines'
-const LIBRARY = 'library'
-// Library items and users reported, reviewed from the Firebase console
-const REPORTS = 'reports'
-// Authors each user blocked, private like the deadlines
-const BLOCKS = 'blocks'
-// Users each user follows, private too: nobody is told who follows them
-const FOLLOWS = 'follows'
 
 const store = <T>(db: Firestore, name: string, mapping: FirestoreMapping<T>) =>
   new FirestoreListStore(collection(db, name), mapping)
@@ -84,21 +81,7 @@ export function createFirebaseContainer(): AppContainer {
     ),
     userDataRepository: new FirestoreUserDataRepository(
       firestore,
-      [
-        YEARS,
-        COURSES,
-        CHAPTERS,
-        DEFINITIONS,
-        PROGRESS,
-        FLASHCARDS,
-        FLASHCARD_PROGRESS,
-        DEADLINES,
-        LIBRARY,
-        USERNAMES,
-        REPORTS,
-        BLOCKS,
-        FOLLOWS,
-      ].map((name) => collection(firestore, name)),
+      OWNED_COLLECTIONS.map((name) => collection(firestore, name)),
       collection(firestore, USERS),
       (userId) => imageRepository.deleteAll(userId),
     ),
