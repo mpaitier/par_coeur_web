@@ -6,8 +6,13 @@ import {
   writeBatch,
   type CollectionReference,
   type DocumentData,
+  type WriteBatch,
 } from 'firebase/firestore'
+import { chunked } from '../utils/chunked'
 import type { ListStore } from '../storage/ListStore'
+
+// Below the 500 writes Firestore accepts in one batch
+export const MAX_BATCH_WRITES = 450
 
 // Field added to every document: the rules only let its owner read and write it
 export const OWNER_ID_FIELD = 'ownerId'
@@ -71,32 +76,35 @@ export class FirestoreListStore<T> implements ListStore<T> {
     const after = transform(this.#items())
     const afterIds = new Set(after.map(idOf))
 
-    const batch = writeBatch(this.#collection.firestore)
-    let writes = 0
+    const writes: ((batch: WriteBatch) => void)[] = []
     const entries = after.map((item): Entry<T> => {
       const previous = before.get(idOf(item))
       const fields = write(item)
       const raw = { ...previous?.raw, ...fields, [OWNER_ID_FIELD]: userId }
       if (!previous || !sameFields(write(previous.item), fields)) {
-        batch.set(doc(this.#collection, idOf(item)), raw)
-        writes++
+        writes.push((batch) => batch.set(doc(this.#collection, idOf(item)), raw))
       }
       return { item, raw }
     })
     for (const id of before.keys()) {
-      if (!afterIds.has(id)) {
-        batch.delete(doc(this.#collection, id))
-        writes++
-      }
+      if (!afterIds.has(id)) writes.push((batch) => batch.delete(doc(this.#collection, id)))
     }
-    if (writes === 0) return
+    if (writes.length === 0) return
 
     // Shown right away; the listener confirms it a moment later
     this.#entries = entries
     this.#notify()
-    batch
-      .commit()
-      .catch((error: unknown) => console.error(`Writing to ${this.#collection.path} failed`, error))
+    // Firestore takes 500 writes per batch: an import of hundreds of
+    // definitions goes in several batches
+    for (const part of chunked(writes, MAX_BATCH_WRITES)) {
+      const batch = writeBatch(this.#collection.firestore)
+      for (const add of part) add(batch)
+      batch
+        .commit()
+        .catch((error: unknown) =>
+          console.error(`Writing to ${this.#collection.path} failed`, error),
+        )
+    }
   }
 
   // A new user stops the listener of the previous one
