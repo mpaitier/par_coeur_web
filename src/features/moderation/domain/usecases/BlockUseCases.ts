@@ -1,3 +1,4 @@
+import type { FollowRepository } from '../../../library/domain/repositories/FollowRepository'
 import type { BlockedUser } from '../entities/BlockedUser'
 import type { BlockRepository } from '../repositories/BlockRepository'
 
@@ -18,18 +19,22 @@ export class ObserveBlockedUsersUseCase {
   }
 }
 
-// false when the author is unknown (no user id). Same as BlockAuthorUseCase.kt.
+// false when the author is unknown (no user id). Blocking someone also stops
+// following them. Same as BlockAuthorUseCase.kt.
 export class BlockAuthorUseCase {
   readonly #repository: BlockRepository
+  readonly #followRepository: FollowRepository
   readonly #newId: () => string
   readonly #clock: () => number
 
   constructor(
     repository: BlockRepository,
+    followRepository: FollowRepository,
     newId: () => string = () => crypto.randomUUID(),
     clock: () => number = Date.now,
   ) {
     this.#repository = repository
+    this.#followRepository = followRepository
     this.#newId = newId
     this.#clock = clock
   }
@@ -42,6 +47,7 @@ export class BlockAuthorUseCase {
       username,
       blockedAt: this.#clock(),
     })
+    await this.#followRepository.removeFollow(userId, authorId)
     return true
   }
 }

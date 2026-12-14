@@ -8,9 +8,11 @@ import {
 } from '../../../moderation/domain/usecases/BlockUseCases'
 import { ReportLibraryEntryUseCase } from '../../../moderation/domain/usecases/ReportUseCases'
 import type { AuthorSummary } from '../../domain/entities/AuthorSummary'
+import type { FollowedUser } from '../../domain/entities/FollowedUser'
 import type { LibraryEntry, LibraryItemType } from '../../domain/entities/LibraryEntry'
 import type { LibrarySearchResults } from '../../domain/entities/PublicContent'
 import { searchAuthors } from '../../domain/usecases/AuthorUseCases'
+import { ObserveFollowedUsersUseCase } from '../../domain/usecases/FollowUseCases'
 import { arrangeLibraryResults, searchLibrary } from '../../domain/usecases/LibraryUseCases'
 import type { LibraryMessage } from './libraryMessage'
 import { useAddedSources } from './useAddedSources'
@@ -72,24 +74,28 @@ function restoredState(container: AppContainer, userId: string): LibraryUiState 
 // Search in what the other users shared, and copy it, like LibraryViewModel.kt
 export function useLibraryViewModel(userId: string) {
   const container = useAppContainer()
-  const { libraryRepository, reportRepository, blockRepository } = container
+  const { libraryRepository, reportRepository, blockRepository, followRepository } = container
   const actions = useMemo(
     () => ({
       report: new ReportLibraryEntryUseCase(reportRepository),
       observeBlocked: new ObserveBlockedUsersUseCase(blockRepository),
-      block: new BlockAuthorUseCase(blockRepository),
+      block: new BlockAuthorUseCase(blockRepository, followRepository),
+      observeFollowed: new ObserveFollowedUsersUseCase(followRepository),
     }),
-    [reportRepository, blockRepository],
+    [reportRepository, blockRepository, followRepository],
   )
   const copier = useLibraryCopier(userId)
   const added = useAddedSources(userId)
   const [state, setState] = useState(() => restoredState(container, userId))
   const [blocked, setBlocked] = useState<readonly BlockedUser[]>([])
+  // Shown before a search, and in the users filter while the field is empty
+  const [followedUsers, setFollowedUsers] = useState<readonly FollowedUser[]>([])
   // Only the answer of the last search counts
   const searchId = useRef(0)
   const copying = useRef(false)
 
   useEffect(() => actions.observeBlocked.execute(userId, setBlocked), [actions, userId])
+  useEffect(() => actions.observeFollowed.execute(userId, setFollowedUsers), [actions, userId])
   useEffect(() => {
     lastSearches.set(container, { userId, state })
   }, [container, userId, state])
@@ -165,6 +171,7 @@ export function useLibraryViewModel(userId: string) {
     copier,
     onQueryChange: (query: string) => setState((s) => ({ ...s, query })),
     authors,
+    followedUsers,
     onTypeChange: (type: LibraryItemType) => {
       setState((s) => ({ ...s, type, searchUsers: false }))
       if (state.hasSearched) void search(state.query, type, false)

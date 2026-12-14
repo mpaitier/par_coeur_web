@@ -24,6 +24,8 @@ import {
 } from '../../features/flashcard/data/models/FlashcardModels'
 import { FlashcardRepositoryImpl } from '../../features/flashcard/data/repositories/FlashcardRepositoryImpl'
 import { FirebaseImageRepository } from '../../features/image/data/repositories/FirebaseImageRepository'
+import { followMapping } from '../../features/library/data/models/FollowModel'
+import { FollowRepositoryImpl } from '../../features/library/data/repositories/FollowRepositoryImpl'
 import { libraryEntryMapping } from '../../features/library/data/models/LibraryEntryModel'
 import { FirestoreLibraryRepository } from '../../features/library/data/repositories/FirestoreLibraryRepository'
 import { LibraryEntryRepositoryImpl } from '../../features/library/data/repositories/LibraryEntryRepositoryImpl'
@@ -58,6 +60,8 @@ const LIBRARY = 'library'
 const REPORTS = 'reports'
 // Authors each user blocked, private like the deadlines
 const BLOCKS = 'blocks'
+// Users each user follows, private too: nobody is told who follows them
+const FOLLOWS = 'follows'
 
 const store = <T>(db: Firestore, name: string, mapping: FirestoreMapping<T>) =>
   new FirestoreListStore(collection(db, name), mapping)
@@ -93,6 +97,7 @@ export function createFirebaseContainer(): AppContainer {
         USERNAMES,
         REPORTS,
         BLOCKS,
+        FOLLOWS,
       ].map((name) => collection(firestore, name)),
       collection(firestore, USERS),
       (userId) => imageRepository.deleteAll(userId),
@@ -106,6 +111,7 @@ export function createFirebaseContainer(): AppContainer {
     }),
     reportRepository: new ReportRepositoryImpl(store(firestore, REPORTS, reportMapping)),
     blockRepository: new BlockRepositoryImpl(store(firestore, BLOCKS, blockMapping)),
+    followRepository: new FollowRepositoryImpl(store(firestore, FOLLOWS, followMapping)),
     yearRepository: new YearRepositoryImpl(store(firestore, YEARS, yearMapping)),
     courseRepository: new CourseRepositoryImpl(store(firestore, COURSES, courseMapping)),
     chapterRepository: new ChapterRepositoryImpl(store(firestore, CHAPTERS, chapterMapping)),

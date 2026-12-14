@@ -2,6 +2,8 @@ import { InMemoryListStore } from '../../../core/storage/InMemoryListStore'
 import { testLibraryEntry } from '../../../test/builders'
 import { arrangeLibraryResults } from '../../library/domain/usecases/LibraryUseCases'
 import { libraryKeywords } from '../../library/domain/usecases/libraryKeywords'
+import { FollowRepositoryImpl } from '../../library/data/repositories/FollowRepositoryImpl'
+import type { FollowedUser } from '../../library/domain/entities/FollowedUser'
 import { BlockRepositoryImpl } from '../data/repositories/BlockRepositoryImpl'
 import type { BlockedUser } from './entities/BlockedUser'
 import {
@@ -13,11 +15,14 @@ import {
 const setup = () => {
   const store = new InMemoryListStore<BlockedUser>()
   const repository = new BlockRepositoryImpl(store)
+  const follows = new FollowRepositoryImpl(new InMemoryListStore<FollowedUser>())
   let id = 0
   return {
     store,
+    follows,
     block: new BlockAuthorUseCase(
       repository,
+      follows,
       () => `block-${++id}`,
       () => 42,
     ),
@@ -35,6 +40,15 @@ test('an author is blocked once, and unblocked', async () => {
   ])
   await unblock.execute('user-1', 'lucie')
   expect(await store.getAll('user-1')).toEqual([])
+})
+
+test('blocking someone stops following them', async () => {
+  const { block, follows } = setup()
+  await follows.addFollow('user-1', { id: 'f', userId: 'lucie', username: 'Lucie', followedAt: 1 })
+  await block.execute('user-1', 'lucie', 'Lucie')
+  const followed: string[][] = []
+  follows.observeFollowedUsers('user-1', (users) => followed.push(users.map((it) => it.userId)))
+  expect(followed).toEqual([[]])
 })
 
 test('an author without user id cannot be blocked', async () => {

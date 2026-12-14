@@ -91,6 +91,8 @@ export function AuthorScreen() {
         ) : courseId === null ? (
           <ProfileLevel
             profile={profile}
+            isFollowed={vm.isFollowed}
+            onFollowChange={vm.toggleFollow}
             hasCopy={(entry) => isAdded(vm.added, entry)}
             enabled={enabled}
             onAdd={setCopying}
@@ -193,18 +195,22 @@ function menuActions(
 
 function ProfileLevel({
   profile,
+  isFollowed,
+  onFollowChange,
   hasCopy,
   enabled,
   onAdd,
 }: {
   readonly profile: AuthorProfile
+  readonly isFollowed: boolean
+  readonly onFollowChange: () => void
   readonly hasCopy: (entry: LibraryEntry) => boolean
   readonly enabled: boolean
   readonly onAdd: (entry: LibraryEntry) => void
 }) {
   return (
     <>
-      <AuthorHeader profile={profile} />
+      <AuthorHeader profile={profile} isFollowed={isFollowed} onFollowChange={onFollowChange} />
       {profile.courses.length === 0 && (
         <p className={styles.empty}>Cet utilisateur ne partage rien pour le moment.</p>
       )}

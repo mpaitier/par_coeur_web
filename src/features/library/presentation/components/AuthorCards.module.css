@@ -106,3 +106,8 @@
   font-size: 1.0625rem;
   font-weight: 500;
 }
+
+.follow {
+  align-self: flex-start;
+  margin-top: 4px;
+}

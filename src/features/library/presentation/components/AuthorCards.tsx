@@ -46,8 +46,17 @@ export function LibraryAddButton({
 const studiesOf = (it: { readonly school: string; readonly promo: string }) =>
   [it.school, it.promo].filter((part) => part.trim() !== '').join(' · ')
 
-// Username, school and promo of a user, and how much they share
-export function AuthorHeader({ profile }: { readonly profile: AuthorProfile }) {
+// Username, school and promo of a user, how much they share, and the button
+// to follow them
+export function AuthorHeader({
+  profile,
+  isFollowed,
+  onFollowChange,
+}: {
+  readonly profile: AuthorProfile
+  readonly isFollowed: boolean
+  readonly onFollowChange: () => void
+}) {
   const studies = studiesOf(profile)
   const counts = LIBRARY_ITEM_TYPES.filter((type) => profile.counts[type] > 0)
     .map((type) => countLabel(type, profile.counts[type]))
@@ -60,16 +69,31 @@ export function AuthorHeader({ profile }: { readonly profile: AuthorProfile }) {
       </p>
       {studies !== '' && <p className={styles.secondary}>{studies}</p>}
       {counts !== '' && <p className={styles.counts}>{counts}</p>}
+      {isFollowed ? (
+        <Button
+          variant="outlined"
+          className={styles.follow}
+          aria-pressed="true"
+          onClick={onFollowChange}
+        >
+          <Icon name="check" size={18} />
+          Suivi
+        </Button>
+      ) : (
+        <Button className={styles.follow} aria-pressed="false" onClick={onFollowChange}>
+          Suivre
+        </Button>
+      )}
     </section>
   )
 }
 
-// A user found in the library search: opens their page
+// A user found in the library search, or followed: opens their page
 export function AuthorResultCard({
   author,
   to,
 }: {
-  readonly author: AuthorSummary
+  readonly author: Pick<AuthorSummary, 'username' | 'school' | 'promo'>
   readonly to: string
 }) {
   const studies = studiesOf(author)

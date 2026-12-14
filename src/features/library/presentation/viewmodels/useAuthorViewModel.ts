@@ -9,6 +9,7 @@ import {
 } from '../../../moderation/domain/usecases/BlockUseCases'
 import { ReportLibraryEntryUseCase } from '../../../moderation/domain/usecases/ReportUseCases'
 import type { AuthorProfile } from '../../domain/entities/AuthorProfile'
+import type { FollowedUser } from '../../domain/entities/FollowedUser'
 import type { LibraryEntry } from '../../domain/entities/LibraryEntry'
 import type { PublicCourse } from '../../domain/entities/PublicContent'
 import type { LibraryResultOf } from '../../domain/repositories/LibraryRepository'
@@ -17,6 +18,12 @@ import {
   getAuthorProfile,
   getSharedCourse,
 } from '../../domain/usecases/AuthorUseCases'
+import {
+  FollowUserUseCase,
+  ObserveFollowedUsersUseCase,
+  UnfollowUserUseCase,
+  UpdateFollowedUsernameUseCase,
+} from '../../domain/usecases/FollowUseCases'
 import type { LibraryMessage } from './libraryMessage'
 import { useAddedSources } from './useAddedSources'
 import { destinationName, useLibraryCopier, type CopyDestination } from './useLibraryCopier'
@@ -34,15 +41,19 @@ interface Loaded<T> {
 // the address, so the browser goes back one level at a time.
 export function useAuthorViewModel(userId: string, ownerId: string, courseId: string | null) {
   const container = useAppContainer()
-  const { libraryRepository, reportRepository, blockRepository } = container
+  const { libraryRepository, reportRepository, blockRepository, followRepository } = container
   const actions = useMemo(
     () => ({
       report: new ReportLibraryEntryUseCase(reportRepository),
       observeBlocked: new ObserveBlockedUsersUseCase(blockRepository),
-      block: new BlockAuthorUseCase(blockRepository),
+      block: new BlockAuthorUseCase(blockRepository, followRepository),
       unblock: new UnblockAuthorUseCase(blockRepository),
+      observeFollowed: new ObserveFollowedUsersUseCase(followRepository),
+      follow: new FollowUserUseCase(followRepository),
+      unfollow: new UnfollowUserUseCase(followRepository),
+      updateFollowed: new UpdateFollowedUsernameUseCase(followRepository),
     }),
-    [reportRepository, blockRepository],
+    [reportRepository, blockRepository, followRepository],
   )
   const copier = useLibraryCopier(userId)
   const added = useAddedSources(userId)
@@ -50,21 +61,26 @@ export function useAuthorViewModel(userId: string, ownerId: string, courseId: st
   const [profile, setProfile] = useState<Loaded<AuthorProfile> | null>(null)
   const [course, setCourse] = useState<Loaded<PublicCourse> | null>(null)
   const [blocked, setBlocked] = useState<readonly BlockedUser[]>([])
+  const [followed, setFollowed] = useState<readonly FollowedUser[]>([])
   const [isCopying, setIsCopying] = useState(false)
   const [message, setMessage] = useState<LibraryMessage | null>(null)
   const copying = useRef(false)
 
   useEffect(() => actions.observeBlocked.execute(userId, setBlocked), [actions, userId])
+  useEffect(() => actions.observeFollowed.execute(userId, setFollowed), [actions, userId])
 
   useEffect(() => {
     let current = true
     void getAuthorProfile(libraryRepository, ownerId).then((result) => {
-      if (current) setProfile({ key: ownerId, attempt, result })
+      if (!current) return
+      setProfile({ key: ownerId, attempt, result })
+      // The list of followed users shows the username seen last
+      if (result.ok) void actions.updateFollowed.execute(userId, ownerId, result.value.username)
     })
     return () => {
       current = false
     }
-  }, [libraryRepository, ownerId, attempt])
+  }, [libraryRepository, actions, userId, ownerId, attempt])
 
   useEffect(() => {
     if (courseId === null) return undefined
@@ -94,6 +110,7 @@ export function useAuthorViewModel(userId: string, ownerId: string, courseId: st
     courseLoading: courseId !== null && courseAnswer === null,
     courseFailed: courseAnswer !== null && !courseAnswer.result.ok,
     isBlocked: blocked.some((it) => it.userId === ownerId),
+    isFollowed: followed.some((it) => it.userId === ownerId),
     added,
     copier,
     isCopying,
@@ -126,6 +143,13 @@ export function useAuthorViewModel(userId: string, ownerId: string, courseId: st
       const username = authorProfile?.username ?? ''
       if (await actions.block.execute(userId, ownerId, username)) {
         setMessage({ kind: 'BLOCKED', username })
+      }
+    },
+    toggleFollow: () => {
+      if (followed.some((it) => it.userId === ownerId)) {
+        void actions.unfollow.execute(userId, ownerId)
+      } else {
+        void actions.follow.execute(userId, ownerId, authorProfile?.username ?? '')
       }
     },
     unblock: () => {

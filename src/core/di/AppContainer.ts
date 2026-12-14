@@ -11,6 +11,7 @@ import type { DefinitionRepository } from '../../features/definition/domain/repo
 import type { FlashcardRepository } from '../../features/flashcard/domain/repositories/FlashcardRepository'
 import type { ImageRepository } from '../../features/image/domain/repositories/ImageRepository'
 import type { LibraryEntryRepository } from '../../features/library/domain/repositories/LibraryEntryRepository'
+import type { FollowRepository } from '../../features/library/domain/repositories/FollowRepository'
 import type { LibraryRepository } from '../../features/library/domain/repositories/LibraryRepository'
 import type { BlockRepository } from '../../features/moderation/domain/repositories/BlockRepository'
 import type { ReportRepository } from '../../features/moderation/domain/repositories/ReportRepository'
@@ -40,6 +41,8 @@ export interface AppContainer {
   readonly libraryEntryRepository: LibraryEntryRepository
   // What the other users shared
   readonly libraryRepository: LibraryRepository
+  // Users followed, to find their page again
+  readonly followRepository: FollowRepository
   // Library items and authors reported, reviewed from the Firebase console
   readonly reportRepository: ReportRepository
   // Authors the user blocked, hidden from the library

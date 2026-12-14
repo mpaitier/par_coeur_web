@@ -7,6 +7,7 @@ import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { LIBRARY_ITEM_TYPES, type LibraryEntry } from '../../domain/entities/LibraryEntry'
 import type { LibraryResult } from '../../domain/entities/PublicContent'
 import type { AuthorSummary } from '../../domain/entities/AuthorSummary'
+import type { FollowedUser } from '../../domain/entities/FollowedUser'
 import { AuthorResultCard } from '../components/AuthorCards'
 import { CopyEntryDialog } from '../components/CopyEntryDialog'
 import { LibraryFeedback } from '../components/LibraryFeedback'
@@ -115,13 +116,18 @@ export function LibraryScreen() {
 
       <main className={styles.results}>
         {state.searchUsers ? (
-          <AuthorResults state={state} authors={vm.authors} />
+          <AuthorResults state={state} authors={vm.authors} followedUsers={vm.followedUsers} />
         ) : !state.hasSearched ? (
-          <p className={styles.empty}>
-            Les cours, chapitres, définitions et flashcards partagés par les autres utilisateurs. La
-            recherche porte sur les titres, les termes, les questions, les profs, l’école, la promo
-            et le nom d’utilisateur.
-          </p>
+          // Before the first search, the followed users take the place of the explanation
+          vm.followedUsers.length > 0 ? (
+            <FollowedUsers users={vm.followedUsers} />
+          ) : (
+            <p className={styles.empty}>
+              Les cours, chapitres, définitions et flashcards partagés par les autres utilisateurs.
+              La recherche porte sur les titres, les termes, les questions, les profs, l’école, la
+              promo et le nom d’utilisateur.
+            </p>
+          )
         ) : state.searchFailed ? (
           <p className={styles.empty}>
             La recherche n’a pas abouti. Vérifier la connexion puis réessayer.
@@ -208,18 +214,39 @@ export function LibraryScreen() {
   )
 }
 
+// The users followed, to open their page again
+function FollowedUsers({ users }: { readonly users: readonly FollowedUser[] }) {
+  return (
+    <section className={styles.followed} aria-label="Abonnements">
+      <h2 className={styles.sectionTitle}>Abonnements</h2>
+      {users.map((it) => (
+        <AuthorResultCard
+          key={it.userId}
+          author={{ username: it.username, school: '', promo: '' }}
+          to={authorPath(it.userId)}
+        />
+      ))}
+    </section>
+  )
+}
+
 function AuthorResults({
   state,
   authors,
+  followedUsers,
 }: {
   readonly state: LibraryUiState
   readonly authors: readonly AuthorSummary[]
+  readonly followedUsers: readonly FollowedUser[]
 }) {
-  if (!state.hasSearched) {
-    return (
+  // An empty field lists the followed users
+  if (!state.hasSearched || state.query.trim() === '') {
+    return followedUsers.length > 0 ? (
+      <FollowedUsers users={followedUsers} />
+    ) : (
       <p className={styles.empty}>
         Tape le nom d’utilisateur de quelqu’un, ou son début, pour ouvrir sa page et voir tout ce
-        qu’il partage.
+        qu’il partage. Les personnes que tu suis s’afficheront ici.
       </p>
     )
   }
