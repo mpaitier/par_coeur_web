@@ -1,0 +1,39 @@
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.working {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+
+.progress {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, transparent, var(--rose) 40%, var(--rose) 60%, transparent) 0 0 / 50%
+      100% no-repeat,
+    var(--rose-container);
+  animation: progress 1s linear infinite;
+}
+
+@keyframes progress {
+  from {
+    background-position: -50% 0;
+  }
+
+  to {
+    background-position: 150% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress {
+    animation: none;
+  }
+}

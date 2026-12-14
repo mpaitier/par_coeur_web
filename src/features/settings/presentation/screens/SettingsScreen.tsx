@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { AccountTab } from '../../../account/presentation/components/AccountTab'
 import { ProfileTab } from '../../../account/presentation/components/ProfileTab'
+import { BackupSection } from '../../../backup/presentation/components/BackupSection'
 import { HelpTab } from '../../../feedback/presentation/components/HelpTab'
 import { PrivacyTab } from '../../../moderation/presentation/components/PrivacyTab'
 import { AppearanceTab } from '../components/AppearanceTab'
@@ -64,6 +65,9 @@ export function SettingsScreen() {
           <>
             <SettingsPart title="Profil" first>
               <ProfileTab />
+            </SettingsPart>
+            <SettingsPart title="Sauvegarde">
+              <BackupSection />
             </SettingsPart>
             <SettingsPart title="Compte">
               <AccountTab />
