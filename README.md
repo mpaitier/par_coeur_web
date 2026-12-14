@@ -73,6 +73,16 @@ Le texte est une copie de celui de l'app (`app/src/main/res/raw/terms_of_use.md`
 
 Dans la librairie, le menu de chaque résultat permet de signaler le contenu ou son auteur (motif, commentaire de 500 caractères au plus, obligatoire pour « Autre chose ») et de bloquer l'auteur. Les signalements vont dans la collection `reports` et se lisent depuis la console Firebase. Les blocages sont des documents privés de `blocks` : les résultats d'un auteur bloqué sont écartés dans le navigateur. L'onglet Confidentialité des paramètres liste les auteurs bloqués, permet de les débloquer et ouvre les conditions d'utilisation et la politique de confidentialité. Les règles Firestore de ces deux collections sont dans le dépôt Android.
 
+### Pages utilisateur et abonnements
+
+Le menu d'un résultat de la librairie ouvre la page de son auteur, à l'adresse `/users/<uid>`. Elle est construite à partir de ses fiches `library`, que tout utilisateur connecté peut lire : le nom d'utilisateur, l'école et la promo en viennent, le profil `users` restant privé. La page liste ses cours partagés, puis les chapitres d'un cours (`?course=`), puis les définitions et flashcards d'un chapitre (`&chapter=`), en lecture seule. Chaque élément s'ajoute à ses propres cours, et la flèche retour remonte d'un niveau.
+
+Le filtre « Utilisateurs » de la librairie cherche les noms d'utilisateur avec les mêmes mots-clés que le reste de la recherche. Quelqu'un qui ne partage rien n'a pas de fiche, donc pas de page.
+
+Le bouton « Suivre » de la page crée un document privé dans `follows` : la personne suivie n'en sait rien. Les personnes suivies s'affichent à l'ouverture de la librairie et dans le filtre « Utilisateurs » quand le champ est vide. Bloquer quelqu'un arrête de le suivre.
+
+En ajoutant un élément de la librairie, on peut le renommer (nom du cours, titre du chapitre, terme ou question). Laissé vide, le champ garde le nom d'origine.
+
 ## Déploiement
 
 Le site est hébergé sur Firebase Hosting, dans le même projet, à l'adresse <https://par-coeur-83.web.app>. Ce domaine et `localhost` sont autorisés d'office pour la connexion Google.

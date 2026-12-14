@@ -37,6 +37,14 @@ export class FakeLibraryRepository implements LibraryRepository {
     )
   }
 
+  getAuthorEntries(ownerId: string) {
+    return this.#answer(() =>
+      this.#data.entries
+        .filter((it) => it.ownerId === ownerId)
+        .map((it) => ({ ...it.entry, ownerId: it.ownerId })),
+    )
+  }
+
   getCourse(courseId: string) {
     return this.#answer(() => this.#data.courses.find((it) => it.id === courseId))
   }

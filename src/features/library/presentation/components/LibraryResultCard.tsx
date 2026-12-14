@@ -16,19 +16,21 @@ interface LibraryResultCardProps {
   readonly alreadyAdded: boolean
   readonly enabled: boolean
   readonly onAdd: () => void
+  readonly onOpenAuthor: () => void
   readonly onReport: (target: ReportTarget) => void
   readonly onBlockAuthor: () => void
 }
 
 // A shared item: kind and year, title, where it comes from, start of the
 // text, author, teachers, school and promo. Same as LibraryResultCard.kt.
-// The menu at the top right reports the item or its author, or blocks the
-// author.
+// The menu at the top right opens the page of the author, reports the item or
+// its author, or blocks the author.
 export function LibraryResultCard({
   entry,
   alreadyAdded,
   enabled,
   onAdd,
+  onOpenAuthor,
   onReport,
   onBlockAuthor,
 }: LibraryResultCardProps) {
@@ -44,7 +46,7 @@ export function LibraryResultCard({
         </p>
         <ActionsMenu
           label={`Plus d’actions pour ${entry.title}`}
-          actions={menuActions(entry, onReport, onBlockAuthor)}
+          actions={menuActions(entry, onOpenAuthor, onReport, onBlockAuthor)}
         />
       </div>
       <h2 className={styles.title}>{entry.title}</h2>
@@ -76,13 +78,16 @@ export function LibraryResultCard({
 // The author actions need their user id, missing only on very old entries
 function menuActions(
   entry: LibraryEntry,
+  onOpenAuthor: () => void,
   onReport: (target: ReportTarget) => void,
   onBlockAuthor: () => void,
 ): MenuAction[] {
-  const actions: MenuAction[] = [
-    { label: 'Signaler ce contenu', icon: 'flag', onSelect: () => onReport('CONTENT') },
-  ]
-  if (entry.ownerId.trim() !== '') {
+  const knownAuthor = entry.ownerId.trim() !== ''
+  const actions: MenuAction[] = knownAuthor
+    ? [{ label: 'Voir le profil', icon: 'person', onSelect: onOpenAuthor }]
+    : []
+  actions.push({ label: 'Signaler ce contenu', icon: 'flag', onSelect: () => onReport('CONTENT') })
+  if (knownAuthor) {
     actions.push(
       { label: 'Signaler l’auteur', icon: 'flag', onSelect: () => onReport('AUTHOR') },
       { label: 'Bloquer l’auteur', icon: 'block', onSelect: onBlockAuthor },

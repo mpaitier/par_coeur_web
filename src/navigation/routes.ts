@@ -19,6 +19,9 @@ export const Routes = {
   // Terms of use already accepted, opened from the settings
   terms: '/terms',
   library: '/library',
+  // What one user shares: ?course=id opens one of their courses, &chapter=id
+  // one of its chapters
+  author: '/users/:ownerId',
   // A chapter and its definitions
   chapter: '/chapters/:chapterId',
   definition: '/definitions/:definitionId',
@@ -32,6 +35,18 @@ export const Routes = {
 // The settings tab with the blocked authors, the terms of use and the privacy
 // policy
 export const privacyTabPath = `${Routes.settings}?tab=privacy`
+
+export const authorPath = (
+  ownerId: string,
+  courseId: string | null = null,
+  chapterId: string | null = null,
+): string => {
+  const path = `/users/${encodeURIComponent(ownerId)}`
+  if (courseId === null) return path
+  const params = new URLSearchParams({ course: courseId })
+  if (chapterId !== null) params.set('chapter', chapterId)
+  return `${path}?${params.toString()}`
+}
 
 export const coursesPath = (place: YearPlace): string =>
   place.yearId === ''

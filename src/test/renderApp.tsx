@@ -34,6 +34,8 @@ import { FakeUserDataRepository } from './FakeUserDataRepository'
 import { FakeImageRepository } from './FakeImageRepository'
 import { FakeSchoolRepository } from './FakeSchoolRepository'
 import { FakeTermsRepository } from './FakeTermsRepository'
+import { FollowRepositoryImpl } from '../features/library/data/repositories/FollowRepositoryImpl'
+import type { FollowedUser } from '../features/library/domain/entities/FollowedUser'
 import { BlockRepositoryImpl } from '../features/moderation/data/repositories/BlockRepositoryImpl'
 import type { BlockedUser } from '../features/moderation/domain/entities/BlockedUser'
 import { ReportRepositoryImpl } from '../features/moderation/data/repositories/ReportRepositoryImpl'
@@ -55,6 +57,7 @@ export interface TestData {
   readonly deadlines?: Deadline[]
   readonly library?: LibraryEntry[]
   readonly blocks?: BlockedUser[]
+  readonly follows?: FollowedUser[]
   // What other users shared
   readonly shared?: SharedData
 }
@@ -75,6 +78,7 @@ export function createTestRepositories(data: TestData = {}) {
     library: memory(data.library),
     reports: memory<Report>(),
     blocks: memory(data.blocks),
+    follows: memory(data.follows),
   }
   return {
     stores,
@@ -90,6 +94,7 @@ export function createTestRepositories(data: TestData = {}) {
     libraryRepository: new FakeLibraryRepository(data.shared),
     reportRepository: new ReportRepositoryImpl(stores.reports),
     blockRepository: new BlockRepositoryImpl(stores.blocks),
+    followRepository: new FollowRepositoryImpl(stores.follows),
     lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
     recentColorRepository: new LocalStorageRecentColorRepository(localStorage),
     settingsRepository: new LocalStorageSettingsRepository(localStorage),

@@ -98,20 +98,6 @@
   }
 }
 
-.success,
-.error {
-  margin: 0;
-  font-size: 0.875rem;
-}
-
-.success {
-  color: var(--rose);
-}
-
-.error {
-  color: var(--error);
-}
-
 .results {
   display: flex;
   flex-direction: column;
@@ -139,4 +125,17 @@
   font: inherit;
   font-weight: 500;
   cursor: pointer;
+}
+
+.followed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sectionTitle {
+  margin: 4px 0;
+  color: var(--rose);
+  font-size: 0.875rem;
+  font-weight: 500;
 }

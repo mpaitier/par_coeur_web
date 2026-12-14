@@ -48,3 +48,16 @@ export const relatedLabel = (type: LibraryItemType, count: number): string =>
   type === 'COURSE' || type === 'CHAPTER'
     ? `Voir les cours associés (${count})`
     : `Voir les chapitres et cours associés (${count})`
+
+const COUNT_WORDS: Record<LibraryItemType, readonly [string, string]> = {
+  COURSE: ['cours', 'cours'],
+  CHAPTER: ['chapitre', 'chapitres'],
+  DEFINITION: ['définition', 'définitions'],
+  FLASHCARD: ['flashcard', 'flashcards'],
+}
+
+// "1 chapitre", "3 chapitres", "0 chapitre": French puts 0 and 1 in the singular
+export function countLabel(type: LibraryItemType, count: number): string {
+  const [one, many] = COUNT_WORDS[type]
+  return `${count} ${count < 2 ? one : many}`
+}
