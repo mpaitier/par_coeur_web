@@ -38,9 +38,9 @@ export const Routes = {
 export const settingsTabPath = (tab: string): string =>
   `${Routes.settings}?${new URLSearchParams({ tab }).toString()}`
 
-// The settings tab with the blocked authors, the terms of use and the privacy
-// policy
-export const privacyTabPath = settingsTabPath('privacy')
+// The help tab of the settings, whose privacy part holds the blocked authors,
+// the terms of use and the privacy policy
+export const privacyTabPath = settingsTabPath('help')
 
 export const authorPath = (
   ownerId: string,

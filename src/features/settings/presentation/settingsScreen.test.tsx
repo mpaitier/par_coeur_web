@@ -14,7 +14,7 @@ test('the theme is chosen in the settings and kept in the browser', async () => 
 })
 
 test('the profile tab saves a new username', async () => {
-  const { user, profileRepository } = renderApp({ user: testUser(), path: '/settings?tab=profile' })
+  const { user, profileRepository } = renderApp({ user: testUser(), path: '/settings?tab=account' })
   const username = await screen.findByLabelText('Nom d’utilisateur')
   await screen.findByDisplayValue('Marie')
   expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeDisabled()
@@ -104,4 +104,36 @@ test('a Google account confirms the deletion with Google', async () => {
   await user.click(within(dialog).getByRole('button', { name: 'Continuer avec Google' }))
   expect(await screen.findByRole('button', { name: 'Se connecter' })).toBeInTheDocument()
   expect(authRepository.calls).toContain('reauthenticate:google')
+})
+
+test('the settings have three tabs, each grouping titled parts', async () => {
+  const { user } = renderApp({ user: testUser(), path: '/settings' })
+  const tabs = await screen.findAllByRole('tab')
+  expect(tabs.map((it) => it.textContent)).toEqual(['Préférences', 'Compte', 'Aide'])
+  expect(screen.getByRole('heading', { level: 2, name: 'Apparence' })).toBeInTheDocument()
+
+  await user.click(screen.getByRole('tab', { name: 'Compte' }))
+  expect(window.location.search).toBe('?tab=account')
+  const parts = screen.getAllByRole('heading', { level: 2 }).map((it) => it.textContent)
+  expect(parts).toEqual(['Profil', 'Compte'])
+
+  await user.click(screen.getByRole('tab', { name: 'Aide' }))
+  expect(screen.getByRole('heading', { level: 2, name: 'Confidentialité' })).toBeInTheDocument()
+  await user.click(screen.getByRole('tab', { name: 'Préférences' }))
+  expect(window.location.search).toBe('')
+})
+
+test('the addresses of the former tabs open the tab that holds them now', async () => {
+  renderApp({ user: testUser(), path: '/settings?tab=privacy' })
+  expect(await screen.findByRole('tab', { name: 'Aide' })).toHaveAttribute('aria-selected', 'true')
+  expect(screen.getByRole('heading', { name: 'Auteurs bloqués' })).toBeInTheDocument()
+})
+
+test('the former profile tab opens the account tab', async () => {
+  renderApp({ user: testUser(), path: '/settings?tab=profile' })
+  expect(await screen.findByRole('tab', { name: 'Compte' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  expect(await screen.findByLabelText('Nom d’utilisateur')).toBeInTheDocument()
 })

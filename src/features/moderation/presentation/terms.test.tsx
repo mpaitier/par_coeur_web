@@ -40,7 +40,7 @@ test('terms already accepted are not asked again', async () => {
 })
 
 test('the privacy tab opens the terms and the privacy policy', async () => {
-  const { user } = renderApp({ path: '/settings?tab=privacy', user: testUser() })
+  const { user } = renderApp({ path: '/settings?tab=help', user: testUser() })
   const documents = await screen.findByRole('region', { name: 'Documents' })
   expect(
     within(documents).getByRole('link', { name: 'Politique de confidentialité' }),
@@ -48,10 +48,7 @@ test('the privacy tab opens the terms and the privacy policy', async () => {
   await user.click(within(documents).getByRole('link', { name: 'Conditions d’utilisation' }))
   expect(await screen.findByText(/au moins 16 ans pour créer un compte/)).toBeInTheDocument()
   expect(window.location.pathname).toBe('/terms')
-  expect(screen.getByRole('link', { name: 'Retour' })).toHaveAttribute(
-    'href',
-    '/settings?tab=privacy',
-  )
+  expect(screen.getByRole('link', { name: 'Retour' })).toHaveAttribute('href', '/settings?tab=help')
 })
 
 test('the terms give an e-mail address to write to, like on Android', async () => {

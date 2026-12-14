@@ -11,7 +11,7 @@ export function SettingsSection({
 }) {
   return (
     <section className={styles.section} aria-label={title}>
-      <h2 className={styles.title}>{title}</h2>
+      <h3 className={styles.title}>{title}</h3>
       {children}
     </section>
   )
