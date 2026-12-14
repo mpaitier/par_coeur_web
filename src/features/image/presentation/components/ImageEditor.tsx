@@ -10,6 +10,7 @@ import {
   type ElementImage,
   type ImageInput,
 } from '../../domain/entities/ElementImage'
+import { ImageHostingInfoButton } from './ImageHostingInfo'
 import { ImageLinkDialog } from './ImageLinkDialog'
 import { ImageThumb } from './ImageThumb'
 import styles from './Images.module.css'
@@ -128,7 +129,10 @@ export function ImageEditor({
           }}
         />
       </div>
-      <p className={styles.hint}>{hint}</p>
+      <div className={styles.hintRow}>
+        <p className={styles.hint}>{hint}</p>
+        <ImageHostingInfoButton />
+      </div>
       {linking && (
         <ImageLinkDialog
           onConfirm={(url) => {

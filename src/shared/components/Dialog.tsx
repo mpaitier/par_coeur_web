@@ -8,19 +8,23 @@ interface DialogProps {
   readonly children: ReactNode
   // Buttons at the bottom, right aligned
   readonly actions: ReactNode
+  // A small button next to the title, never focused when the dialog opens
+  readonly titleAction?: ReactNode
 }
+
+// The focus goes to the first field or button, except those marked
+// data-no-autofocus (the button next to the title)
+const FIRST_FOCUS = ':is(input, select, textarea, button:not([disabled])):not([data-no-autofocus])'
 
 // Modal window, like AlertDialog on Android: Escape or a click outside
 // closes it, the focus goes to its first field or button
-export function Dialog({ title, onDismiss, children, actions }: DialogProps) {
+export function Dialog({ title, onDismiss, children, actions, titleAction }: DialogProps) {
   const titleId = useId()
   const panel = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const previous = document.activeElement
-    panel.current
-      ?.querySelector<HTMLElement>('input, select, textarea, button:not([disabled])')
-      ?.focus()
+    panel.current?.querySelector<HTMLElement>(FIRST_FOCUS)?.focus()
     return () => {
       if (previous instanceof HTMLElement) previous.focus()
     }
@@ -46,9 +50,18 @@ export function Dialog({ title, onDismiss, children, actions }: DialogProps) {
           }
         }}
       >
-        <h2 id={titleId} className={styles.title}>
-          {title}
-        </h2>
+        {titleAction === undefined ? (
+          <h2 id={titleId} className={styles.title}>
+            {title}
+          </h2>
+        ) : (
+          <div className={styles.header}>
+            <h2 id={titleId} className={styles.title}>
+              {title}
+            </h2>
+            {titleAction}
+          </div>
+        )}
         <div className={styles.content}>{children}</div>
         <div className={styles.actions}>{actions}</div>
       </div>

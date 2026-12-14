@@ -75,6 +75,29 @@
   gap: 6px;
 }
 
+.hintRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hintRow .hint {
+  flex: 1;
+}
+
+.info {
+  flex-shrink: 0;
+  color: var(--on-surface-variant);
+}
+
+.infoText {
+  margin: 0;
+}
+
+.infoText a {
+  color: var(--rose);
+}
+
 .hint {
   margin: 0;
   color: var(--on-surface-variant);
