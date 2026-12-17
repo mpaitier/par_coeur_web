@@ -1,7 +1,7 @@
 import type { ChapterRepository } from '../../../chapter/domain/repositories/ChapterRepository'
 import type { CourseRepository } from '../../../course/domain/repositories/CourseRepository'
 import type { DeadlineRepository } from '../../../deadline/domain/repositories/DeadlineRepository'
-import type { Definition } from '../../../definition/domain/entities/Definition'
+import type { NewDefinition } from '../../../definition/domain/entities/Definition'
 import type { DefinitionRepository } from '../../../definition/domain/repositories/DefinitionRepository'
 import type { Flashcard } from '../../../flashcard/domain/entities/Flashcard'
 import type { FlashcardRepository } from '../../../flashcard/domain/repositories/FlashcardRepository'
@@ -98,7 +98,7 @@ export class ImportBackupUseCase {
       })
     }
 
-    const definitions: Definition[] = []
+    const definitions: NewDefinition[] = []
     for (const definition of backup.definitions) {
       const chapterId = chapterIds.get(definition.chapterId)
       if (chapterId === undefined) continue

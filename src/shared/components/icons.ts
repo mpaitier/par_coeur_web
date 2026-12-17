@@ -43,12 +43,14 @@ export const ICONS = {
   die: [
     'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM7.5 18a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm0-9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4.5 4.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4.5 4.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm0-9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z',
   ],
-  // Two dice: all the definitions, shuffled. The back die is an outline,
+  // Two dice: all the definitions. The back die is an outline,
   // the front one a filled die showing three.
   dice: [
     'M20 2h-8a2 2 0 0 0-2 2v4h2V4h8v8h-4v2h4a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-3 3.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
     'M12 9H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zM5.5 13.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm2.5 3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm2.5 3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z',
   ],
+  // Start button of a series
+  play: ['M8 5v14l11-7z'],
   expand: ['M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z'],
   collapse: ['M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z'],
   chevron: ['M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z'],

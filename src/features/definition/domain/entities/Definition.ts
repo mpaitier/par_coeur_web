@@ -17,4 +17,10 @@ export interface Definition {
   readonly level: LearningLevel
   // Times of the exercises, in epoch milliseconds
   readonly practiceDates: readonly number[]
+  // Creation time in epoch milliseconds, 0 for the definitions created before
+  // it was recorded (Android 0.4.0-beta.2)
+  readonly createdAt: number
 }
+
+// A definition about to be added: the repository gives its creation time
+export type NewDefinition = Omit<Definition, 'createdAt'>

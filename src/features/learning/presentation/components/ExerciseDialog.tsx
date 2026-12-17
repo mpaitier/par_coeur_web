@@ -11,6 +11,11 @@ import {
 import type { FlashcardFilter } from '../../../flashcard/domain/entities/FlashcardFilter'
 import { PickFlashcardsUseCase } from '../../../flashcard/domain/usecases/FlashcardUseCases'
 import type { ExerciseFilter } from '../../domain/entities/ExerciseFilter'
+import {
+  EXERCISE_ORDERS,
+  type ExerciseOrder,
+  type ExerciseSeries,
+} from '../../domain/entities/ExerciseSeries'
 import type { LearningLevel } from '../../domain/entities/LearningLevel'
 import { PickExerciseDefinitionsUseCase } from '../../domain/usecases/LearningUseCases'
 import styles from './ExerciseDialog.module.css'
@@ -45,13 +50,33 @@ interface ExerciseDialogProps {
   readonly initialTab?: ExerciseTab
 }
 
+const ORDER_LABELS: Record<ExerciseOrder, string> = {
+  RANDOM: 'Aléatoire',
+  CREATION: 'Ordre de création',
+  ALPHABETICAL: 'Ordre alphabétique',
+}
+
 const pick = new PickExerciseDefinitionsUseCase()
 const pickFlashcards = new PickFlashcardsUseCase()
 
+// The series chosen on a tab: one item at random or all of them, and the
+// order of all of them
+interface SeriesChoice {
+  readonly all: boolean
+  readonly order: ExerciseOrder
+}
+
+// All of them in a random order at first, like on Android
+const FIRST_CHOICE: SeriesChoice = { all: true, order: 'RANDOM' }
+
+const seriesOf = (choice: SeriesChoice): ExerciseSeries =>
+  choice.all ? { kind: 'ALL', order: choice.order } : { kind: 'ONE' }
+
 // The exercises, like GamesDialog.kt: the chapters first (from a course),
 // then one tab per exercise. Fill-in-the-blanks texts keep a range of levels,
-// flashcards keep their last results. Then one at random or all of them in a
-// random order.
+// flashcards keep their last results. On each tab, one item at random or all
+// of them, then their order; only the start button, next to cancel, launches
+// the series of the open tab.
 export function ExerciseDialog({
   definitions,
   flashcards,
@@ -68,6 +93,9 @@ export function ExerciseDialog({
   const [to, setTo] = useState<LearningLevel>('LEVEL_4')
   // Chapters left out by the user
   const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set())
+  // Each tab keeps its own choice
+  const [clozeChoice, setClozeChoice] = useState<SeriesChoice>(FIRST_CHOICE)
+  const [flashcardChoice, setFlashcardChoice] = useState<SeriesChoice>(FIRST_CHOICE)
   const filter = useMemo(
     (): ExerciseFilter => ({
       from,
@@ -94,9 +122,24 @@ export function ExerciseDialog({
       title="Exercice"
       onDismiss={onDismiss}
       actions={
-        <Button variant="text" onClick={onDismiss}>
-          Annuler
-        </Button>
+        <>
+          <Button variant="text" onClick={onDismiss}>
+            Annuler
+          </Button>
+          <Button
+            disabled={(tab === 'cloze' ? matching : matchingFlashcards) === 0}
+            onClick={() =>
+              tab === 'cloze'
+                ? onStart(pick.pick(definitions, filter, seriesOf(clozeChoice)))
+                : onStartFlashcards(
+                    pickFlashcards.pick(flashcards, flashcardFilter, seriesOf(flashcardChoice)),
+                  )
+            }
+          >
+            <Icon name="play" size={18} />
+            Lancer
+          </Button>
+        </>
       }
     >
       {chapters.length > 0 && (
@@ -158,24 +201,11 @@ export function ExerciseDialog({
             }}
           />
           <p className={styles.matching}>Définitions concernées : {matching}</p>
-          <Button
-            variant="outlined"
-            fullWidth
-            disabled={matching === 0}
-            onClick={() => onStart(pick.one(definitions, filter))}
-          >
-            <Icon name="die" size={20} />
-            Une définition au hasard
-          </Button>
-          <Button
-            variant="outlined"
-            fullWidth
-            disabled={matching === 0}
-            onClick={() => onStart(pick.all(definitions, filter))}
-          >
-            <Icon name="dice" size={20} />
-            Toutes, dans le désordre
-          </Button>
+          <SeriesPicker
+            oneLabel="Une définition au hasard"
+            choice={clozeChoice}
+            onChange={setClozeChoice}
+          />
         </section>
       ) : (
         <section className={styles.section} role="tabpanel" aria-label="Flashcards">
@@ -204,26 +234,71 @@ export function ExerciseDialog({
             ))}
           </div>
           <p className={styles.matching}>Flashcards concernées : {matchingFlashcards}</p>
-          <Button
-            variant="outlined"
-            fullWidth
-            disabled={matchingFlashcards === 0}
-            onClick={() => onStartFlashcards(pickFlashcards.one(flashcards, flashcardFilter))}
-          >
-            <Icon name="die" size={20} />
-            Une flashcard au hasard
-          </Button>
-          <Button
-            variant="outlined"
-            fullWidth
-            disabled={matchingFlashcards === 0}
-            onClick={() => onStartFlashcards(pickFlashcards.all(flashcards, flashcardFilter))}
-          >
-            <Icon name="dice" size={20} />
-            Toutes, dans le désordre
-          </Button>
+          <SeriesPicker
+            oneLabel="Une flashcard au hasard"
+            choice={flashcardChoice}
+            onChange={setFlashcardChoice}
+          />
         </section>
       )}
     </Dialog>
+  )
+}
+
+// One item at random or all of them, then, for all of them, their order
+function SeriesPicker({
+  oneLabel,
+  choice,
+  onChange,
+}: {
+  readonly oneLabel: string
+  readonly choice: SeriesChoice
+  readonly onChange: (choice: SeriesChoice) => void
+}) {
+  return (
+    <>
+      <div className={styles.chips} role="radiogroup" aria-label="Série">
+        <button
+          type="button"
+          role="radio"
+          className={styles.chip}
+          aria-checked={!choice.all}
+          onClick={() => onChange({ ...choice, all: false })}
+        >
+          <Icon name="die" size={18} />
+          {oneLabel}
+        </button>
+        <button
+          type="button"
+          role="radio"
+          className={styles.chip}
+          aria-checked={choice.all}
+          onClick={() => onChange({ ...choice, all: true })}
+        >
+          <Icon name="dice" size={18} />
+          Toutes
+        </button>
+      </div>
+      {choice.all && (
+        <>
+          <h3 className={styles.heading}>Ordre</h3>
+          <div className={styles.chips} role="radiogroup" aria-label="Ordre">
+            {EXERCISE_ORDERS.map((order) => (
+              <button
+                key={order}
+                type="button"
+                role="radio"
+                className={styles.chip}
+                aria-checked={order === choice.order}
+                onClick={() => onChange({ ...choice, order })}
+              >
+                {order === choice.order && <Icon name="check" size={18} />}
+                {ORDER_LABELS[order]}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </>
   )
 }

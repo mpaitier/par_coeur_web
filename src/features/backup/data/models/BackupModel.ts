@@ -2,7 +2,7 @@ import { DEFAULT_COURSE_COLOR, CHAPTER_SORT_ORDERS } from '../../../course/domai
 import type { Course } from '../../../course/domain/entities/Course'
 import type { Chapter } from '../../../chapter/domain/entities/Chapter'
 import { DEFAULT_REMINDER_DAYS, type Deadline } from '../../../deadline/domain/entities/Deadline'
-import type { Definition } from '../../../definition/domain/entities/Definition'
+import type { NewDefinition } from '../../../definition/domain/entities/Definition'
 import {
   FLASHCARD_RESULTS,
   type Flashcard,
@@ -187,7 +187,7 @@ export function fromBackupModel(
     isShared: bool(it.isShared, false),
     sourceId: '',
   }))
-  const definitions = list(root.definitions).map((it): Definition => ({
+  const definitions = list(root.definitions).map((it): NewDefinition => ({
     id: text(it.id),
     chapterId: text(it.chapterId),
     term: text(it.term),

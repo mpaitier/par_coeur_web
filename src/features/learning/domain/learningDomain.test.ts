@@ -196,6 +196,45 @@ describe('PickExerciseDefinitionsUseCase', () => {
       pick.one(definitions, { from: 'LEVEL_4', to: 'LEVEL_4', chapterIds: new Set(['x']) }),
     ).toEqual([])
   })
+
+  // Same cases as PickExerciseDefinitionsUseCaseTest.kt
+  const everyLevel = { from: 'NOT_STARTED', to: 'LEVEL_4', chapterIds: null } as const
+  const dated = [
+    definition({ id: 'noyau', term: 'Noyau', createdAt: 20 }),
+    definition({ id: 'atome', term: 'atome', createdAt: 30 }),
+    definition({ id: 'electron', term: 'Électron', createdAt: 10 }),
+    definition({ id: 'old-b', term: 'Boson', createdAt: 0 }),
+    definition({ id: 'old-a', term: 'Anion', createdAt: 0 }),
+  ]
+
+  test('all of them in creation order, the oldest first', () => {
+    expect(pick.all(dated, everyLevel, 'CREATION')).toEqual([
+      'old-a',
+      'old-b',
+      'electron',
+      'noyau',
+      'atome',
+    ])
+  })
+
+  test('all of them in alphabetical order, accents and case ignored', () => {
+    expect(pick.all(dated, everyLevel, 'ALPHABETICAL')).toEqual([
+      'old-a',
+      'atome',
+      'old-b',
+      'electron',
+      'noyau',
+    ])
+  })
+
+  test('the series picks one or all of them', () => {
+    expect(pick.pick(dated, everyLevel, { kind: 'ONE' })).toHaveLength(1)
+    expect(pick.pick(dated, everyLevel, { kind: 'ALL', order: 'ALPHABETICAL' })).toEqual(
+      pick.all(dated, everyLevel, 'ALPHABETICAL'),
+    )
+    const shuffledIds = pick.pick(dated, everyLevel, { kind: 'ALL', order: 'RANDOM' })
+    expect([...shuffledIds].sort()).toEqual(dated.map((it) => it.id).sort())
+  })
 })
 
 test('builders stay consistent', () => {

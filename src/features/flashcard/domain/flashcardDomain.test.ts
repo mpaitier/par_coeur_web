@@ -11,7 +11,7 @@ import {
   reviewStatsByCourse,
 } from '../../learning/domain/usecases/reviewStats'
 import { flashcardProgressMapping } from '../data/models/FlashcardModels'
-import { recentResults, statusOf, type Flashcard } from './entities/Flashcard'
+import { FLASHCARD_STATUSES, recentResults, statusOf, type Flashcard } from './entities/Flashcard'
 import { selectFlashcardSort, type FlashcardSortOrder } from './entities/FlashcardSort'
 import {
   AddFlashcardUseCase,
@@ -181,6 +181,22 @@ test('flashcards are picked by last result and chapter', () => {
     pick.all(cards, { statuses: new Set(['NEW', 'WRONG']), chapterIds: new Set(['chapter-1']) }),
   ).toEqual(['new', 'wrong'])
   expect(pick.one(cards, { statuses: new Set(['RIGHT']), chapterIds: null })).toEqual([])
+})
+
+// Same case as PickFlashcardsUseCaseTest.kt
+test('flashcards are picked in creation or alphabetical order', () => {
+  const pick = new PickFlashcardsUseCase(() => 0.999999)
+  const dated = [
+    card({ id: '2', question: 'Quel organite ?', createdAt: 20 }),
+    card({ id: '3', question: 'à quoi sert l’ATP ?', createdAt: 30 }),
+    card({ id: '1', question: 'Combien de chromosomes ?', createdAt: 10 }),
+  ]
+  const every = { statuses: new Set(FLASHCARD_STATUSES), chapterIds: null }
+
+  expect(pick.all(dated, every, 'CREATION')).toEqual(['1', '2', '3'])
+  expect(pick.all(dated, every, 'ALPHABETICAL')).toEqual(['3', '1', '2'])
+  expect(pick.pick(dated, every, { kind: 'ALL', order: 'CREATION' })).toEqual(['1', '2', '3'])
+  expect(pick.pick(dated, every, { kind: 'ONE' })).toHaveLength(1)
 })
 
 test('review stats count learned flashcards and the last review', () => {

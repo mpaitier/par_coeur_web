@@ -91,6 +91,12 @@ Le bouton « Suivre » de la page crée un document privé dans `follows` : la p
 
 En ajoutant un élément de la librairie, on peut le renommer (nom du cours, titre du chapitre, terme ou question). Laissé vide, le champ garde le nom d'origine.
 
+### Séries d'exercices
+
+Dans la fenêtre Exercice, chaque onglet propose une définition ou une flashcard au hasard, ou toutes. Pour toutes, on choisit l'ordre : aléatoire, ordre de création (les plus anciennes d'abord) ou ordre alphabétique sur le terme ou la question. Seul le bouton « Lancer », à côté d'« Annuler », démarre la série, comme dans l'app depuis sa version 0.4.0-beta.2.
+
+L'ordre de création des définitions vient du champ `createdAt` (millisecondes), écrit par le site et par l'app depuis cette version. Les définitions plus anciennes valent 0 : elles passent en premier, par ordre alphabétique entre elles. Les définitions ajoutées d'un coup, par l'import d'une sauvegarde, reçoivent des dates qui se suivent dans l'ordre du fichier.
+
 ### Publication sur le Play Store
 
 La page <https://par-coeur-83.web.app/confidentialite> affiche la politique de confidentialité sans compte. Son texte, `src/features/moderation/presentation/components/privacyPolicy.md`, est une copie de `docs/confidentialite.md` du dépôt Android : à recopier à chaque modification, comme les conditions d'utilisation.
