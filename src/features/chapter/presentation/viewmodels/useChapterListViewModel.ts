@@ -170,7 +170,8 @@ export function useChapterListViewModel(userId: string, courseId: string) {
       void actions.reorderChapters.execute(userId, courseId, reorderIds)
     },
     cancelReorder: () => setReorderIds(null),
-    addChapter: (title: string) => actions.addChapter.execute(userId, courseId, title),
+    addChapter: (title: string, teacherIds: readonly string[] = []) =>
+      actions.addChapter.execute(userId, courseId, title, '', teacherIds),
     renameChapter: (id: string, title: string) => actions.renameChapter.execute(userId, id, title),
     deleteChapter: (id: string) => actions.deleteChapters.execute(userId, new Set([id])),
     setChapterTeachers: (chapterId: string, teacherIds: readonly string[]) =>

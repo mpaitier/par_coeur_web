@@ -4,7 +4,9 @@ import type { ChapterRepository } from '../repositories/ChapterRepository'
 
 // A new chapter goes at the end of the course. It is public by default, so
 // it is in the library right away when the course is. Same as
-// AddChapterUseCase.kt. null for a blank title.
+// AddChapterUseCase.kt. null for a blank title. teacherIds are chosen among
+// the teachers of the course: the others are left out, and the order is the
+// one of the course.
 export class AddChapterUseCase {
   readonly #repository: ChapterRepository
   readonly #courseRepository: CourseRepository
@@ -28,6 +30,7 @@ export class AddChapterUseCase {
     courseId: string,
     title: string,
     sourceId = '',
+    teacherIds: readonly string[] = [],
   ): Promise<Chapter | null> {
     const trimmed = title.trim()
     if (trimmed === '') return null
@@ -39,15 +42,17 @@ export class AddChapterUseCase {
       0,
       ...chapters.filter((it) => it.courseId === courseId).map((it) => it.position),
     )
+    const course = courses.find((it) => it.id === courseId)
+    const chosen = new Set(teacherIds)
     const chapter: Chapter = {
       id: this.#newId(),
       courseId,
       title: trimmed,
       position: lastPosition + 1,
       createdAt: this.#clock(),
-      teacherIds: [],
+      teacherIds: (course?.teachers ?? []).map((it) => it.id).filter((id) => chosen.has(id)),
       isPublic: true,
-      isShared: courses.find((it) => it.id === courseId)?.isPublic === true,
+      isShared: course?.isPublic === true,
       sourceId,
     }
     await this.#repository.addChapter(userId, chapter)

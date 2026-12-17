@@ -24,6 +24,7 @@ import { DeadlineBanner } from '../../../deadline/presentation/components/Deadli
 import { chapterTitle } from '../../domain/usecases/ChapterOrder'
 import { AssignTeachersDialog } from '../components/AssignTeachersDialog'
 import { ChapterCard } from '../components/ChapterCard'
+import { NewChapterDialog } from '../components/NewChapterDialog'
 import { ReorderChapters } from '../components/ReorderChapters'
 import { TitleDialog } from '../components/TitleDialog'
 import { useChapterListViewModel } from '../viewmodels/useChapterListViewModel'
@@ -180,13 +181,11 @@ export function ChapterListScreen() {
       )}
 
       {dialog?.kind === 'create' && (
-        <TitleDialog
-          title="Nouveau chapitre"
-          label="Titre du chapitre"
-          confirmLabel="Créer"
-          onConfirm={(title) => {
+        <NewChapterDialog
+          teachers={course.teachers}
+          onConfirm={(title, teacherIds) => {
             setDialog(null)
-            void vm.addChapter(title)
+            void vm.addChapter(title, teacherIds)
           }}
           onDismiss={() => setDialog(null)}
         />

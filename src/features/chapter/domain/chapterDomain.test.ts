@@ -68,6 +68,24 @@ test('a new chapter goes last and is shared when its course is public', async ()
   expect(await add.execute(U, 'other', 'Premier')).toMatchObject({ position: 10, isShared: false })
 })
 
+test('a new chapter keeps the teachers of its course, in their order', async () => {
+  const { chapterRepository, courseRepository } = createTestRepositories({
+    courses: [
+      testCourse({
+        teachers: [
+          { id: 'a', name: 'Mme Curie' },
+          { id: 'b', name: 'M. Ohm' },
+        ],
+      }),
+    ],
+  })
+  const add = new AddChapterUseCase(chapterRepository, courseRepository)
+  expect(await add.execute(U, 'course-1', 'Transistors', '', ['b', 'gone', 'a'])).toMatchObject({
+    teacherIds: ['a', 'b'],
+  })
+  expect(await add.execute(U, 'course-1', 'Diodes')).toMatchObject({ teacherIds: [] })
+})
+
 test('reordering gives positions from 1 and sorts the course by number', async () => {
   const { chapterRepository, courseRepository } = createTestRepositories({
     courses: [testCourse()],

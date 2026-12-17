@@ -54,6 +54,36 @@ test('a new chapter is numbered when the course numbers its chapters', async () 
   expect(await chapterRepository.getChapters(TEST_USER_ID)).toHaveLength(2)
 })
 
+test('the teachers of a new chapter are chosen under its title', async () => {
+  const { user, chapterRepository } = atCourse({
+    courses: [
+      testCourse({
+        teachers: [
+          { id: 'a', name: 'Mme Curie' },
+          { id: 'b', name: 'M. Ohm' },
+        ],
+      }),
+    ],
+    chapters: [],
+  })
+  await user.click(await screen.findByRole('button', { name: 'Nouveau chapitre' }))
+  const dialog = screen.getByRole('dialog', { name: 'Nouveau chapitre' })
+  const teachers = within(dialog).getByRole('group', { name: 'Profs du chapitre' })
+  expect(within(teachers).getByRole('checkbox', { name: 'Mme Curie' })).not.toBeChecked()
+  await user.click(within(teachers).getByRole('checkbox', { name: 'M. Ohm' }))
+  await user.type(within(dialog).getByLabelText('Titre du chapitre'), 'Transistors{Enter}')
+
+  expect(await screen.findByRole('article', { name: 'Transistors' })).toBeInTheDocument()
+  expect((await chapterRepository.getChapters(TEST_USER_ID))[0]?.teacherIds).toEqual(['b'])
+})
+
+test('without teachers in the course, a new chapter only asks for its title', async () => {
+  const { user } = atCourse()
+  await user.click(await screen.findByRole('button', { name: 'Nouveau chapitre' }))
+  const dialog = screen.getByRole('dialog', { name: 'Nouveau chapitre' })
+  expect(within(dialog).queryByRole('group')).not.toBeInTheDocument()
+})
+
 test('a chapter shows its learned definitions and teachers', async () => {
   atCourse({
     courses: [testCourse({ teachers: [{ id: 't', name: 'Mme Curie' }] })],
