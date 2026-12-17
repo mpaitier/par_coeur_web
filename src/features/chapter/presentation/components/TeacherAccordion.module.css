@@ -1,7 +1,11 @@
+/* A line on the left of the whole group and one under its header, in the
+   color of the course; no background, the cards keep theirs */
 .group {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding-left: 12px;
+  border-left: 2px solid var(--rose);
 }
 
 .heading {
@@ -15,11 +19,11 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 48px;
-  padding: 4px 8px 4px 16px;
+  min-height: 44px;
+  padding: 4px 8px 4px 4px;
   border: none;
-  border-radius: var(--radius-small);
-  background: var(--surface-variant);
+  border-bottom: 2px solid var(--rose);
+  background: transparent;
   color: var(--on-surface);
   font: inherit;
   text-align: left;
@@ -27,7 +31,7 @@
 }
 
 .toggle:hover {
-  background: color-mix(in srgb, var(--on-surface) 8%, var(--surface-variant));
+  background: color-mix(in srgb, var(--on-surface) 6%, transparent);
 }
 
 .name {
