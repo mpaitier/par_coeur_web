@@ -1,8 +1,10 @@
 import type { Definition } from '../../../definition/domain/entities/Definition'
 import type { DefinitionRepository } from '../../../definition/domain/repositories/DefinitionRepository'
 import type { ExerciseFilter } from '../entities/ExerciseFilter'
+import type { ExerciseOrder, ExerciseSeries } from '../entities/ExerciseSeries'
 import { afterExercise, levelIndex, type LearningLevel } from '../entities/LearningLevel'
-import { shuffled, type RandomSource } from './random'
+import { inExerciseOrder } from './exerciseOrdering'
+import type { RandomSource } from './random'
 
 // Records the result of an exercise: the level moves up if it was passed, and
 // the exercise time is added to the history either way. Returns the new
@@ -24,13 +26,24 @@ export class ReviewDefinitionUseCase {
 }
 
 // Draws the definitions of a series among those the filter keeps: one at
-// random, or all of them in a random order. Each one is then practiced at its
-// own next step. Same as PickExerciseDefinitionsUseCase.kt.
+// random, or all of them in a random, creation or alphabetical order. Each one
+// is then practiced at its own next step. Same as
+// PickExerciseDefinitionsUseCase.kt.
 export class PickExerciseDefinitionsUseCase {
   readonly #random: RandomSource
 
   constructor(random: RandomSource = Math.random) {
     this.#random = random
+  }
+
+  pick(
+    definitions: readonly Definition[],
+    filter: ExerciseFilter,
+    series: ExerciseSeries,
+  ): string[] {
+    return series.kind === 'ONE'
+      ? this.one(definitions, filter)
+      : this.all(definitions, filter, series.order)
   }
 
   one(definitions: readonly Definition[], filter: ExerciseFilter): string[] {
@@ -39,8 +52,18 @@ export class PickExerciseDefinitionsUseCase {
     return picked ? [picked.id] : []
   }
 
-  all(definitions: readonly Definition[], filter: ExerciseFilter): string[] {
-    return shuffled(this.#kept(definitions, filter), this.#random).map((it) => it.id)
+  all(
+    definitions: readonly Definition[],
+    filter: ExerciseFilter,
+    order: ExerciseOrder = 'RANDOM',
+  ): string[] {
+    return inExerciseOrder(
+      this.#kept(definitions, filter),
+      order,
+      this.#random,
+      (it) => it.createdAt,
+      (it) => it.term,
+    ).map((it) => it.id)
   }
 
   count(definitions: readonly Definition[], filter: ExerciseFilter): number {

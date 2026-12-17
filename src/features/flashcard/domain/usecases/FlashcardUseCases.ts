@@ -2,7 +2,12 @@ import { markdownToPlainText } from '../../../../core/markdown/markdown'
 import type { ChapterRepository } from '../../../chapter/domain/repositories/ChapterRepository'
 import type { ElementImage } from '../../../image/domain/entities/ElementImage'
 import type { LibraryEntryRepository } from '../../../library/domain/repositories/LibraryEntryRepository'
-import { shuffled, type RandomSource } from '../../../learning/domain/usecases/random'
+import type {
+  ExerciseOrder,
+  ExerciseSeries,
+} from '../../../learning/domain/entities/ExerciseSeries'
+import { inExerciseOrder } from '../../../learning/domain/usecases/exerciseOrdering'
+import type { RandomSource } from '../../../learning/domain/usecases/random'
 import { statusOf, type Flashcard, type FlashcardResult } from '../entities/Flashcard'
 import type { FlashcardFilter } from '../entities/FlashcardFilter'
 import type { FlashcardSort } from '../entities/FlashcardSort'
@@ -166,12 +171,23 @@ export class ReviewFlashcardUseCase {
 }
 
 // Draws the flashcards of a series among those the filter keeps: one at
-// random, or all of them in a random order. Same as PickFlashcardsUseCase.kt.
+// random, or all of them in a random, creation or alphabetical order. Same as
+// PickFlashcardsUseCase.kt.
 export class PickFlashcardsUseCase {
   readonly #random: RandomSource
 
   constructor(random: RandomSource = Math.random) {
     this.#random = random
+  }
+
+  pick(
+    flashcards: readonly Flashcard[],
+    filter: FlashcardFilter,
+    series: ExerciseSeries,
+  ): string[] {
+    return series.kind === 'ONE'
+      ? this.one(flashcards, filter)
+      : this.all(flashcards, filter, series.order)
   }
 
   one(flashcards: readonly Flashcard[], filter: FlashcardFilter): string[] {
@@ -180,8 +196,18 @@ export class PickFlashcardsUseCase {
     return picked ? [picked.id] : []
   }
 
-  all(flashcards: readonly Flashcard[], filter: FlashcardFilter): string[] {
-    return shuffled(this.#kept(flashcards, filter), this.#random).map((it) => it.id)
+  all(
+    flashcards: readonly Flashcard[],
+    filter: FlashcardFilter,
+    order: ExerciseOrder = 'RANDOM',
+  ): string[] {
+    return inExerciseOrder(
+      this.#kept(flashcards, filter),
+      order,
+      this.#random,
+      (it) => it.createdAt,
+      (it) => it.question,
+    ).map((it) => it.id)
   }
 
   count(flashcards: readonly Flashcard[], filter: FlashcardFilter): number {
