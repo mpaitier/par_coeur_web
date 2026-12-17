@@ -105,6 +105,12 @@ Dans la fenêtre Exercice, chaque onglet propose une définition ou une flashcar
 
 L'ordre de création des définitions vient du champ `createdAt` (millisecondes), écrit par le site et par l'app depuis cette version. Les définitions plus anciennes valent 0 : elles passent en premier, par ordre alphabétique entre elles. Les définitions ajoutées d'un coup, par l'import d'une sauvegarde, reçoivent des dates qui se suivent dans l'ordre du fichier.
 
+### Profs des chapitres
+
+Ces deux fonctions n'existent que sur le site pour l'instant. Quand un cours a des profs, la fenêtre « Nouveau chapitre » les propose sous le titre, à cocher. Les profs choisis sont enregistrés dans `teacherIds`, comme avec « Profs du chapitre » sur un chapitre existant, donc l'app les affiche aussi.
+
+Dans un cours dont au moins un chapitre a un prof, les chapitres sont regroupés en accordéons : un groupe par prof dans l'ordre des profs du cours, puis « Sans prof ». Un chapitre qui a deux profs apparaît dans les deux groupes. Les groupes sont ouverts au départ, et ceux qu'on replie restent repliés dans ce navigateur (localStorage `folded_teacher_groups`, par cours).
+
 ### Publication sur le Play Store
 
 La page <https://par-coeur-83.web.app/confidentialite> affiche la politique de confidentialité sans compte. Son texte, `src/features/moderation/presentation/components/privacyPolicy.md`, est une copie de `docs/confidentialite.md` du dépôt Android : à recopier à chaque modification, comme les conditions d'utilisation.

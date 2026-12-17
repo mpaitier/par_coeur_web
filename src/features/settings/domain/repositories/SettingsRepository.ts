@@ -11,4 +11,8 @@ export interface SettingsRepository {
   // Order of the flashcards in a chapter, the same for every chapter
   getFlashcardSort(): FlashcardSort
   setFlashcardSort(sort: FlashcardSort): void
+  // Teacher groups folded in the list of the chapters of a course (empty id:
+  // the chapters without a teacher). The site only.
+  getFoldedTeacherGroups(courseId: string): ReadonlySet<string>
+  setFoldedTeacherGroups(courseId: string, teacherIds: ReadonlySet<string>): void
 }

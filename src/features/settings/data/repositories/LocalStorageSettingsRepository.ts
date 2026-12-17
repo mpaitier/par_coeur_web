@@ -20,6 +20,10 @@ const FAB_POSITIONS_KEY = 'fab_positions'
 // Stored as JSON, like FlashcardSortModel.kt: {"order":"CREATION","ascending":false}
 const FLASHCARD_SORT_KEY = 'flashcard_sort'
 
+// Stored as JSON, the folded groups of each course: {"course-1":["t1",""]}.
+// The site only: the app shows its chapters in one list.
+const FOLDED_TEACHER_GROUPS_KEY = 'folded_teacher_groups'
+
 export class LocalStorageSettingsRepository implements SettingsRepository {
   readonly #storage: Storage
 
@@ -86,9 +90,32 @@ export class LocalStorageSettingsRepository implements SettingsRepository {
     }
   }
 
-  #readFabPositions(): Record<string, unknown> {
+  getFoldedTeacherGroups(courseId: string): ReadonlySet<string> {
+    const stored = this.#readObject(FOLDED_TEACHER_GROUPS_KEY)[courseId]
+    return new Set(
+      Array.isArray(stored) ? stored.filter((it): it is string => typeof it === 'string') : [],
+    )
+  }
+
+  setFoldedTeacherGroups(courseId: string, teacherIds: ReadonlySet<string>): void {
     try {
-      const stored: unknown = JSON.parse(this.#storage.getItem(FAB_POSITIONS_KEY) ?? 'null')
+      const groups = this.#readObject(FOLDED_TEACHER_GROUPS_KEY)
+      // A course with every group open takes no room
+      if (teacherIds.size === 0) delete groups[courseId]
+      else groups[courseId] = [...teacherIds]
+      this.#storage.setItem(FOLDED_TEACHER_GROUPS_KEY, JSON.stringify(groups))
+    } catch {
+      // The groups then open again when the page is reloaded
+    }
+  }
+
+  #readFabPositions(): Record<string, unknown> {
+    return this.#readObject(FAB_POSITIONS_KEY)
+  }
+
+  #readObject(key: string): Record<string, unknown> {
+    try {
+      const stored: unknown = JSON.parse(this.#storage.getItem(key) ?? 'null')
       return typeof stored === 'object' && stored !== null
         ? (stored as Record<string, unknown>)
         : {}

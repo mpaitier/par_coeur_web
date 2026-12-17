@@ -23,8 +23,10 @@ import type { Chapter } from '../../domain/entities/Chapter'
 import {
   chapterNumbers,
   chaptersProgress,
+  groupByTeacher,
   moveInOrder,
   sortChapters,
+  type TeacherGroup,
 } from '../../domain/usecases/ChapterOrder'
 import {
   AddChapterUseCase,
@@ -52,6 +54,10 @@ export type ChapterListUiState =
       readonly status: 'READY'
       readonly course: Course
       readonly chapters: readonly ChapterListItem[]
+      // The chapters grouped by teacher, null when no chapter has a teacher
+      readonly groups: readonly TeacherGroup<ChapterListItem>[] | null
+      // Teachers whose group is folded, '' for the chapters without a teacher
+      readonly foldedGroups: ReadonlySet<string>
       // Upcoming deadlines of the course, the closest first
       readonly deadlines: readonly Deadline[]
       // Not null while the user reorders the chapters, in the order being built
@@ -70,6 +76,7 @@ export function useChapterListViewModel(userId: string, courseId: string) {
     definitionRepository,
     flashcardRepository,
     deadlineRepository,
+    settingsRepository,
   } = container
   const actions = useMemo(
     () => ({
@@ -89,6 +96,16 @@ export function useChapterListViewModel(userId: string, courseId: string) {
   const [flashcards, setFlashcards] = useState<readonly Flashcard[] | null>(null)
   const [deadlines, setDeadlines] = useState<readonly Deadline[] | null>(null)
   // Ids in the order chosen so far, null outside reorder mode
+  // The folded groups changed in this visit, by course; the others come from
+  // the settings of the browser
+  const [foldedByCourse, setFoldedByCourse] = useState<
+    Readonly<Record<string, ReadonlySet<string>>>
+  >({})
+  const storedFolded = useMemo(
+    () => settingsRepository.getFoldedTeacherGroups(courseId),
+    [settingsRepository, courseId],
+  )
+  const foldedGroups = foldedByCourse[courseId] ?? storedFolded
   const [reorderIds, setReorderIds] = useState<readonly string[] | null>(null)
   const [today] = useState(todayIso)
 
@@ -121,10 +138,8 @@ export function useChapterListViewModel(userId: string, courseId: string) {
     const teacherNames = new Map(course.teachers.map((it) => [it.id, it.name]))
     const byId = new Map(ofCourse.map((it) => [it.id, it]))
     const chapterIds = new Set(ofCourse.map((it) => it.id))
-    return {
-      status: 'READY',
-      course,
-      chapters: sortChapters(ofCourse, course.chapterSortOrder).map((chapter) => ({
+    const items = sortChapters(ofCourse, course.chapterSortOrder).map(
+      (chapter): ChapterListItem => ({
         chapter,
         number: numbers.get(chapter.id),
         progress: progress.get(chapter.id) ?? EMPTY_PROGRESS,
@@ -133,7 +148,14 @@ export function useChapterListViewModel(userId: string, courseId: string) {
           return name === undefined ? [] : [name]
         }),
         stats: stats.get(chapter.id) ?? EMPTY_STATS,
-      })),
+      }),
+    )
+    return {
+      status: 'READY',
+      course,
+      chapters: items,
+      groups: groupByTeacher(items, course.teachers, (it) => it.chapter.teacherIds),
+      foldedGroups,
       deadlines: upcomingDeadlines(deadlines ?? [], courseId, today),
       definitions: (definitions ?? []).filter((it) => chapterIds.has(it.chapterId)),
       flashcards: (flashcards ?? []).filter((it) => chapterIds.has(it.chapterId)),
@@ -143,11 +165,28 @@ export function useChapterListViewModel(userId: string, courseId: string) {
           return chapter ? [chapter] : []
         }) ?? null,
     }
-  }, [courses, chapters, definitions, flashcards, deadlines, today, courseId, reorderIds])
+  }, [
+    courses,
+    chapters,
+    definitions,
+    flashcards,
+    deadlines,
+    today,
+    courseId,
+    reorderIds,
+    foldedGroups,
+  ])
 
   return {
     state,
     today,
+    // Opens or folds the group of a teacher, '' for the chapters without one
+    toggleGroup: (teacherId: string) => {
+      const next = new Set(foldedGroups)
+      if (!next.delete(teacherId)) next.add(teacherId)
+      setFoldedByCourse((current) => ({ ...current, [courseId]: next }))
+      settingsRepository.setFoldedTeacherGroups(courseId, next)
+    },
     // Sorting by number first lets the user check and change the order
     setSortOrder: (order: ChapterSortOrder) => {
       if (state.status !== 'READY') return
@@ -170,7 +209,8 @@ export function useChapterListViewModel(userId: string, courseId: string) {
       void actions.reorderChapters.execute(userId, courseId, reorderIds)
     },
     cancelReorder: () => setReorderIds(null),
-    addChapter: (title: string) => actions.addChapter.execute(userId, courseId, title),
+    addChapter: (title: string, teacherIds: readonly string[] = []) =>
+      actions.addChapter.execute(userId, courseId, title, '', teacherIds),
     renameChapter: (id: string, title: string) => actions.renameChapter.execute(userId, id, title),
     deleteChapter: (id: string) => actions.deleteChapters.execute(userId, new Set([id])),
     setChapterTeachers: (chapterId: string, teacherIds: readonly string[]) =>

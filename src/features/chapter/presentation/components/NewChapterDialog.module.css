@@ -1,0 +1,32 @@
+.teachers {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legend {
+  margin-bottom: 4px;
+  padding: 0;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.teacher {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  color: var(--on-surface);
+  cursor: pointer;
+}
+
+.teacher input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--rose);
+  cursor: pointer;
+}
