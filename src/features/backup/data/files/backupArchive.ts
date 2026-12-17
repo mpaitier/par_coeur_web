@@ -1,6 +1,6 @@
 import type { Chapter } from '../../../chapter/domain/entities/Chapter'
 import type { Course } from '../../../course/domain/entities/Course'
-import type { Definition } from '../../../definition/domain/entities/Definition'
+import type { NewDefinition } from '../../../definition/domain/entities/Definition'
 import type { Flashcard, FlashcardResult } from '../../../flashcard/domain/entities/Flashcard'
 import type { ElementImage } from '../../../image/domain/entities/ElementImage'
 import { completedLevels } from '../../../learning/domain/entities/LearningLevel'
@@ -138,7 +138,7 @@ const imageMarkdown = (images: readonly ElementImage[], paths: ReadonlyMap<strin
 function definitionsMarkdown(
   course: Course,
   chapter: Chapter,
-  definitions: readonly Definition[],
+  definitions: readonly NewDefinition[],
   imagePaths: ReadonlyMap<string, string>,
 ): string {
   let text = `# ${course.name} : ${chapter.title}\n`

@@ -2,7 +2,7 @@ import { applyVisibility, type VisibilityChange } from '../../../../core/utils/v
 import type { ListStore } from '../../../../core/storage/ListStore'
 import type { ElementImage } from '../../../image/domain/entities/ElementImage'
 import type { LearningLevel } from '../../../learning/domain/entities/LearningLevel'
-import type { Definition } from '../../domain/entities/Definition'
+import type { Definition, NewDefinition } from '../../domain/entities/Definition'
 import type { DefinitionRepository } from '../../domain/repositories/DefinitionRepository'
 import type { DefinitionProgress, DefinitionText } from '../models/DefinitionModels'
 
@@ -23,13 +23,25 @@ function join(
 
 // Puts the two collections back together, like DefinitionWithProgressDataSource.kt.
 // Like on Android, a progress document only exists once there is progress.
+// clock gives the current time in epoch milliseconds; tests replace it to
+// control the creation times.
 export class DefinitionRepositoryImpl implements DefinitionRepository {
   readonly #texts: ListStore<DefinitionText>
   readonly #progress: ListStore<DefinitionProgress>
+  readonly #clock: () => number
+  // Last creation time given. An import adds many definitions within the same
+  // millisecond: each one gets a later time, so the creation order is the
+  // order of the list. Same as DefinitionRepositoryImpl.kt.
+  #lastCreatedAt = 0
 
-  constructor(texts: ListStore<DefinitionText>, progress: ListStore<DefinitionProgress>) {
+  constructor(
+    texts: ListStore<DefinitionText>,
+    progress: ListStore<DefinitionProgress>,
+    clock: () => number = Date.now,
+  ) {
     this.#texts = texts
     this.#progress = progress
+    this.#clock = clock
   }
 
   observeDefinitions(
@@ -63,14 +75,21 @@ export class DefinitionRepositoryImpl implements DefinitionRepository {
     return join(texts, progress)
   }
 
-  addDefinition(userId: string, definition: Definition): Promise<void> {
-    const { level: _level, practiceDates: _dates, ...text } = definition
-    return this.#texts.update(userId, (texts) => [...texts, text])
+  async addDefinition(userId: string, definition: NewDefinition): Promise<Definition> {
+    const created: Definition = { ...definition, createdAt: this.#nextCreationTime() }
+    const { level: _level, practiceDates: _dates, ...text } = created
+    await this.#texts.update(userId, (texts) => [...texts, text])
+    return created
   }
 
-  async addDefinitions(userId: string, definitions: readonly Definition[]): Promise<void> {
+  async addDefinitions(userId: string, definitions: readonly NewDefinition[]): Promise<void> {
     if (definitions.length === 0) return
-    const texts = definitions.map(({ level: _level, practiceDates: _dates, ...text }) => text)
+    const texts = definitions.map(
+      ({ level: _level, practiceDates: _dates, ...text }): DefinitionText => ({
+        ...text,
+        createdAt: this.#nextCreationTime(),
+      }),
+    )
     const progress = definitions
       .filter((it) => it.level !== 'NOT_STARTED' || it.practiceDates.length > 0)
       .map((it): DefinitionProgress => ({
@@ -128,5 +147,10 @@ export class DefinitionRepositoryImpl implements DefinitionRepository {
     await this.#progress.update(userId, (progress) =>
       progress.filter((it) => !ids.has(it.definitionId)),
     )
+  }
+
+  #nextCreationTime(): number {
+    this.#lastCreatedAt = Math.max(this.#clock(), this.#lastCreatedAt + 1)
+    return this.#lastCreatedAt
   }
 }

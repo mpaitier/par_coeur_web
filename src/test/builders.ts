@@ -58,6 +58,7 @@ export const testDefinitionText = (overrides: Partial<DefinitionText> = {}): Def
   isShared: false,
   sourceId: '',
   images: [],
+  createdAt: 0,
   ...overrides,
 })
 

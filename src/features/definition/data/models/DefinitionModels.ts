@@ -2,6 +2,7 @@ import type { DocumentData } from 'firebase/firestore'
 import {
   booleanField,
   enumField,
+  intField,
   intListField,
   textField,
 } from '../../../../core/firebase/firestoreFields'
@@ -25,6 +26,8 @@ export interface DefinitionText {
   readonly isShared: boolean
   readonly sourceId: string
   readonly images: readonly ElementImage[]
+  // Epoch milliseconds, 0 for the definitions created before it was recorded
+  readonly createdAt: number
 }
 
 // Progress of the user on one definition (collection "progress", document id
@@ -46,6 +49,7 @@ export const definitionTextMapping: FirestoreMapping<DefinitionText> = {
     isShared: data.visibility === VISIBILITY_PUBLIC,
     sourceId: textField(data.sourceId),
     images: imagesField(data.images),
+    createdAt: intField(data.createdAt),
   }),
   write: (text) => ({
     id: text.id,
@@ -56,6 +60,7 @@ export const definitionTextMapping: FirestoreMapping<DefinitionText> = {
     visibility: visibilityOf(text.isShared),
     sourceId: text.sourceId,
     images: writeImages(text.images),
+    createdAt: text.createdAt,
   }),
 }
 

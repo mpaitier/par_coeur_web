@@ -1,7 +1,7 @@
 import type { Chapter } from '../../../chapter/domain/entities/Chapter'
 import type { Course } from '../../../course/domain/entities/Course'
 import type { Deadline } from '../../../deadline/domain/entities/Deadline'
-import type { Definition } from '../../../definition/domain/entities/Definition'
+import type { NewDefinition } from '../../../definition/domain/entities/Definition'
 import type { Flashcard } from '../../../flashcard/domain/entities/Flashcard'
 import type { StudyYear } from '../../../year/domain/entities/StudyYear'
 
@@ -10,6 +10,9 @@ import type { StudyYear } from '../../../year/domain/entities/StudyYear'
 //
 // imageFiles is only filled when a ZIP is read: for the url of a stored
 // image, its file taken from the ZIP, to send it again.
+//
+// Like on Android, the definitions of a backup have no creation time: the
+// imported ones get the time of the import, in the order of the file.
 export interface AccountBackup {
   readonly exportedAt: number
   readonly username: string
@@ -18,7 +21,7 @@ export interface AccountBackup {
   readonly years: readonly StudyYear[]
   readonly courses: readonly Course[]
   readonly chapters: readonly Chapter[]
-  readonly definitions: readonly Definition[]
+  readonly definitions: readonly NewDefinition[]
   readonly flashcards: readonly Flashcard[]
   readonly deadlines: readonly Deadline[]
   readonly imageFiles: ReadonlyMap<string, Blob>

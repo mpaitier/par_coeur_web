@@ -1,7 +1,7 @@
 import type { ChapterRepository } from '../../../chapter/domain/repositories/ChapterRepository'
 import type { ElementImage } from '../../../image/domain/entities/ElementImage'
 import type { LibraryEntryRepository } from '../../../library/domain/repositories/LibraryEntryRepository'
-import type { Definition } from '../entities/Definition'
+import type { Definition, NewDefinition } from '../entities/Definition'
 import type { DefinitionRepository } from '../repositories/DefinitionRepository'
 
 const collator = new Intl.Collator('fr')
@@ -50,7 +50,7 @@ export class AddDefinitionUseCase {
     const trimmedContent = content.trim()
     if (trimmedTerm === '' || trimmedContent === '') return null
     const chapters = await this.#chapterRepository.getChapters(userId)
-    const definition: Definition = {
+    const definition: NewDefinition = {
       id: this.#newId(),
       chapterId,
       term: trimmedTerm,
@@ -62,8 +62,7 @@ export class AddDefinitionUseCase {
       level: 'NOT_STARTED',
       practiceDates: [],
     }
-    await this.#repository.addDefinition(userId, definition)
-    return definition
+    return this.#repository.addDefinition(userId, definition)
   }
 }
 

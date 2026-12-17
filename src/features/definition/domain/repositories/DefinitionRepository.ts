@@ -1,7 +1,7 @@
 import type { VisibilityChange } from '../../../../core/utils/visibility'
 import type { ElementImage } from '../../../image/domain/entities/ElementImage'
 import type { LearningLevel } from '../../../learning/domain/entities/LearningLevel'
-import type { Definition } from '../entities/Definition'
+import type { Definition, NewDefinition } from '../entities/Definition'
 
 export interface DefinitionRepository {
   // Definitions of every chapter, with the progress of the user
@@ -10,11 +10,13 @@ export interface DefinitionRepository {
     listener: (definitions: readonly Definition[]) => void,
   ): () => void
   getDefinitions(userId: string): Promise<readonly Definition[]>
-  // A new definition has no progress document until its first exercise
-  addDefinition(userId: string, definition: Definition): Promise<void>
+  // A new definition has no progress document until its first exercise.
+  // Returns it with its creation time.
+  addDefinition(userId: string, definition: NewDefinition): Promise<Definition>
   // Adds many definitions at once (an import), with their progress: a
-  // progress document only for those with a level or exercises
-  addDefinitions(userId: string, definitions: readonly Definition[]): Promise<void>
+  // progress document only for those with a level or exercises. Their
+  // creation times follow the order of the list.
+  addDefinitions(userId: string, definitions: readonly NewDefinition[]): Promise<void>
   // Changes the term and the content, and the images when given; the
   // progress is kept
   updateDefinition(
