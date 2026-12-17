@@ -27,7 +27,11 @@ import { ChapterCard } from '../components/ChapterCard'
 import { NewChapterDialog } from '../components/NewChapterDialog'
 import { ReorderChapters } from '../components/ReorderChapters'
 import { TitleDialog } from '../components/TitleDialog'
-import { useChapterListViewModel } from '../viewmodels/useChapterListViewModel'
+import { TeacherAccordion } from '../components/TeacherAccordion'
+import {
+  useChapterListViewModel,
+  type ChapterListItem,
+} from '../viewmodels/useChapterListViewModel'
 import styles from './ChapterListScreen.module.css'
 
 const SORT_LABELS: Record<ChapterSortOrder, string> = {
@@ -71,6 +75,22 @@ export function ChapterListScreen() {
       : undefined
   const sortOptions = (Object.keys(SORT_LABELS) as ChapterSortOrder[]).filter(
     (order) => order !== 'NUMBER' || course.numberedChapters,
+  )
+
+  const renderCard = (item: ChapterListItem) => (
+    <ChapterCard
+      key={item.chapter.id}
+      chapter={item.chapter}
+      number={item.number}
+      progress={item.progress}
+      stats={item.stats}
+      teacherNames={item.teacherNames}
+      highlighted={toRevise.has(item.chapter.id)}
+      onRename={() => setDialog({ kind: 'rename', chapterId: item.chapter.id })}
+      onTeachers={() => setDialog({ kind: 'assign', chapterId: item.chapter.id })}
+      onToggleVisibility={() => visibility.setChapter(item.chapter.id, !item.chapter.isPublic)}
+      onDelete={() => setDialog({ kind: 'delete', chapterId: item.chapter.id })}
+    />
   )
 
   return (
@@ -141,23 +161,19 @@ export function ChapterListScreen() {
             {state.chapters.length === 0 && (
               <p className={styles.empty}>Aucun chapitre dans ce cours.</p>
             )}
-            {state.chapters.map((item) => (
-              <ChapterCard
-                key={item.chapter.id}
-                chapter={item.chapter}
-                number={item.number}
-                progress={item.progress}
-                stats={item.stats}
-                teacherNames={item.teacherNames}
-                highlighted={toRevise.has(item.chapter.id)}
-                onRename={() => setDialog({ kind: 'rename', chapterId: item.chapter.id })}
-                onTeachers={() => setDialog({ kind: 'assign', chapterId: item.chapter.id })}
-                onToggleVisibility={() =>
-                  visibility.setChapter(item.chapter.id, !item.chapter.isPublic)
-                }
-                onDelete={() => setDialog({ kind: 'delete', chapterId: item.chapter.id })}
-              />
-            ))}
+            {state.groups === null
+              ? state.chapters.map(renderCard)
+              : state.groups.map((group) => (
+                  <TeacherAccordion
+                    key={group.teacherId}
+                    name={group.name}
+                    count={group.items.length}
+                    open={!state.foldedGroups.has(group.teacherId)}
+                    onToggle={() => vm.toggleGroup(group.teacherId)}
+                  >
+                    {group.items.map(renderCard)}
+                  </TeacherAccordion>
+                ))}
           </>
         )}
       </main>

@@ -54,3 +54,37 @@ export function moveInOrder(ids: readonly string[], id: string, offset: -1 | 1):
   list.splice(to, 0, ...list.splice(from, 1))
   return list
 }
+
+// The chapters of one teacher, or those without a teacher (teacherId empty)
+export interface TeacherGroup<T> {
+  readonly teacherId: string
+  readonly name: string
+  readonly items: readonly T[]
+}
+
+// Groups the chapters of a course by teacher, in the order of the teachers of
+// the course, then the chapters without a teacher. A chapter with several
+// teachers is in each of their groups, and its order is kept in every group.
+// Teachers no longer in the course do not count, and empty groups are left
+// out. null when no chapter has a teacher of the course: there is nothing to
+// group.
+export function groupByTeacher<T>(
+  items: readonly T[],
+  teachers: readonly { readonly id: string; readonly name: string }[],
+  teacherIdsOf: (item: T) => readonly string[],
+): TeacherGroup<T>[] | null {
+  const known = new Set(teachers.map((it) => it.id))
+  const groups = teachers.map((teacher) => ({
+    teacherId: teacher.id,
+    name: teacher.name,
+    items: items.filter((item) => teacherIdsOf(item).includes(teacher.id)),
+  }))
+  const withoutTeacher = items.filter((item) => !teacherIdsOf(item).some((id) => known.has(id)))
+  if (withoutTeacher.length === items.length) return null
+  return [
+    ...groups.filter((it) => it.items.length > 0),
+    ...(withoutTeacher.length > 0
+      ? [{ teacherId: '', name: 'Sans prof', items: withoutTeacher }]
+      : []),
+  ]
+}

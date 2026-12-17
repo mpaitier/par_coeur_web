@@ -7,7 +7,13 @@ import {
 } from '../../../test/builders'
 import { createTestRepositories, TEST_USER_ID as U } from '../../../test/renderApp'
 import { upcomingDeadlines } from '../../deadline/domain/usecases/NextDeadlines'
-import { chapterNumbers, chapterTitle, moveInOrder, sortChapters } from './usecases/ChapterOrder'
+import {
+  chapterNumbers,
+  chapterTitle,
+  groupByTeacher,
+  moveInOrder,
+  sortChapters,
+} from './usecases/ChapterOrder'
 import {
   AddChapterUseCase,
   ReorderChaptersUseCase,
@@ -139,4 +145,27 @@ test('upcoming deadlines of a course, the closest first', () => {
     '2026-12-09',
   )
   expect(deadlines.map((it) => it.id)).toEqual(['soon', 'late'])
+})
+
+test('chapters are grouped by teacher, in the order of the course, without a teacher last', () => {
+  const teachers = [
+    { id: 'curie', name: 'Mme Curie' },
+    { id: 'ohm', name: 'M. Ohm' },
+    { id: 'volta', name: 'M. Volta' },
+  ]
+  const items = [
+    testChapter({ id: 'both', teacherIds: ['ohm', 'curie'] }),
+    testChapter({ id: 'none', teacherIds: [] }),
+    testChapter({ id: 'ohm', teacherIds: ['ohm'] }),
+    testChapter({ id: 'gone', teacherIds: ['left'] }),
+  ]
+  const groups = groupByTeacher(items, teachers, (it) => it.teacherIds)
+
+  expect(groups?.map((it) => [it.name, it.items.map((chapter) => chapter.id)])).toEqual([
+    ['Mme Curie', ['both']],
+    ['M. Ohm', ['both', 'ohm']],
+    ['Sans prof', ['none', 'gone']],
+  ])
+  expect(groupByTeacher(items.slice(1, 2), teachers, (it) => it.teacherIds)).toBeNull()
+  expect(groupByTeacher([], teachers, (it: { teacherIds: string[] }) => it.teacherIds)).toBeNull()
 })

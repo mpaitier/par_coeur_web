@@ -202,3 +202,54 @@ test('a deleted course sends back to the years', async () => {
   atCourse({ path: '/courses/missing' })
   expect(await screen.findByRole('heading', { name: 'L1 · 1 cours' })).toBeInTheDocument()
 })
+
+test('the chapters are grouped by teacher, and a folded group stays folded', async () => {
+  const course = testCourse({
+    teachers: [
+      { id: 'curie', name: 'Mme Curie' },
+      { id: 'ohm', name: 'M. Ohm' },
+    ],
+  })
+  const chapters = [
+    testChapter({ id: 'a', title: 'Radioactivité', teacherIds: ['curie'] }),
+    testChapter({ id: 'b', title: 'Résistances', teacherIds: ['ohm', 'curie'] }),
+    testChapter({ id: 'c', title: 'Révisions', teacherIds: [] }),
+  ]
+  const { user } = atCourse({ courses: [course], chapters })
+
+  const curie = await screen.findByRole('region', { name: 'Mme Curie' })
+  expect(
+    within(curie)
+      .getAllByRole('article')
+      .map((it) => it.getAttribute('aria-label')),
+  ).toEqual(['Radioactivité', 'Résistances'])
+  expect(
+    within(screen.getByRole('region', { name: 'M. Ohm' })).getByRole('article', {
+      name: 'Résistances',
+    }),
+  ).toBeInTheDocument()
+  const none = screen.getByRole('region', { name: 'Sans prof' })
+  expect(within(none).getByRole('button', { name: /1 chapitre/ })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
+
+  await user.click(within(curie).getByRole('button', { name: /Mme Curie/ }))
+  expect(within(curie).getByRole('button', { name: /Mme Curie/ })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  )
+  expect(within(curie).queryByRole('article')).not.toBeInTheDocument()
+  expect(JSON.parse(localStorage.getItem('folded_teacher_groups') ?? '{}')).toEqual({
+    'course-1': ['curie'],
+  })
+})
+
+test('a course whose chapters have no teacher keeps one list', async () => {
+  atCourse({
+    courses: [testCourse({ teachers: [{ id: 't', name: 'Mme Curie' }] })],
+    chapters: [testChapter()],
+  })
+  expect(await screen.findByRole('article', { name: 'Diodes' })).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Sans prof' })).not.toBeInTheDocument()
+})
