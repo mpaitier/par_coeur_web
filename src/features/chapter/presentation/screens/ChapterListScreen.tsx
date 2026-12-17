@@ -19,6 +19,7 @@ import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import type { ChapterSortOrder } from '../../../course/domain/entities/Course'
 import { TeachersDialog } from '../../../course/presentation/components/TeachersDialog'
 import { ExerciseDialog } from '../../../learning/presentation/components/ExerciseDialog'
+import { TermExportDialog } from '../../../transfer/presentation/components/TermExportDialog'
 import { DeadlineBanner } from '../../../deadline/presentation/components/DeadlineBanner'
 import { chapterTitle } from '../../domain/usecases/ChapterOrder'
 import { AssignTeachersDialog } from '../components/AssignTeachersDialog'
@@ -41,6 +42,7 @@ type OpenDialog =
   | { readonly kind: 'delete'; readonly chapterId: string }
   | { readonly kind: 'courseTeachers' }
   | { readonly kind: 'exercise' }
+  | { readonly kind: 'export' }
 
 // A course and its chapters, like ChapterListScreen.kt. Opening a chapter
 // comes with the definitions.
@@ -87,6 +89,11 @@ export function ChapterListScreen() {
                   selected: order === course.chapterSortOrder,
                   onSelect: () => vm.setSortOrder(order),
                 }))}
+              />
+              <IconButton
+                icon="upload"
+                label="Exporter le cours"
+                onClick={() => setDialog({ kind: 'export' })}
               />
               <IconButton
                 icon="event"
@@ -235,6 +242,13 @@ export function ChapterListScreen() {
             const exerciseState: ExerciseState = { from: location.pathname }
             void navigate(flashcardTrainingPath(ids), { state: exerciseState })
           }}
+          onDismiss={() => setDialog(null)}
+        />
+      )}
+      {dialog?.kind === 'export' && (
+        <TermExportDialog
+          target={{ kind: 'course', courseId: course.id }}
+          initialKind="DEFINITIONS"
           onDismiss={() => setDialog(null)}
         />
       )}

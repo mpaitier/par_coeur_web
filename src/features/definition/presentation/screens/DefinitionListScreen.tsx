@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { toHexColor } from '../../../../core/utils/color'
 import {
+  chapterImportPath,
   coursePath,
   exercisePath,
   flashcardTrainingPath,
@@ -9,6 +10,7 @@ import {
   type ExerciseState,
 } from '../../../../navigation/routes'
 import { FloatingFab } from '../../../../shared/components/FloatingFab'
+import { IconButton } from '../../../../shared/components/IconButton'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { chapterTitle } from '../../../chapter/domain/usecases/ChapterOrder'
@@ -16,6 +18,7 @@ import { FlashcardGridCard } from '../../../flashcard/presentation/components/Fl
 import { FlashcardSortMenu } from '../../../flashcard/presentation/components/FlashcardSortMenu'
 import { NewFlashcardDialog } from '../../../flashcard/presentation/components/NewFlashcardDialog'
 import { ExerciseDialog } from '../../../learning/presentation/components/ExerciseDialog'
+import { TermExportDialog } from '../../../transfer/presentation/components/TermExportDialog'
 import { DefinitionCard } from '../components/DefinitionCard'
 import { NewDefinitionDialog } from '../components/NewDefinitionDialog'
 import { useDefinitionListViewModel } from '../viewmodels/useDefinitionListViewModel'
@@ -34,6 +37,7 @@ export function DefinitionListScreen() {
   const vm = useDefinitionListViewModel(user.id, chapterId)
   const [creating, setCreating] = useState(false)
   const [exercising, setExercising] = useState(false)
+  const [exporting, setExporting] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
   const { state } = vm
@@ -50,11 +54,22 @@ export function DefinitionListScreen() {
         backTo={coursePath(state.course.id)}
         accentColor={toHexColor(state.course.color)}
         actions={
-          // Sorting is offered on the flashcards tab, once there is something to sort
-          tab === 'flashcards' &&
-          state.flashcards.length > 1 && (
-            <FlashcardSortMenu sort={state.flashcardSort} onSelect={vm.selectFlashcardSort} />
-          )
+          <>
+            {/* Sorting is offered on the flashcards tab, once there is something to sort */}
+            {tab === 'flashcards' && state.flashcards.length > 1 && (
+              <FlashcardSortMenu sort={state.flashcardSort} onSelect={vm.selectFlashcardSort} />
+            )}
+            <IconButton
+              icon="download"
+              label="Importer une liste"
+              onClick={() => void navigate(chapterImportPath(chapterId, tab === 'flashcards'))}
+            />
+            <IconButton
+              icon="upload"
+              label="Exporter le chapitre"
+              onClick={() => setExporting(true)}
+            />
+          </>
         }
       />
       <div className={styles.tabs} role="tablist" aria-label="Contenu du chapitre">
@@ -111,6 +126,13 @@ export function DefinitionListScreen() {
         label={tab === 'definitions' ? 'Nouvelle définition' : 'Nouvelle flashcard'}
         onClick={() => setCreating(true)}
       />
+      {exporting && (
+        <TermExportDialog
+          target={{ kind: 'chapter', chapterId }}
+          initialKind={tab === 'flashcards' ? 'FLASHCARDS' : 'DEFINITIONS'}
+          onDismiss={() => setExporting(false)}
+        />
+      )}
       {exercising && (
         <ExerciseDialog
           definitions={state.definitions}

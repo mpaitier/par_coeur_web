@@ -20,6 +20,7 @@ import type { BlockRepository } from '../../features/moderation/domain/repositor
 import type { ReportRepository } from '../../features/moderation/domain/repositories/ReportRepository'
 import type { TermsRepository } from '../../features/moderation/domain/repositories/TermsRepository'
 import type { SettingsRepository } from '../../features/settings/domain/repositories/SettingsRepository'
+import type { TransferRepository } from '../../features/transfer/domain/repositories/TransferRepository'
 import type { LastPlaceRepository } from '../../features/year/domain/repositories/LastPlaceRepository'
 import type { YearRepository } from '../../features/year/domain/repositories/YearRepository'
 
@@ -52,6 +53,9 @@ export interface AppContainer {
   readonly blockRepository: BlockRepository
   // Backup files of the account, made and read in the browser
   readonly backupRepository: BackupRepository
+  // Lists of terms imported into a chapter or exported, read and made in
+  // the browser
+  readonly transferRepository: TransferRepository
   // Bug reports and ideas sent from the help tab
   readonly feedbackRepository: FeedbackRepository
   readonly lastPlaceRepository: LastPlaceRepository

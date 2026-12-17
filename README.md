@@ -91,6 +91,14 @@ Le bouton « Suivre » de la page crée un document privé dans `follows` : la p
 
 En ajoutant un élément de la librairie, on peut le renommer (nom du cours, titre du chapitre, terme ou question). Laissé vide, le champ garde le nom d'origine.
 
+### Import et export de listes
+
+Le format est celui de l'app, décrit dans `docs/import-export.md` du dépôt Android, et le code de la feature `transfer` en est un portage avec les mêmes cas de test : une liste exportée par l'app se lit sur le site, et inversement.
+
+Dans un chapitre, le bouton à flèche entrante de la barre du haut ouvre `/chapters/<id>/import` (`?kind=flashcards` depuis l'onglet des flashcards). On colle le texte ou on ouvre un fichier (CSV, texte, export de Quizlet ou d'Anki, 5 Mo au plus, en UTF-8, UTF-16 ou Windows-1252), puis l'aperçu propose le type, le séparateur (trouvé tout seul, choisi, ou personnalisé comme dans l'export de Quizlet), une case par élément, les lignes ignorées et le choix pour les doublons. La flèche retour de l'aperçu revient au texte. Les éléments importés sont ajoutés en une seule écriture, publics et sans progression, comme à la main.
+
+Le bouton à flèche sortante exporte le chapitre ou, depuis la liste des chapitres, le cours. Le fichier est téléchargé : un CSV avec des points-virgules (UTF-8 avec BOM pour Excel) ou un texte avec des tabulations pour Quizlet et Anki, et pour un cours un ZIP avec un fichier par chapitre, fait avec fflate. À la place de la feuille de partage d'Android, « Copier le texte » met la liste d'un chapitre dans le presse-papiers. Ni les images ni la progression ne sont exportées : la sauvegarde sert à ça.
+
 ### Séries d'exercices
 
 Dans la fenêtre Exercice, chaque onglet propose une définition ou une flashcard au hasard, ou toutes. Pour toutes, on choisit l'ordre : aléatoire, ordre de création (les plus anciennes d'abord) ou ordre alphabétique sur le terme ou la question. Seul le bouton « Lancer », à côté d'« Annuler », démarre la série, comme dans l'app depuis sa version 0.4.0-beta.2.
