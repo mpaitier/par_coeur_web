@@ -5,6 +5,7 @@ import type { AppContainer } from '../core/di/AppContainer'
 import { InMemoryListStore } from '../core/storage/InMemoryListStore'
 import type { User } from '../features/auth/domain/entities/User'
 import { BrowserBackupRepository } from '../features/backup/data/repositories/BrowserBackupRepository'
+import { BrowserTransferRepository } from '../features/transfer/data/repositories/BrowserTransferRepository'
 import { ChapterRepositoryImpl } from '../features/chapter/data/repositories/ChapterRepositoryImpl'
 import type { Chapter } from '../features/chapter/domain/entities/Chapter'
 import { LocalStorageRecentColorRepository } from '../features/color/data/repositories/LocalStorageRecentColorRepository'
@@ -105,6 +106,7 @@ export function createTestRepositories(data: TestData = {}) {
     settingsRepository: new LocalStorageSettingsRepository(localStorage),
     // Images of a ZIP: none in the tests, the network is never used
     backupRepository: new BrowserBackupRepository(() => Promise.reject(new Error('offline'))),
+    transferRepository: new BrowserTransferRepository(),
     feedbackRepository: new FeedbackRepositoryImpl(stores.feedback),
     androidAppRepository: new FakeAndroidAppRepository(),
   }

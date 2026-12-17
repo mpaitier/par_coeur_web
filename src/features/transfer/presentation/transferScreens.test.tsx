@@ -1,0 +1,128 @@
+import { screen, within } from '@testing-library/react'
+import {
+  testChapter,
+  testCourse,
+  testDefinitionText,
+  testFlashcardText,
+  testProgress,
+  testYear,
+} from '../../../test/builders'
+import { testUser } from '../../../test/FakeAuthRepository'
+import { renderApp, TEST_USER_ID as U } from '../../../test/renderApp'
+
+const base = {
+  user: testUser(),
+  years: [testYear()],
+  courses: [testCourse()],
+  chapters: [testChapter()],
+}
+
+const paste = async (user: ReturnType<typeof renderApp>['user'], text: string) => {
+  const field = await screen.findByLabelText('Liste à importer')
+  await user.click(field)
+  await user.paste(text)
+}
+
+test('a list pasted in a chapter is previewed, then imported without its duplicates', async () => {
+  const { user, stores } = renderApp({
+    ...base,
+    path: '/chapters/chapter-1',
+    definitions: [testDefinitionText({ term: 'Diode', content: 'Ancienne' })],
+  })
+  await user.click(await screen.findByRole('button', { name: 'Importer une liste' }))
+  await paste(user, 'Anode : électrode positive\ndiode : nouvelle\nTitre seul\nCathode : négative')
+  await user.click(screen.getByRole('button', { name: 'Aperçu' }))
+
+  expect(screen.getByRole('radio', { name: 'Auto : Deux-points :' })).toBeChecked()
+  expect(screen.getByRole('radio', { name: 'Définitions' })).toBeChecked()
+  const rows = screen.getByRole('list', { name: 'Éléments à importer' })
+  expect(within(rows).getAllByRole('checkbox')).toHaveLength(3)
+  expect(within(rows).getByText('Ligne 2 · Doublon, ignoré')).toBeInTheDocument()
+  expect(screen.getByText('2 à ajouter · 1 ignoré')).toBeInTheDocument()
+  expect(screen.getByText('Ligne 3 · pas de séparateur')).toBeInTheDocument()
+  // A row can be unchecked
+  await user.click(within(rows).getByRole('checkbox', { name: /Cathode/ }))
+  await user.click(screen.getByRole('button', { name: 'Importer 1 définition' }))
+
+  expect(await screen.findByText('Import terminé')).toBeInTheDocument()
+  expect(screen.getByText('1 définition ajoutée')).toBeInTheDocument()
+  const texts = await stores.definitions.getAll(U)
+  expect(texts.map((it) => [it.term, it.content])).toEqual([
+    ['Diode', 'Ancienne'],
+    ['Anode', 'électrode positive'],
+  ])
+  await user.click(screen.getByRole('button', { name: 'Retour au chapitre' }))
+  expect(await screen.findByText('Anode')).toBeInTheDocument()
+})
+
+test('replace keeps the progress and the back arrow returns to the text', async () => {
+  const { user, stores } = renderApp({
+    ...base,
+    path: '/chapters/chapter-1/import',
+    definitions: [testDefinitionText({ term: 'Diode', content: 'Ancienne' })],
+    progress: [testProgress({ level: 'LEVEL_4' })],
+  })
+  await paste(user, 'Diode;Nouvelle')
+  await user.click(screen.getByRole('button', { name: 'Aperçu' }))
+  await user.click(screen.getByRole('radio', { name: 'Remplacer' }))
+  expect(screen.getByText('Ligne 1 · Doublon, sa définition remplace l’autre')).toBeInTheDocument()
+
+  // Back to the text, which is kept
+  await user.click(screen.getByRole('button', { name: 'Retour' }))
+  expect(screen.getByLabelText('Liste à importer')).toHaveValue('Diode;Nouvelle')
+  await user.click(screen.getByRole('button', { name: 'Aperçu' }))
+  await user.click(screen.getByRole('button', { name: 'Importer 1 définition' }))
+
+  expect(await screen.findByText('1 élément remplacé, avec sa progression')).toBeInTheDocument()
+  expect((await stores.definitions.getAll(U))[0]?.content).toBe('Nouvelle')
+  expect((await stores.progress.getAll(U))[0]?.level).toBe('LEVEL_4')
+})
+
+test('from the flashcards tab, a file is imported as flashcards', async () => {
+  const { user, stores } = renderApp({
+    ...base,
+    path: '/chapters/chapter-1?tab=flashcards',
+    flashcards: [testFlashcardText()],
+  })
+  await user.click(await screen.findByRole('button', { name: 'Importer une liste' }))
+  const file = new File(['\uFEFFOhm ?\tUnité de résistance\r\n'], 'liste.txt', {
+    type: 'text/plain',
+  })
+  await user.upload(screen.getByLabelText('Fichier à importer'), file)
+
+  expect(await screen.findByRole('radio', { name: 'Flashcards' })).toBeChecked()
+  expect(screen.getByRole('radio', { name: 'Auto : Tabulation' })).toBeChecked()
+  await user.click(screen.getByRole('button', { name: 'Importer 1 flashcard' }))
+
+  expect(await screen.findByText('1 flashcard ajoutée')).toBeInTheDocument()
+  expect((await stores.flashcards.getAll(U)).map((it) => it.question)).toEqual([
+    'Unité de la tension ?',
+    'Ohm ?',
+  ])
+})
+
+test('custom separators read an export of Quizlet', async () => {
+  const { user } = renderApp({ ...base, path: '/chapters/chapter-1/import' })
+  await paste(user, 'Os ?---Fémur;Muscle ?---Biceps;')
+  await user.click(screen.getByRole('button', { name: 'Aperçu' }))
+  // Read with semicolons, the whole text gives one wrong entry
+  expect(screen.getByText('1 à ajouter')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('radio', { name: 'Personnalisé' }))
+  await user.type(screen.getByLabelText('Terme / définition'), '---')
+  await user.type(screen.getByLabelText('Entre éléments'), ';')
+
+  expect(screen.getByText('2 à ajouter')).toBeInTheDocument()
+  const rows = screen.getByRole('list', { name: 'Éléments à importer' })
+  expect(within(rows).getByText('Muscle ?')).toBeInTheDocument()
+  expect(within(rows).getByText('Biceps')).toBeInTheDocument()
+})
+
+test('a text without anything to import says so', async () => {
+  const { user } = renderApp({ ...base, path: '/chapters/chapter-1/import' })
+  await paste(user, '   \n  ')
+  expect(screen.getByRole('button', { name: 'Aperçu' })).toBeDisabled()
+  await paste(user, '\n\n;\n')
+  await user.click(screen.getByRole('button', { name: 'Aperçu' }))
+  expect(screen.getByRole('alert')).toHaveTextContent('Ce texte ne contient aucune ligne')
+})

@@ -24,6 +24,9 @@ export const Routes = {
   author: '/users/:ownerId',
   // A chapter and its definitions
   chapter: '/chapters/:chapterId',
+  // A list pasted or read from a file, added to a chapter; ?kind=flashcards
+  // starts with the flashcards
+  chapterImport: '/chapters/:chapterId/import',
   definition: '/definitions/:definitionId',
   flashcard: '/flashcards/:flashcardId',
   // A series of exercises: ?ids=a,b,c&i=0
@@ -67,6 +70,9 @@ export const courseDeadlinesPath = (courseId: string): string => `${coursePath(c
 
 export const chapterPath = (chapterId: string): string =>
   `/chapters/${encodeURIComponent(chapterId)}`
+
+export const chapterImportPath = (chapterId: string, flashcards = false): string =>
+  `${chapterPath(chapterId)}/import${flashcards ? '?kind=flashcards' : ''}`
 
 export const definitionPath = (definitionId: string): string =>
   `/definitions/${encodeURIComponent(definitionId)}`

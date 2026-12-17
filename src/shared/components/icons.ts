@@ -49,6 +49,9 @@ export const ICONS = {
     'M20 2h-8a2 2 0 0 0-2 2v4h2V4h8v8h-4v2h4a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-3 3.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
     'M12 9H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zM5.5 13.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm2.5 3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm2.5 3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z',
   ],
+  // Import of a list (the arrow goes in) and export (the arrow goes out)
+  download: ['M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z'],
+  upload: ['M9 16h6v-6h4l-7-7-7 7h4zM5 18h14v2H5z'],
   // Start button of a series
   play: ['M8 5v14l11-7z'],
   expand: ['M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z'],

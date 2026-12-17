@@ -7,6 +7,7 @@ import { SchoolRepositoryImpl } from '../../features/account/data/repositories/S
 import { FirebaseAuthDataSource } from '../../features/auth/data/datasources/FirebaseAuthDataSource'
 import { AuthRepositoryImpl } from '../../features/auth/data/repositories/AuthRepositoryImpl'
 import { BrowserBackupRepository } from '../../features/backup/data/repositories/BrowserBackupRepository'
+import { BrowserTransferRepository } from '../../features/transfer/data/repositories/BrowserTransferRepository'
 import { chapterMapping } from '../../features/chapter/data/models/ChapterModel'
 import { ChapterRepositoryImpl } from '../../features/chapter/data/repositories/ChapterRepositoryImpl'
 import { LocalStorageRecentColorRepository } from '../../features/color/data/repositories/LocalStorageRecentColorRepository'
@@ -120,6 +121,7 @@ export function createFirebaseContainer(): AppContainer {
     recentColorRepository: new LocalStorageRecentColorRepository(localStorage),
     settingsRepository: new LocalStorageSettingsRepository(localStorage),
     backupRepository: new BrowserBackupRepository(),
+    transferRepository: new BrowserTransferRepository(),
     feedbackRepository: new FeedbackRepositoryImpl(store(firestore, FEEDBACK, feedbackMapping)),
     androidAppRepository: new GitHubAndroidAppRepository(),
   }

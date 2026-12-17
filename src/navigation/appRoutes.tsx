@@ -10,6 +10,7 @@ import { CourseThemed } from '../features/course/presentation/theme/CourseThemed
 import { DeadlineListScreen } from '../features/deadline/presentation/screens/DeadlineListScreen'
 import { DefinitionDetailScreen } from '../features/definition/presentation/screens/DefinitionDetailScreen'
 import { DefinitionListScreen } from '../features/definition/presentation/screens/DefinitionListScreen'
+import { TermImportScreen } from '../features/transfer/presentation/screens/TermImportScreen'
 import { FlashcardDetailScreen } from '../features/flashcard/presentation/screens/FlashcardDetailScreen'
 import { FlashcardTrainingScreen } from '../features/flashcard/presentation/screens/FlashcardTrainingScreen'
 import { ExerciseScreen } from '../features/learning/presentation/screens/ExerciseScreen'
@@ -87,6 +88,14 @@ export const appRoutes: RouteObject[] = [
                 element: (
                   <CourseThemed target="chapter">
                     <DefinitionListScreen />
+                  </CourseThemed>
+                ),
+              },
+              {
+                path: Routes.chapterImport,
+                element: (
+                  <CourseThemed target="chapter">
+                    <TermImportScreen />
                   </CourseThemed>
                 ),
               },

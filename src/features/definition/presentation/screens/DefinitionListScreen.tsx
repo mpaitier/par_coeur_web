@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { toHexColor } from '../../../../core/utils/color'
 import {
+  chapterImportPath,
   coursePath,
   exercisePath,
   flashcardTrainingPath,
@@ -9,6 +10,7 @@ import {
   type ExerciseState,
 } from '../../../../navigation/routes'
 import { FloatingFab } from '../../../../shared/components/FloatingFab'
+import { IconButton } from '../../../../shared/components/IconButton'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { chapterTitle } from '../../../chapter/domain/usecases/ChapterOrder'
@@ -50,11 +52,17 @@ export function DefinitionListScreen() {
         backTo={coursePath(state.course.id)}
         accentColor={toHexColor(state.course.color)}
         actions={
-          // Sorting is offered on the flashcards tab, once there is something to sort
-          tab === 'flashcards' &&
-          state.flashcards.length > 1 && (
-            <FlashcardSortMenu sort={state.flashcardSort} onSelect={vm.selectFlashcardSort} />
-          )
+          <>
+            {/* Sorting is offered on the flashcards tab, once there is something to sort */}
+            {tab === 'flashcards' && state.flashcards.length > 1 && (
+              <FlashcardSortMenu sort={state.flashcardSort} onSelect={vm.selectFlashcardSort} />
+            )}
+            <IconButton
+              icon="download"
+              label="Importer une liste"
+              onClick={() => void navigate(chapterImportPath(chapterId, tab === 'flashcards'))}
+            />
+          </>
         }
       />
       <div className={styles.tabs} role="tablist" aria-label="Contenu du chapitre">

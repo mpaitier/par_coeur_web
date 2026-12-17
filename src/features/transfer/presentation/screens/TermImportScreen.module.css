@@ -1,0 +1,261 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 16px 32px;
+}
+
+.heading {
+  margin: 8px 0 0;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.info {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.small {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: 0.8125rem;
+}
+
+.error {
+  margin: 0;
+  color: var(--error);
+  font-size: 0.875rem;
+}
+
+/* The list and the separators are read character by character */
+.listInput textarea,
+.customFields input {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.875rem;
+}
+
+.listInput textarea {
+  resize: vertical;
+}
+
+/* The main button stays in reach at the bottom of the window */
+.bottom {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0 16px;
+  background: var(--surface);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+.optionTitle {
+  margin: 8px 0 0;
+  color: var(--rose);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 6px 12px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.chip[aria-checked='true'] {
+  border-color: transparent;
+  background: var(--rose-container);
+  color: var(--on-rose-container);
+}
+
+.customFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.checkRow input,
+.row input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--rose);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.summaryText {
+  flex: 1;
+  margin: 0;
+  font-weight: 500;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.row input {
+  margin-top: 3px;
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.term {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Three lines at most, like the preview of the app */
+.rowContent {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.note,
+.duplicate {
+  font-size: 0.75rem;
+}
+
+.note {
+  color: var(--outline);
+}
+
+.duplicate {
+  color: var(--rose);
+  font-weight: 500;
+}
+
+.skipped {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--outline-variant);
+}
+
+.skippedTitle {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.skippedLine {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.skipReason {
+  color: var(--error);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.skippedText {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.done p {
+  margin: 0;
+}
+
+.doneTitle {
+  font-size: 1.375rem;
+}
+
+.progress {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, transparent, var(--rose) 40%, var(--rose) 60%, transparent) 0 0 / 50%
+      100% no-repeat,
+    var(--rose-container);
+  animation: progress 1s linear infinite;
+}
+
+@keyframes progress {
+  from {
+    background-position: -50% 0;
+  }
+
+  to {
+    background-position: 150% 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .customFields {
+    grid-template-columns: 1fr;
+  }
+}
