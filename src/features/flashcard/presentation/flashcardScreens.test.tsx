@@ -330,9 +330,28 @@ test('the exercise dialog draws flashcards by last result', async () => {
   expect(within(dialog).getByText('Flashcards concernées : 2')).toBeInTheDocument()
   await user.click(within(dialog).getByRole('button', { name: 'Vrai' }))
   expect(within(dialog).getByText('Flashcards concernées : 1')).toBeInTheDocument()
-  await user.click(within(dialog).getByRole('button', { name: 'Toutes, dans le désordre' }))
+  await user.click(within(dialog).getByRole('button', { name: 'Lancer' }))
   expect(await screen.findByText('Q2')).toBeInTheDocument()
   expect(window.location.pathname).toBe('/flashcard-training')
+})
+
+test('the flashcards can be trained in creation order', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/chapters/chapter-1?tab=flashcards',
+    flashcards: [
+      testFlashcardText({ id: 'late', question: 'Après', createdAt: 20 }),
+      testFlashcardText({ id: 'early', question: 'Avant', createdAt: 10 }),
+    ],
+  })
+  await user.click(await screen.findByRole('button', { name: 'Exercice' }))
+  const dialog = screen.getByRole('dialog', { name: 'Exercice' })
+  await user.click(within(dialog).getByRole('tab', { name: 'Flashcards' }))
+  await user.click(within(dialog).getByRole('radio', { name: 'Ordre de création' }))
+  await user.click(within(dialog).getByRole('button', { name: 'Lancer' }))
+
+  expect(await screen.findByText('Avant')).toBeInTheDocument()
+  expect(new URLSearchParams(window.location.search).get('ids')).toBe('early,late')
 })
 
 test('chapter and course cards count the learned flashcards', async () => {

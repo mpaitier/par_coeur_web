@@ -168,7 +168,10 @@ test('a series from a chapter ends with its recap', async () => {
   await user.click(await screen.findByRole('button', { name: 'Exercice' }))
   const dialog = screen.getByRole('dialog', { name: 'Exercice' })
   expect(within(dialog).getByText('Définitions concernées : 2')).toBeInTheDocument()
-  await user.click(within(dialog).getByRole('button', { name: 'Toutes, dans le désordre' }))
+  // All of them in a random order is chosen at first
+  expect(within(dialog).getByRole('radio', { name: 'Toutes' })).toBeChecked()
+  expect(within(dialog).getByRole('radio', { name: 'Aléatoire' })).toBeChecked()
+  await user.click(within(dialog).getByRole('button', { name: 'Lancer' }))
 
   expect(await screen.findByText('Définition 1 sur 2')).toBeInTheDocument()
   await user.click(
@@ -217,6 +220,40 @@ test('from a course, the chapters and levels filter the definitions', async () =
   })
   expect(upTo).toHaveAttribute('aria-valuetext', 'Niveau 4 · feuille blanche')
   expect(within(dialog).getByText('Définitions concernées : 1')).toBeInTheDocument()
+})
+
+test('the series is chosen, then started in the chosen order', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/chapters/chapter-1',
+    definitions: [
+      testDefinitionText({ id: 'c', term: 'Cathode', createdAt: 1 }),
+      testDefinitionText({ id: 'a', term: 'anode', createdAt: 2 }),
+    ],
+  })
+  await user.click(await screen.findByRole('button', { name: 'Exercice' }))
+  const dialog = screen.getByRole('dialog', { name: 'Exercice' })
+  // One at random has no order to choose; choosing does not start anything
+  await user.click(within(dialog).getByRole('radio', { name: 'Une définition au hasard' }))
+  expect(within(dialog).queryByRole('radiogroup', { name: 'Ordre' })).not.toBeInTheDocument()
+  await user.click(within(dialog).getByRole('radio', { name: 'Toutes' }))
+  await user.click(within(dialog).getByRole('radio', { name: 'Ordre alphabétique' }))
+  expect(screen.getByRole('dialog', { name: 'Exercice' })).toBeInTheDocument()
+  await user.click(within(dialog).getByRole('button', { name: 'Lancer' }))
+
+  expect(await screen.findByText('Définition 1 sur 2')).toBeInTheDocument()
+  expect(new URLSearchParams(window.location.search).get('ids')).toBe('a,c')
+})
+
+test('the series cannot start when nothing matches', async () => {
+  const { user } = renderApp({ ...base, path: '/chapters/chapter-1' })
+  await user.click(await screen.findByRole('button', { name: 'Exercice' }))
+  const dialog = screen.getByRole('dialog', { name: 'Exercice' })
+  fireEvent.change(within(dialog).getByRole('slider', { name: 'Du niveau' }), {
+    target: { value: '7' },
+  })
+  expect(within(dialog).getByText('Définitions concernées : 0')).toBeInTheDocument()
+  expect(within(dialog).getByRole('button', { name: 'Lancer' })).toBeDisabled()
 })
 
 test('a learned definition is trained on the blank page', async () => {
