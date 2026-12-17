@@ -1,3 +1,4 @@
+import { unzipSync } from 'fflate'
 import { screen, within } from '@testing-library/react'
 import {
   testChapter,
@@ -125,4 +126,82 @@ test('a text without anything to import says so', async () => {
   await paste(user, '\n\n;\n')
   await user.click(screen.getByRole('button', { name: 'Aperçu' }))
   expect(screen.getByRole('alert')).toHaveTextContent('Ce texte ne contient aucune ligne')
+})
+
+// The files given to the browser to download
+function captureDownloads() {
+  const files: Blob[] = []
+  const names: string[] = []
+  URL.createObjectURL = (file: Blob | MediaSource) => {
+    files.push(file as Blob)
+    return 'blob:test'
+  }
+  URL.revokeObjectURL = () => undefined
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    names.push(this.download)
+  })
+  return { files, names }
+}
+
+test('a chapter is downloaded as a CSV that reads back as it was', async () => {
+  const downloads = captureDownloads()
+  const { user } = renderApp({
+    ...base,
+    path: '/chapters/chapter-1',
+    definitions: [testDefinitionText({ term: 'Diode', content: 'Sens unique ; passant' })],
+  })
+  await user.click(await screen.findByRole('button', { name: 'Exporter le chapitre' }))
+  const dialog = screen.getByRole('dialog', { name: 'Exporter le chapitre' })
+  expect(within(dialog).getByRole('radio', { name: 'CSV' })).toBeChecked()
+  await user.click(within(dialog).getByRole('button', { name: 'Télécharger' }))
+
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(downloads.names).toEqual(['Diodes - définitions.csv'])
+  const bytes = new Uint8Array(await downloads.files[0]!.arrayBuffer())
+  expect(new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes)).toBe(
+    '\uFEFFDiode;"Sens unique ; passant"\r\n',
+  )
+})
+
+test('the flashcards of a chapter are copied as text with tabs', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/chapters/chapter-1?tab=flashcards',
+    flashcards: [testFlashcardText()],
+  })
+  await user.click(await screen.findByRole('button', { name: 'Exporter le chapitre' }))
+  const dialog = screen.getByRole('dialog', { name: 'Exporter le chapitre' })
+  expect(within(dialog).getByRole('radio', { name: 'Flashcards' })).toBeChecked()
+  await user.click(within(dialog).getByRole('radio', { name: 'Tabulations' }))
+  await user.click(within(dialog).getByRole('button', { name: 'Copier le texte' }))
+
+  expect(await within(dialog).findByRole('status')).toHaveTextContent('Liste copiée.')
+  expect(await navigator.clipboard.readText()).toBe('Unité de la tension ?\tLe volt\n')
+})
+
+test('a course is downloaded as a ZIP, and an empty kind says so', async () => {
+  const downloads = captureDownloads()
+  const { user } = renderApp({
+    ...base,
+    path: '/courses/course-1',
+    chapters: [testChapter(), testChapter({ id: 'c2', title: 'Transistors', position: 1 })],
+    definitions: [
+      testDefinitionText(),
+      testDefinitionText({ id: 'd2', chapterId: 'c2', term: 'Base' }),
+    ],
+  })
+  await user.click(await screen.findByRole('button', { name: 'Exporter le cours' }))
+  const dialog = screen.getByRole('dialog', { name: 'Exporter le cours' })
+  expect(within(dialog).queryByRole('button', { name: 'Copier le texte' })).not.toBeInTheDocument()
+  await user.click(within(dialog).getByRole('radio', { name: 'Flashcards' }))
+  await user.click(within(dialog).getByRole('button', { name: 'Télécharger' }))
+  expect(within(dialog).getByRole('alert')).toHaveTextContent('Aucune flashcard à exporter.')
+
+  await user.click(within(dialog).getByRole('radio', { name: 'Définitions' }))
+  await user.click(within(dialog).getByRole('button', { name: 'Télécharger' }))
+  expect(downloads.names).toEqual(['Électronique - définitions.zip'])
+  const files = unzipSync(new Uint8Array(await downloads.files[0]!.arrayBuffer()))
+  expect(Object.keys(files)).toEqual(['01 - Diodes.csv', '02 - Transistors.csv'])
 })

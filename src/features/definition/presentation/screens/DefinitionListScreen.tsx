@@ -18,6 +18,7 @@ import { FlashcardGridCard } from '../../../flashcard/presentation/components/Fl
 import { FlashcardSortMenu } from '../../../flashcard/presentation/components/FlashcardSortMenu'
 import { NewFlashcardDialog } from '../../../flashcard/presentation/components/NewFlashcardDialog'
 import { ExerciseDialog } from '../../../learning/presentation/components/ExerciseDialog'
+import { TermExportDialog } from '../../../transfer/presentation/components/TermExportDialog'
 import { DefinitionCard } from '../components/DefinitionCard'
 import { NewDefinitionDialog } from '../components/NewDefinitionDialog'
 import { useDefinitionListViewModel } from '../viewmodels/useDefinitionListViewModel'
@@ -36,6 +37,7 @@ export function DefinitionListScreen() {
   const vm = useDefinitionListViewModel(user.id, chapterId)
   const [creating, setCreating] = useState(false)
   const [exercising, setExercising] = useState(false)
+  const [exporting, setExporting] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
   const { state } = vm
@@ -61,6 +63,11 @@ export function DefinitionListScreen() {
               icon="download"
               label="Importer une liste"
               onClick={() => void navigate(chapterImportPath(chapterId, tab === 'flashcards'))}
+            />
+            <IconButton
+              icon="upload"
+              label="Exporter le chapitre"
+              onClick={() => setExporting(true)}
             />
           </>
         }
@@ -119,6 +126,13 @@ export function DefinitionListScreen() {
         label={tab === 'definitions' ? 'Nouvelle définition' : 'Nouvelle flashcard'}
         onClick={() => setCreating(true)}
       />
+      {exporting && (
+        <TermExportDialog
+          target={{ kind: 'chapter', chapterId }}
+          initialKind={tab === 'flashcards' ? 'FLASHCARDS' : 'DEFINITIONS'}
+          onDismiss={() => setExporting(false)}
+        />
+      )}
       {exercising && (
         <ExerciseDialog
           definitions={state.definitions}

@@ -1,0 +1,41 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 6px 12px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.chip[aria-checked='true'] {
+  border-color: transparent;
+  background: var(--rose-container);
+  color: var(--on-rose-container);
+}
+
+.info {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: 0.8125rem;
+}
+
+.success {
+  margin: 0;
+  color: var(--rose);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.error {
+  margin: 0;
+  color: var(--error);
+  font-size: 0.875rem;
+}
