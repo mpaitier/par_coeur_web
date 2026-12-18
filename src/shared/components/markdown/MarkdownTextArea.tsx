@@ -15,6 +15,7 @@ import {
 } from '../../../core/markdown/markdownEditing'
 import { Icon } from '../Icon'
 import type { IconName } from '../icons'
+import { useAutoGrow } from '../useAutoGrow'
 import { MarkdownText } from './MarkdownText'
 import styles from './MarkdownTextArea.module.css'
 
@@ -24,6 +25,8 @@ interface MarkdownTextAreaProps {
   readonly onChange: (value: string) => void
   readonly rows?: number
   readonly placeholder?: string
+  // As tall as the text plus two empty lines, never under rows
+  readonly autoGrow?: boolean
 }
 
 const TOOLS: Readonly<Record<MarkdownAction, { readonly icon: IconName; readonly label: string }>> =
@@ -50,6 +53,7 @@ export function MarkdownTextArea({
   onChange,
   rows = 5,
   placeholder,
+  autoGrow = false,
 }: MarkdownTextAreaProps) {
   const id = useId()
   const textArea = useRef<HTMLTextAreaElement>(null)
@@ -57,6 +61,7 @@ export function MarkdownTextArea({
   const pendingSelection = useRef<{ start: number; end: number } | null>(null)
   const [preview, setPreview] = useState(false)
   const [focused, setFocused] = useState(false)
+  useAutoGrow(textArea, value, rows, autoGrow && !preview)
 
   useLayoutEffect(() => {
     const selection = pendingSelection.current
@@ -156,7 +161,7 @@ export function MarkdownTextArea({
             ref={textArea}
             id={id}
             rows={rows}
-            className={styles.input}
+            className={autoGrow ? `${styles.input} ${styles.grows}` : styles.input}
             value={value}
             placeholder={placeholder}
             onChange={(event) => onChange(event.target.value)}

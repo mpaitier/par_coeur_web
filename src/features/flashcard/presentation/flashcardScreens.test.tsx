@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import {
   testChapter,
   testCourse,
@@ -404,6 +404,53 @@ test('a new flashcard is written in Simple, Avancé adds the hint and the templa
       name: 'Simple',
     }),
   ).toBeChecked()
+})
+
+test('the answer template can be kept for the next flashcard', async () => {
+  const { user, flashcardRepository } = renderApp({
+    ...base,
+    path: '/chapters/chapter-1?tab=flashcards',
+  })
+  await user.click(await screen.findByRole('button', { name: 'Nouvelle flashcard' }))
+  const dialog = screen.getByRole('dialog', { name: 'Nouvelle flashcard' })
+  await user.click(within(dialog).getByRole('radio', { name: 'Avancé' }))
+  const keep = within(dialog).getByRole('switch', {
+    name: 'Garder ce modèle pour la flashcard suivante',
+  })
+  expect(keep).not.toBeChecked()
+  await user.click(keep)
+
+  await user.type(within(dialog).getByLabelText('Question'), 'Grand dentelé ?')
+  await user.type(within(dialog).getByLabelText('Réponse'), 'Côtes 1 à 10')
+  await user.type(within(dialog).getByLabelText('Modèle de réponse (facultatif)'), 'Origine :')
+  await user.click(within(dialog).getByRole('button', { name: 'Ajouter' }))
+  expect(await within(dialog).findByRole('status')).toHaveTextContent('ajoutée')
+  // Question and answer empty again, the template kept, the switch still on
+  expect(within(dialog).getByLabelText('Question')).toHaveValue('')
+  expect(within(dialog).getByLabelText('Modèle de réponse (facultatif)')).toHaveValue('Origine :')
+  expect(keep).toBeChecked()
+
+  // Switched off: the next flashcard starts without template
+  await user.click(keep)
+  await user.type(within(dialog).getByLabelText('Question'), 'Petit pectoral ?')
+  await user.type(within(dialog).getByLabelText('Réponse'), 'Côtes 3 à 5')
+  await user.click(within(dialog).getByRole('button', { name: 'Ajouter' }))
+  await waitFor(() =>
+    expect(within(dialog).getByLabelText('Modèle de réponse (facultatif)')).toHaveValue(''),
+  )
+  const saved = await flashcardRepository.getFlashcards(TEST_USER_ID)
+  expect(saved.map((it) => it.answerTemplate)).toEqual(['Origine :', 'Origine :'])
+})
+
+test('the edition has no switch to keep the template', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/flashcards/flashcard-1',
+    flashcards: [testFlashcardText({ answerTemplate: 'Origine :' })],
+  })
+  await user.click(await screen.findByRole('button', { name: 'Modifier' }))
+  const dialog = screen.getByRole('dialog', { name: 'Modifier la flashcard' })
+  expect(within(dialog).queryByRole('switch')).not.toBeInTheDocument()
 })
 
 test('a flashcard with a hint opens in Avancé, Simple keeps the hint', async () => {

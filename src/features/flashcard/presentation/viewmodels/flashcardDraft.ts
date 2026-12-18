@@ -12,3 +12,6 @@ export const EMPTY_DRAFT: FlashcardDraft = {
   hint: '',
   answerTemplate: '',
 }
+
+// Width of the creation and edition windows when they open: room for two columns
+export const FLASHCARD_DIALOG_WIDTH = 760
