@@ -78,6 +78,8 @@ export const testBackup: AccountBackup = {
       sourceId: '',
       createdAt: 5,
       images: [storedImage],
+      hint: 'Guerre mondiale',
+      answerTemplate: 'Année :',
     },
   ],
   deadlines: [

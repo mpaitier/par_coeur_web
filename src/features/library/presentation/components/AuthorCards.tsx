@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { markdownToPlainText } from '../../../../core/markdown/markdown'
 import { Button } from '../../../../shared/components/Button'
 import { Icon } from '../../../../shared/components/Icon'
 import { MarkdownText } from '../../../../shared/components/markdown/MarkdownText'
@@ -268,9 +269,11 @@ export function SharedFlashcardCard({
   readonly onAdd: () => void
 }) {
   return (
-    <article className={styles.card} aria-label={flashcard.question}>
+    <article className={styles.card} aria-label={markdownToPlainText(flashcard.question)}>
       <p className={styles.place}>Question</p>
-      <h2 className={styles.title}>{flashcard.question}</h2>
+      <div role="heading" aria-level={2} className={styles.title}>
+        <MarkdownText markdown={flashcard.question} />
+      </div>
       <ImageGallery images={flashcard.images} />
       <hr className={styles.divider} />
       <p className={styles.place}>Réponse</p>

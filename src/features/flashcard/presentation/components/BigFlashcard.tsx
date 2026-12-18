@@ -15,6 +15,12 @@ interface BigFlashcardProps {
   // dragging. No swipe without onSwipe.
   readonly swipeColors?: Partial<Record<SwipeDirection, string>> | undefined
   readonly onSwipe?: ((direction: SwipeDirection) => void) | undefined
+  // Extra turn in degrees while the card is dragged to flip it (see
+  // useSwipeToFlip); it follows the pointer without delay
+  readonly peek?: number
+  // The card starts to turn and lies back, again and again, to show it can be
+  // turned
+  readonly hinting?: boolean
 }
 
 // Distance before a press becomes a drag, then past which a released card is judged:
@@ -57,6 +63,8 @@ export function BigFlashcard({
   leaving = null,
   swipeColors,
   onSwipe,
+  peek = 0,
+  hinting = false,
 }: BigFlashcardProps) {
   const [drag, setDrag] = useState<Drag | null>(null)
   const canSwipe = onSwipe !== undefined && swipeColors !== undefined && leaving === null
@@ -126,7 +134,17 @@ export function BigFlashcard({
       onPointerUp={onPointerEnd}
       onPointerCancel={() => setDrag(null)}
     >
-      <div className={flipped ? `${styles.inner} ${styles.flipped}` : styles.inner}>
+      <div
+        className={[
+          styles.inner,
+          flipped ? styles.flipped : '',
+          peek !== 0 ? styles.peeking : '',
+          hinting && !flipped && peek === 0 ? styles.hinting : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        style={peek !== 0 ? { transform: `rotateY(${(flipped ? 180 : 0) + peek}deg)` } : undefined}
+      >
         <div className={styles.face} aria-hidden={flipped}>
           {front}
         </div>

@@ -24,6 +24,19 @@
   color: var(--on-surface);
 }
 
+/* A resizable window keeps its size within the screen, centered: it grows on both sides */
+.wideBackdrop {
+  grid-template-columns: auto;
+}
+
+.resizable {
+  width: 440px;
+  min-width: min(320px, calc(100vw - 48px));
+  max-width: calc(100vw - 48px);
+  overflow: hidden;
+  resize: horizontal;
+}
+
 .header {
   display: flex;
   align-items: center;

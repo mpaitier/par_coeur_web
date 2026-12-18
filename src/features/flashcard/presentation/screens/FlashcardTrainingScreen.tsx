@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { flashcardTrainingPath, Routes, type ExerciseState } from '../../../../navigation/routes'
 import { Button } from '../../../../shared/components/Button'
+import { IconButton } from '../../../../shared/components/IconButton'
 import { MarkdownText } from '../../../../shared/components/markdown/MarkdownText'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
@@ -10,6 +11,7 @@ import type { FlashcardResult } from '../../domain/entities/Flashcard'
 import { BigFlashcard, type SwipeDirection } from '../components/BigFlashcard'
 import { EditFlashcardDialog } from '../components/EditFlashcardDialog'
 import { RESULT_COLORS, RESULT_LABELS } from '../components/resultLabels'
+import { ImageAside } from '../../../image/presentation/components/ImageAside'
 import { ImageGallery } from '../../../image/presentation/components/ImageGallery'
 import { ResultBadge } from '../components/ResultMark'
 import { useFlashcardTrainingViewModel } from '../viewmodels/useFlashcardTrainingViewModel'
@@ -18,6 +20,7 @@ import styles from './FlashcardScreens.module.css'
 const JUDGE_LABELS: Record<FlashcardResult, string> = {
   WRONG: 'Non',
   ALMOST: 'Un peu',
+  HINT: 'Oui, avec l’indice',
   RIGHT: 'Oui',
 }
 // The card leaves to the left when wrong, down when almost, right when right,
@@ -25,6 +28,7 @@ const JUDGE_LABELS: Record<FlashcardResult, string> = {
 const LEAVE: Record<FlashcardResult, SwipeDirection> = {
   WRONG: 'left',
   ALMOST: 'down',
+  HINT: 'right',
   RIGHT: 'right',
 }
 const RESULT_OF: Record<SwipeDirection, FlashcardResult> = {
@@ -35,8 +39,10 @@ const RESULT_OF: Record<SwipeDirection, FlashcardResult> = {
 
 // A round of flashcards, like FlashcardTrainingScreen.kt: write the answer,
 // turn the card over, judge it with a button or by swiping the card. An exact
-// answer only gets "Oui", an empty one only "Non". At the end, the recap and
-// "Refaire les ratées".
+// answer only gets "Oui", an empty one only "Non". Before turning the card,
+// the (i) button shows the hint (a right answer is then blue, "avec
+// l'indice") and a switch adds the answer template at the end of the answer,
+// for good. At the end, the recap and "Refaire les ratées".
 export function FlashcardTrainingScreen() {
   const user = useCurrentUser()
   const [params] = useSearchParams()
@@ -64,12 +70,14 @@ export function FlashcardTrainingScreen() {
 
   if (vm.showRecap) {
     const right = vm.outcomes.filter((it) => it.result === 'RIGHT').length
+    const withHint = vm.outcomes.filter((it) => it.result === 'HINT').length
     return (
       <>
         <TopBar title="Récapitulatif" backTo={from} />
         <main className={styles.content}>
           <p className={styles.score}>
             Vrai : {right} sur {vm.outcomes.length}
+            {withHint > 0 && ` · avec l’indice : ${withHint}`}
           </p>
           <ul className={styles.recapList}>
             {vm.outcomes.map((outcome, position) => (
@@ -79,7 +87,7 @@ export function FlashcardTrainingScreen() {
                   label={RESULT_LABELS[outcome.result]}
                   size={24}
                 />
-                <span>{outcome.question}</span>
+                <MarkdownText markdown={outcome.question} className={styles.recapText} />
               </li>
             ))}
           </ul>
@@ -113,11 +121,16 @@ export function FlashcardTrainingScreen() {
     )
   }
 
-  const choices: FlashcardResult[] = vm.exact
-    ? ['RIGHT']
-    : vm.answer.trim() === ''
-      ? ['WRONG']
-      : ['WRONG', 'ALMOST', 'RIGHT']
+  // Right is worth HINT once the hint was shown
+  const shown = (result: FlashcardResult): FlashcardResult =>
+    result === 'RIGHT' ? vm.rightResult : result
+  const choices: FlashcardResult[] = (
+    vm.exact
+      ? (['RIGHT'] as const)
+      : vm.answer.trim() === ''
+        ? (['WRONG'] as const)
+        : (['WRONG', 'ALMOST', 'RIGHT'] as const)
+  ).map(shown)
   return (
     <>
       <TopBar
@@ -132,89 +145,131 @@ export function FlashcardTrainingScreen() {
           )
         }
       />
-      <main className={styles.content}>
-        {vm.total > 1 && (
-          <p className={styles.position}>
-            Carte {vm.position} sur {vm.total}
-          </p>
-        )}
-        <BigFlashcard
-          key={`${index}-${flashcard.id}`}
-          flipped={vm.checked}
-          leaving={vm.leaving ? LEAVE[vm.leaving] : null}
-          glow={vm.checked ? (vm.exact ? RESULT_COLORS.RIGHT : RESULT_COLORS.WRONG) : undefined}
-          swipeColors={
-            vm.checked
-              ? Object.fromEntries(choices.map((result) => [LEAVE[result], RESULT_COLORS[result]]))
-              : undefined
-          }
-          onSwipe={vm.checked ? (direction) => vm.judge(RESULT_OF[direction]) : undefined}
-          front={
-            <>
-              <span className={styles.side}>Question</span>
-              <p className={styles.cardText}>{flashcard.question}</p>
-              <ImageGallery images={flashcard.images} small />
-              <textarea
-                className={styles.answerField}
-                aria-label="Ma réponse"
-                placeholder="Écrire ici"
-                value={vm.answer}
-                disabled={vm.checked}
-                onChange={(event) => vm.setAnswer(event.target.value)}
-              />
-            </>
-          }
-          back={
-            <>
-              <span className={styles.side}>Réponse</span>
-              <MarkdownText markdown={flashcard.answer} className={styles.cardMarkdown} />
-              <p className={styles.mine}>
-                Ma réponse : {vm.answer.trim() === '' ? '—' : vm.answer}
-              </p>
-            </>
-          }
-        />
-        {!vm.checked ? (
-          <Button fullWidth onClick={vm.validate}>
-            Retourner la carte
-          </Button>
-        ) : (
-          <section className={styles.judge} aria-label="Ton verdict">
-            {!vm.exact && vm.answer.trim() !== '' && (
+      <div className={styles.page}>
+        <main className={styles.content}>
+          {vm.total > 1 && (
+            <p className={styles.position}>
+              Carte {vm.position} sur {vm.total}
+            </p>
+          )}
+          <BigFlashcard
+            key={`${index}-${flashcard.id}`}
+            flipped={vm.checked}
+            leaving={vm.leaving ? LEAVE[vm.leaving] : null}
+            glow={
+              vm.checked
+                ? vm.exact
+                  ? RESULT_COLORS[vm.rightResult]
+                  : RESULT_COLORS.WRONG
+                : undefined
+            }
+            swipeColors={
+              vm.checked
+                ? Object.fromEntries(
+                    choices.map((result) => [LEAVE[result], RESULT_COLORS[result]]),
+                  )
+                : undefined
+            }
+            onSwipe={vm.checked ? (direction) => vm.judge(RESULT_OF[direction]) : undefined}
+            front={
               <>
-                <h2>Pas tout à fait la réponse attendue. Tu la connaissais ?</h2>
-                <p className={styles.swipeHint}>
-                  Tu peux aussi glisser la carte : à gauche pour non, en bas pour un peu, à droite
-                  pour oui.
+                <div className={styles.sideRow}>
+                  <span className={styles.side}>Question</span>
+                  {vm.canShowHint && !vm.hintShown && (
+                    <IconButton
+                      icon="info"
+                      label="Afficher l’indice"
+                      className={styles.hintButton}
+                      onClick={vm.showHint}
+                    />
+                  )}
+                </div>
+                <MarkdownText markdown={flashcard.question} className={styles.cardMarkdown} />
+                {vm.hintShown && (
+                  <aside className={styles.hintBox} aria-label="Indice">
+                    <span className={styles.hintTitle}>Indice</span>
+                    <MarkdownText markdown={flashcard.hint} />
+                  </aside>
+                )}
+                <div className={styles.narrowOnly}>
+                  <ImageGallery images={flashcard.images} small />
+                </div>
+                <textarea
+                  className={styles.answerField}
+                  aria-label="Ma réponse"
+                  placeholder="Écrire ici"
+                  value={vm.answer}
+                  disabled={vm.checked}
+                  onChange={(event) => vm.setAnswer(event.target.value)}
+                />
+                {flashcard.answerTemplate !== '' && (
+                  <label className={styles.templateSwitch}>
+                    <span>Ajouter le modèle de réponse</span>
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      checked={vm.templateAdded}
+                      disabled={!vm.canAddTemplate}
+                      onChange={(event) => {
+                        if (event.target.checked) vm.addTemplate()
+                      }}
+                    />
+                  </label>
+                )}
+              </>
+            }
+            back={
+              <>
+                <span className={styles.side}>Réponse</span>
+                <MarkdownText markdown={flashcard.answer} className={styles.cardMarkdown} />
+                <p className={styles.mine}>
+                  Ma réponse : {vm.answer.trim() === '' ? '—' : vm.answer}
                 </p>
               </>
-            )}
-            <div className={styles.judgeButtons}>
-              {choices.map((result) => (
-                <button
-                  key={result}
-                  type="button"
-                  className={styles.judgeButton}
-                  style={{ background: RESULT_COLORS[result] }}
-                  disabled={vm.leaving !== null}
-                  onClick={() => vm.judge(result)}
-                >
-                  {JUDGE_LABELS[result]}
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
-      </main>
+            }
+          />
+          {!vm.checked ? (
+            <Button fullWidth onClick={vm.validate}>
+              Retourner la carte
+            </Button>
+          ) : (
+            <section className={styles.judge} aria-label="Ton verdict">
+              {!vm.exact && vm.answer.trim() !== '' && (
+                <>
+                  <h2>Pas tout à fait la réponse attendue. Tu la connaissais ?</h2>
+                  <p className={styles.swipeHint}>
+                    Tu peux aussi glisser la carte : à gauche pour non, en bas pour un peu, à droite
+                    pour oui.
+                  </p>
+                </>
+              )}
+              <div className={styles.judgeButtons}>
+                {choices.map((result) => (
+                  <button
+                    key={result}
+                    type="button"
+                    className={styles.judgeButton}
+                    style={{ background: RESULT_COLORS[result] }}
+                    disabled={vm.leaving !== null}
+                    onClick={() => vm.judge(result)}
+                  >
+                    {JUDGE_LABELS[result]}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+        </main>
+        <ImageAside images={flashcard.images} />
+      </div>
       {editing && (
         <EditFlashcardDialog
-          question={flashcard.question}
-          answer={flashcard.answer}
-          onConfirm={(question, answer) => {
+          flashcard={flashcard}
+          onConfirm={(draft) => {
             // Only the texts: the images are kept
             setEditing(false)
-            vm.editFlashcard(question, answer)
-            return Promise.resolve({ status: 'SAVED', label: question })
+            vm.editFlashcard(draft)
+            return Promise.resolve({ status: 'SAVED', label: draft.question })
           }}
           onDismiss={() => setEditing(false)}
         />

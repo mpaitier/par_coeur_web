@@ -1,6 +1,6 @@
 import type { VisibilityChange } from '../../../../core/utils/visibility'
 import type { ElementImage } from '../../../image/domain/entities/ElementImage'
-import type { Flashcard, FlashcardResult } from '../entities/Flashcard'
+import type { Flashcard, FlashcardExtras, FlashcardResult } from '../entities/Flashcard'
 
 export interface FlashcardRepository {
   // Flashcards of every chapter, with the history of the user
@@ -16,13 +16,15 @@ export interface FlashcardRepository {
   addFlashcards(userId: string, flashcards: readonly Flashcard[]): Promise<void>
   // Changes the question and the answer; the history is kept
   updateVisibility(userId: string, changes: readonly VisibilityChange[]): Promise<void>
-  // Changes the question and the answer, and the images when given
+  // Changes the question and the answer, and the images and the optional
+  // texts when given
   updateFlashcard(
     userId: string,
     id: string,
     question: string,
     answer: string,
     images?: readonly ElementImage[],
+    extras?: FlashcardExtras,
   ): Promise<void>
   // Adds a review at the end of the history
   recordReview(

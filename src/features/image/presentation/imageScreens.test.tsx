@@ -126,6 +126,26 @@ test('the images of a definition open in full screen', async () => {
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
 
+test('the large images beside a flashcard open in the viewer, which zooms and closes beside', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/flashcards/flashcard-1',
+    flashcards: [testFlashcardText({ images: [uploaded(0)] })],
+  })
+  const aside = await screen.findByRole('complementary', { name: 'Images en grand' })
+  await user.click(within(aside).getByRole('button', { name: 'Ouvrir l’image 1 en grand' }))
+  const viewer = screen.getByRole('dialog', { name: 'Image 1 sur 1' })
+  expect(within(viewer).getByRole('button', { name: 'Dézoomer' })).toBeDisabled()
+  await user.click(within(viewer).getByRole('button', { name: 'Zoomer' }))
+  expect(within(viewer).getByRole('button', { name: 'Dézoomer' })).toBeEnabled()
+  expect(within(viewer).getByRole('img', { name: 'Image 1' }).style.transform).toContain(
+    'scale(1.5)',
+  )
+  // A click on the blurred page around the image closes it
+  fireEvent.mouseDown(viewer)
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
 test('removing a sent image deletes its file once the definition is saved', async () => {
   const { user, definitionRepository, imageRepository } = renderApp({
     ...base,

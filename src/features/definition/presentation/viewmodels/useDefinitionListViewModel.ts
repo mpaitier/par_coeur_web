@@ -1,3 +1,4 @@
+import type { FlashcardDraft } from '../../../flashcard/presentation/viewmodels/flashcardDraft'
 import { useEffect, useMemo, useState } from 'react'
 import { useAppContainer } from '../../../../core/di/AppContainer'
 import type { Chapter } from '../../../chapter/domain/entities/Chapter'
@@ -132,20 +133,20 @@ export function useDefinitionListViewModel(userId: string, chapterId: string) {
     },
     // Same for a flashcard, whose images go with the question
     addFlashcard: async (
-      question: string,
-      answer: string,
+      draft: FlashcardDraft,
       inputs: readonly ImageInput[],
     ): Promise<SaveOutcome> => {
-      if (question.trim() === '' || answer.trim() === '') return { status: 'INVALID' }
+      if (draft.question.trim() === '' || draft.answer.trim() === '') return { status: 'INVALID' }
       const prepared = await images.prepare([], inputs)
       if (!prepared.ok) return { status: 'FAILED', error: prepared.error }
       const added = await actions.addFlashcard.execute(
         userId,
         chapterId,
-        question,
-        answer,
+        draft.question,
+        draft.answer,
         '',
         prepared.images,
+        draft,
       )
       return added ? { status: 'SAVED', label: added.question } : { status: 'INVALID' }
     },

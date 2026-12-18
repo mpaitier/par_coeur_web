@@ -1,3 +1,4 @@
+import { markdownToPlainText } from '../../../../core/markdown/markdown'
 import type { Profile } from '../../../account/domain/entities/Profile'
 import type { Chapter } from '../../../chapter/domain/entities/Chapter'
 import type { Course } from '../../../course/domain/entities/Course'
@@ -130,7 +131,8 @@ export function buildLibraryEntries(
         entry(place.course, {
           type: 'FLASHCARD',
           itemId: flashcard.id,
-          title: flashcard.question,
+          // Without its Markdown, like BuildLibraryEntriesUseCase.kt
+          title: markdownToPlainText(flashcard.question),
           courseName: place.course.name,
           chapterTitle: place.chapter.title,
           detail: flashcard.answer.slice(0, DETAIL_LENGTH),

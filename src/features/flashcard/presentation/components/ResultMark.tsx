@@ -2,11 +2,14 @@ import type { FlashcardResult } from '../../domain/entities/Flashcard'
 import { RESULT_COLORS } from './resultLabels'
 
 // A circle of the color of the result with its symbol in white: a cross for
-// wrong, a wave for almost, a check for right. Drawn in a 20 x 20 box.
+// wrong, a wave for almost, a check for right, with the hint or not. Drawn in
+// a 20 x 20 box.
+const CHECK = 'M6.3 10.2 8.9 12.8 14 7.6'
 const SYMBOLS: Record<FlashcardResult, string> = {
   WRONG: 'M6.4 6.4 13.6 13.6 M13.6 6.4 6.4 13.6',
   ALMOST: 'M6 10.4 C7.3 7.5 8.7 7.5 10 10 C11.3 12.5 12.7 12.5 14 9.6',
-  RIGHT: 'M6.3 10.2 8.9 12.8 14 7.6',
+  HINT: CHECK,
+  RIGHT: CHECK,
 }
 
 interface ResultMarkProps {

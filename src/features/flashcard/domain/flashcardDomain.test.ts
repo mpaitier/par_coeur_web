@@ -11,11 +11,18 @@ import {
   reviewStatsByCourse,
 } from '../../learning/domain/usecases/reviewStats'
 import { flashcardProgressMapping } from '../data/models/FlashcardModels'
-import { FLASHCARD_STATUSES, recentResults, statusOf, type Flashcard } from './entities/Flashcard'
+import {
+  FLASHCARD_STATUSES,
+  recentResults,
+  statusOf,
+  type Flashcard,
+  type FlashcardResult,
+} from './entities/Flashcard'
 import { selectFlashcardSort, type FlashcardSortOrder } from './entities/FlashcardSort'
 import {
   AddFlashcardUseCase,
   DeleteFlashcardUseCase,
+  flashcardNeighbors,
   flashcardsOfChapter,
   isExactAnswer,
   PickFlashcardsUseCase,
@@ -53,7 +60,7 @@ test('flashcards of a chapter are sorted by question', () => {
 const questions = (cards: Flashcard[], order: FlashcardSortOrder, ascending: boolean) =>
   sortFlashcards(cards, { order, ascending }).map((it) => it.question)
 
-const reviewed = (question: string, ...results: ('WRONG' | 'ALMOST' | 'RIGHT')[]) =>
+const reviewed = (question: string, ...results: FlashcardResult[]) =>
   card({ id: question, question, reviews: results.map((result, i) => ({ result, reviewedAt: i })) })
 
 test('flashcards sorted by question, accents the French way', () => {
@@ -64,6 +71,24 @@ test('flashcards sorted by question, accents the French way', () => {
   ]
   expect(questions(cards, 'QUESTION', true)).toEqual(['ADN', 'écorce', 'Noyau'])
   expect(questions(cards, 'QUESTION', false)).toEqual(['Noyau', 'écorce', 'ADN'])
+})
+
+test('flashcards sorted by question, Markdown signs ignored', () => {
+  const cards = [
+    card({ question: 'Noyau' }),
+    card({ question: '**Mitose**' }),
+    card({ question: '_ADN_' }),
+  ]
+  expect(questions(cards, 'QUESTION', true)).toEqual(['_ADN_', '**Mitose**', 'Noyau'])
+})
+
+test('by last result, right with the hint comes between almost and right', () => {
+  const cards = [
+    reviewed('Vraie', 'RIGHT'),
+    reviewed('Indice', 'HINT'),
+    reviewed('Presque', 'ALMOST'),
+  ]
+  expect(questions(cards, 'LAST_RESULT', true)).toEqual(['Presque', 'Indice', 'Vraie'])
 })
 
 test('flashcards sorted by creation, those without a date last and by question', () => {
@@ -109,6 +134,28 @@ test('the most recent first when picked, flipped when picked again', () => {
     order: 'LAST_RESULT',
     ascending: true,
   })
+})
+
+test('the neighbors of a flashcard follow the sort of its chapter', () => {
+  const cards = [
+    card({ id: 'n', question: 'Noyau', createdAt: 1 }),
+    card({ id: 'a', question: 'ADN', createdAt: 3 }),
+    card({ id: 'm', question: 'Mitose', createdAt: 2 }),
+    card({ id: 'x', chapterId: 'other', question: 'Autre' }),
+  ]
+  expect(flashcardNeighbors(cards, 'm', { order: 'QUESTION', ascending: true })).toEqual({
+    previousId: 'a',
+    nextId: 'n',
+    position: 2,
+    total: 3,
+  })
+  expect(flashcardNeighbors(cards, 'a', { order: 'CREATION', ascending: false })).toEqual({
+    previousId: null,
+    nextId: 'm',
+    position: 1,
+    total: 3,
+  })
+  expect(flashcardNeighbors(cards, 'missing', { order: 'QUESTION', ascending: true })).toBeNull()
 })
 
 test('only the exact text is right on its own', () => {
@@ -167,6 +214,35 @@ test('add, update, review and delete a flashcard', async () => {
   await new DeleteFlashcardUseCase(flashcardRepository, libraryEntryRepository).execute(U, 'f')
   expect(await stores.flashcards.getAll(U)).toEqual([])
   expect(await stores.flashcardProgress.getAll(U)).toEqual([])
+})
+
+test('a hint and an answer template are optional, saved trimmed, kept when not given', async () => {
+  const { flashcardRepository, chapterRepository, stores } = createTestRepositories({
+    chapters: [testChapter()],
+  })
+  const add = new AddFlashcardUseCase(flashcardRepository, chapterRepository, () => 'f')
+  const update = new UpdateFlashcardUseCase(flashcardRepository)
+  const added = await add.execute(U, 'chapter-1', 'Élévateur ?', 'C1-C4', '', [], {
+    hint: ' Muscle du cou \n',
+    answerTemplate: '\n- Origine :\n- Trajet :  ',
+  })
+  expect(added).toMatchObject({ hint: 'Muscle du cou', answerTemplate: '- Origine :\n- Trajet :' })
+  expect((await stores.flashcards.getAll(U))[0]?.hint).toBe('Muscle du cou')
+
+  await update.execute(U, 'f', 'Élévateur ?', 'Autre réponse')
+  expect((await flashcardRepository.getFlashcards(U))[0]).toMatchObject({
+    hint: 'Muscle du cou',
+    answerTemplate: '- Origine :\n- Trajet :',
+  })
+
+  await update.execute(U, 'f', 'Élévateur ?', 'Autre réponse', undefined, {
+    hint: ' ',
+    answerTemplate: 'Nouveau modèle',
+  })
+  expect((await flashcardRepository.getFlashcards(U))[0]).toMatchObject({
+    hint: '',
+    answerTemplate: 'Nouveau modèle',
+  })
 })
 
 test('flashcards are picked by last result and chapter', () => {

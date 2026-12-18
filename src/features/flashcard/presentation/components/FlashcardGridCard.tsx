@@ -5,6 +5,7 @@ import { IconButton } from '../../../../shared/components/IconButton'
 import { MarkdownText } from '../../../../shared/components/markdown/MarkdownText'
 import { VisibilityLabel } from '../../../../shared/components/VisibilityLabel'
 import { lastReviewedAt, recentResults, type Flashcard } from '../../domain/entities/Flashcard'
+import { plainQuestion } from '../../domain/usecases/FlashcardUseCases'
 import styles from './FlashcardGridCard.module.css'
 import { FlashcardHistory } from './FlashcardHistory'
 import { shortReviewLabel } from './resultLabels'
@@ -24,11 +25,12 @@ export function FlashcardGridCard({ flashcard }: { readonly flashcard: Flashcard
     />
   )
   return (
-    <article className={styles.card} aria-label={flashcard.question}>
+    <article className={styles.card} aria-label={plainQuestion(flashcard)}>
       <div className={flipped ? `${styles.inner} ${styles.flipped}` : styles.inner}>
         <div className={styles.face} aria-hidden={flipped} inert={flipped}>
+          {/* Inside the link: the links of the question only show their text */}
           <Link to={flashcardPath(flashcard.id)} className={styles.text}>
-            {flashcard.question}
+            <MarkdownText markdown={flashcard.question} links={false} />
           </Link>
           {flip('Retourner la carte')}
           <div className={styles.footer}>

@@ -5,12 +5,14 @@ import type { FlashcardResult } from '../../domain/entities/Flashcard'
 export const RESULT_LABELS: Record<FlashcardResult, string> = {
   WRONG: 'Faux',
   ALMOST: 'Presque',
+  HINT: 'Vrai avec l’indice',
   RIGHT: 'Vrai',
 }
 
 export const RESULT_COLORS: Record<FlashcardResult, string> = {
   WRONG: '#F44336',
   ALMOST: '#FF9800',
+  HINT: '#2196F3',
   RIGHT: '#4CAF50',
 }
 

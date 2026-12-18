@@ -74,7 +74,14 @@ const shared: SharedData = {
           teacherIds: ['t1'],
           definitions: [{ id: 'dop', term: 'Dopage', content: 'Ajout d’impuretés.', images: [] }],
           flashcards: [
-            { id: 'fc', question: 'Porteurs du type N ?', answer: 'Électrons', images: [] },
+            {
+              id: 'fc',
+              question: 'Porteurs du type N ?',
+              answer: 'Électrons',
+              images: [],
+              hint: 'Négatif',
+              answerTemplate: '',
+            },
           ],
         },
       ],
@@ -142,6 +149,7 @@ test('a chapter is copied into a chosen course, then shows as added', async () =
   })
   expect((await definitionRepository.getDefinitions(U)).map((it) => it.sourceId)).toContain('dop')
   expect((await flashcardRepository.getFlashcards(U)).map((it) => it.sourceId)).toEqual(['fc'])
+  expect((await flashcardRepository.getFlashcards(U))[0]?.hint).toBe('Négatif')
 
   await user.click(screen.getByRole('button', { name: 'Pas encore ajoutés' }))
   expect(screen.queryByRole('article', { name: 'Jonction PN' })).not.toBeInTheDocument()

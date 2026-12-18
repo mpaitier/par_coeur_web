@@ -33,6 +33,7 @@ const STATUS_LABELS: Record<FlashcardStatus, string> = {
   NEW: 'Nouvelles',
   WRONG: 'Faux',
   ALMOST: 'Presque',
+  HINT: 'Vrai avec l’indice',
   RIGHT: 'Vrai',
 }
 

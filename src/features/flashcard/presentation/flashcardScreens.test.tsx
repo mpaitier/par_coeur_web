@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import {
   testChapter,
   testCourse,
@@ -368,4 +368,150 @@ test('chapter and course cards count the learned flashcards', async () => {
   const card = await screen.findByRole('article', { name: 'Diodes' })
   expect(within(card).getByText('Flashcards apprises : 1 / 2')).toBeInTheDocument()
   expect(within(card).getByText('Dernière révision : 8 déc. 2026')).toBeInTheDocument()
+})
+
+test('a new flashcard is written in Simple, Avancé adds the hint and the template and stays', async () => {
+  const { user, flashcardRepository } = renderApp({
+    ...base,
+    path: '/chapters/chapter-1?tab=flashcards',
+  })
+  await user.click(await screen.findByRole('button', { name: 'Nouvelle flashcard' }))
+  const dialog = screen.getByRole('dialog', { name: 'Nouvelle flashcard' })
+  expect(within(dialog).getByRole('radio', { name: 'Simple' })).toBeChecked()
+  expect(within(dialog).queryByLabelText('Indice (facultatif)')).not.toBeInTheDocument()
+  expect(within(dialog).queryByRole('tab', { name: 'Aperçu' })).not.toBeInTheDocument()
+
+  await user.click(within(dialog).getByRole('radio', { name: 'Avancé' }))
+  await user.type(within(dialog).getByLabelText('Question'), 'Élévateur de la scapula ?')
+  await user.type(within(dialog).getByLabelText('Réponse'), 'C1-C4')
+  await user.type(within(dialog).getByLabelText('Indice (facultatif)'), 'Muscle du cou')
+  await user.type(within(dialog).getByLabelText('Modèle de réponse (facultatif)'), 'Origine :')
+  await user.click(within(dialog).getByRole('button', { name: 'Ajouter' }))
+  expect(await within(dialog).findByRole('status')).toHaveTextContent('ajoutée')
+  // The mode stays for the next flashcard, its fields empty again
+  expect(within(dialog).getByRole('radio', { name: 'Avancé' })).toBeChecked()
+  expect(within(dialog).getByLabelText('Indice (facultatif)')).toHaveValue('')
+  expect((await flashcardRepository.getFlashcards(TEST_USER_ID))[0]).toMatchObject({
+    hint: 'Muscle du cou',
+    answerTemplate: 'Origine :',
+  })
+
+  // Closed and opened again: back to Simple
+  await user.click(within(dialog).getByRole('button', { name: 'Terminer' }))
+  await user.click(screen.getByRole('button', { name: 'Nouvelle flashcard' }))
+  expect(
+    within(screen.getByRole('dialog', { name: 'Nouvelle flashcard' })).getByRole('radio', {
+      name: 'Simple',
+    }),
+  ).toBeChecked()
+})
+
+test('a flashcard with a hint opens in Avancé, Simple keeps the hint', async () => {
+  const { user, flashcardRepository } = renderApp({
+    ...base,
+    path: '/flashcards/flashcard-1',
+    flashcards: [testFlashcardText({ hint: 'Commence par V' })],
+  })
+  await user.click(await screen.findByRole('button', { name: 'Modifier' }))
+  const dialog = screen.getByRole('dialog', { name: 'Modifier la flashcard' })
+  expect(within(dialog).getByRole('radio', { name: 'Avancé' })).toBeChecked()
+  expect(within(dialog).getByLabelText('Indice (facultatif)')).toHaveValue('Commence par V')
+
+  await user.click(within(dialog).getByRole('radio', { name: 'Simple' }))
+  expect(within(dialog).getByText(/restent enregistrés/)).toBeInTheDocument()
+  await user.clear(within(dialog).getByLabelText('Réponse'))
+  await user.type(within(dialog).getByLabelText('Réponse'), 'Volt')
+  await user.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
+  expect((await flashcardRepository.getFlashcards(TEST_USER_ID))[0]).toMatchObject({
+    answer: 'Volt',
+    hint: 'Commence par V',
+  })
+})
+
+test('the hint shows on demand, a right answer found with it is recorded blue', async () => {
+  const { user, stores } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=flashcard-1&i=0',
+    flashcards: [testFlashcardText({ hint: 'Commence par **V**' })],
+  })
+  expect(screen.queryByRole('complementary', { name: 'Indice' })).not.toBeInTheDocument()
+  await user.click(await screen.findByRole('button', { name: 'Afficher l’indice' }))
+  expect(screen.getByRole('complementary', { name: 'Indice' })).toHaveTextContent('Commence par V')
+  expect(screen.queryByRole('button', { name: 'Afficher l’indice' })).not.toBeInTheDocument()
+
+  await user.type(screen.getByLabelText('Ma réponse'), 'Le volt')
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  const verdict = screen.getByRole('region', { name: 'Ton verdict' })
+  await user.click(within(verdict).getByRole('button', { name: 'Oui, avec l’indice' }))
+  expect(await screen.findByText(/avec l’indice : 1/)).toBeInTheDocument()
+  expect((await reviewsOf(stores)).map((it) => it.result)).toEqual(['HINT'])
+})
+
+test('no hint button on a card without a hint', async () => {
+  renderApp({
+    ...base,
+    path: '/flashcard-training?ids=flashcard-1&i=0',
+    flashcards: [testFlashcardText()],
+  })
+  expect(await screen.findByLabelText('Ma réponse')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Afficher l’indice' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('switch')).not.toBeInTheDocument()
+})
+
+test('the answer template goes after what is written, and cannot be taken back', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=flashcard-1&i=0',
+    flashcards: [testFlashcardText({ answerTemplate: '- Origine :\n- Trajet :' })],
+  })
+  const field = await screen.findByLabelText('Ma réponse')
+  await user.type(field, 'Muscle du cou{Enter}')
+  const toggle = screen.getByRole('switch', { name: 'Ajouter le modèle de réponse' })
+  await user.click(toggle)
+  expect(field).toHaveValue('Muscle du cou\n- Origine :\n- Trajet :')
+  expect(toggle).toBeChecked()
+  expect(toggle).toBeDisabled()
+})
+
+test('arrows open the flashcards before and after, in the order of the chapter', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/flashcards/v',
+    flashcards: [
+      testFlashcardText({ id: 'v', question: 'Volt ?' }),
+      testFlashcardText({ id: 'a', question: 'Ampère ?' }),
+    ],
+  })
+  const arrows = await screen.findByRole('navigation', { name: 'Autres flashcards du chapitre' })
+  expect(arrows).toHaveTextContent('2 / 2')
+  expect(within(arrows).getByRole('button', { name: 'Flashcard suivante' })).toBeDisabled()
+  await user.click(within(arrows).getByRole('button', { name: 'Flashcard précédente' }))
+  expect(window.location.pathname).toBe('/flashcards/a')
+  expect(await screen.findByText('1 / 2')).toBeInTheDocument()
+})
+
+test('a sideways swipe turns the card of the page', async () => {
+  renderApp({ ...base, path: '/flashcards/flashcard-1', flashcards: [testFlashcardText()] })
+  const card = await screen.findByRole('button', {
+    name: 'Cliquer sur la carte pour afficher la réponse',
+  })
+  swipe(card, -150, 0)
+  expect(
+    screen.getByRole('button', { name: 'Cliquer sur la carte pour la masquer' }),
+  ).toBeInTheDocument()
+})
+
+test('left alone on the question, the page says the card can be swiped', async () => {
+  vi.useFakeTimers()
+  try {
+    renderApp({ ...base, path: '/flashcards/flashcard-1', flashcards: [testFlashcardText()] })
+    await act(() => vi.advanceTimersByTimeAsync(0))
+    expect(screen.queryByText('Glisser la carte pour la retourner')).not.toBeInTheDocument()
+    await act(() => vi.advanceTimersByTimeAsync(12_000))
+    expect(screen.getByText('Glisser la carte pour la retourner')).toBeInTheDocument()
+    fireEvent.pointerDown(screen.getByRole('main'))
+    expect(screen.queryByText('Glisser la carte pour la retourner')).not.toBeInTheDocument()
+  } finally {
+    vi.useRealTimers()
+  }
 })

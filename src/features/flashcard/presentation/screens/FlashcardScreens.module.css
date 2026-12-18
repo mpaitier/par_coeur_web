@@ -8,6 +8,27 @@
   overflow-x: hidden;
 }
 
+/* The page of a flashcard and its training: the card in the middle, and on
+   wide screens its images large on the right (ImageAside) instead of under
+   the question */
+.page {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 32px;
+}
+
+.page > .content {
+  flex: 1 1 640px;
+  margin: 0;
+}
+
+@media (min-width: 1100px) {
+  .narrowOnly {
+    display: none;
+  }
+}
+
 .cardWrap {
   position: relative;
 }
@@ -48,6 +69,56 @@
   border-radius: 20px;
 }
 
+.sideRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  margin: -8px 0;
+}
+
+/* Blue of the answers found with the hint (RESULT_COLORS.HINT) */
+.hintButton {
+  color: #2196f3;
+}
+
+.hintBox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid #2196f3;
+  border-radius: var(--radius-medium);
+  background: rgb(33 150 243 / 0.1);
+}
+
+.hintTitle {
+  color: #2196f3;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.templateSwitch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--on-surface);
+  cursor: pointer;
+}
+
+.templateSwitch input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--rose);
+  cursor: pointer;
+}
+
+.templateSwitch input:disabled {
+  cursor: default;
+}
+
 .side {
   color: var(--rose);
   font-size: 0.75rem;
@@ -56,22 +127,34 @@
   letter-spacing: 0.05em;
 }
 
-.cardText {
-  margin: 0;
-  font-size: 1.25rem;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
 .cardMarkdown {
   font-size: 1.25rem;
 }
 
-.hint {
-  margin: -8px 0 0;
+/* One line above the card, kept even when empty: the card never moves */
+.tip {
+  min-height: 1.5em;
+  margin: 0 0 -8px;
   color: var(--on-surface-variant);
   font-size: 0.75rem;
+  line-height: 1.5;
   text-align: center;
+}
+
+/* A sideways drag turns the card, an upward or downward one scrolls the page */
+.swipeToFlip {
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.neighbors {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 .history {
@@ -154,6 +237,11 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.recapText {
+  flex: 1;
+  min-width: 0;
 }
 
 .recapItem {
