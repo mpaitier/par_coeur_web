@@ -23,6 +23,7 @@ interface NewFlashcardDialogProps {
 // Adds flashcards one after the other, like the definitions. The images go
 // with the question and are only sent when the flashcard is added. It opens
 // in Simple; the mode chosen stays for the next flashcards until it closes.
+// In Avancé, a switch keeps the answer template for the next flashcard.
 export function NewFlashcardDialog({
   onAdd,
   uploadedImageCount,
@@ -30,6 +31,7 @@ export function NewFlashcardDialog({
 }: NewFlashcardDialogProps) {
   const [draft, setDraft] = useState(EMPTY_DRAFT)
   const [advanced, setAdvanced] = useState(false)
+  const [keepTemplate, setKeepTemplate] = useState(false)
   const [images, setImages] = useState<readonly ImageInput[]>([])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<ImageError | null>(null)
@@ -47,7 +49,11 @@ export function NewFlashcardDialog({
     if (outcome.status === 'FAILED') setError(outcome.error)
     if (outcome.status !== 'SAVED') return
     setAdded(outcome.label)
-    setDraft(EMPTY_DRAFT)
+    setDraft(
+      advanced && keepTemplate
+        ? { ...EMPTY_DRAFT, answerTemplate: draft.answerTemplate }
+        : EMPTY_DRAFT,
+    )
     setImages([])
     form.current?.querySelector('textarea')?.focus()
   }
@@ -85,6 +91,7 @@ export function NewFlashcardDialog({
           }}
           advanced={advanced}
           onAdvancedChange={setAdvanced}
+          keepTemplate={{ checked: keepTemplate, onChange: setKeepTemplate }}
         />
         <ImageEditor
           title="Images de la question"

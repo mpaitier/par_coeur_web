@@ -12,6 +12,11 @@ interface FlashcardFieldsProps {
   readonly onChange: (draft: FlashcardDraft) => void
   readonly advanced: boolean
   readonly onAdvancedChange: (advanced: boolean) => void
+  // Creation only: the template stays for the next flashcard
+  readonly keepTemplate?: {
+    readonly checked: boolean
+    readonly onChange: (checked: boolean) => void
+  }
 }
 
 // Question and answer of a flashcard, for the creation and the edition, like
@@ -26,6 +31,7 @@ export function FlashcardFields({
   onChange,
   advanced,
   onAdvancedChange,
+  keepTemplate,
 }: FlashcardFieldsProps) {
   const set = (changes: Partial<FlashcardDraft>) => onChange({ ...draft, ...changes })
   const keepsHiddenTexts =
@@ -92,6 +98,17 @@ export function FlashcardFields({
                 Les intitulés à ne pas réécrire à chaque fois. Pendant l’entraînement, un bouton les
                 ajoute à la fin de ta réponse.
               </p>
+              {keepTemplate && (
+                <label className={styles.keep}>
+                  <span>Garder ce modèle pour la flashcard suivante</span>
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    checked={keepTemplate.checked}
+                    onChange={(event) => keepTemplate.onChange(event.target.checked)}
+                  />
+                </label>
+              )}
             </div>
           </>
         ) : (

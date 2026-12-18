@@ -67,3 +67,21 @@
   color: var(--on-surface-variant);
   font-size: 0.75rem;
 }
+
+.keep {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 4px 0;
+  color: var(--on-surface);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.keep input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--rose);
+  cursor: pointer;
+}
