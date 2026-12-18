@@ -10,11 +10,12 @@ import { ImageEditor } from '../../../image/presentation/components/ImageEditor'
 import { imageErrorMessage } from '../../../image/presentation/components/imageLabels'
 import type { SaveOutcome } from '../../../image/presentation/viewmodels/useImageEditing'
 import styles from '../../../definition/presentation/components/NewDefinitionDialog.module.css'
+import { usesAdvancedEdition } from '../../domain/usecases/FlashcardUseCases'
+import type { FlashcardDraft } from '../viewmodels/flashcardDraft'
 import { FlashcardFields } from './FlashcardFields'
 
 interface EditFlashcardDialogProps {
-  readonly question: string
-  readonly answer: string
+  readonly flashcard: FlashcardDraft
   // When given, the images of the question can be changed too (on the page
   // of the flashcard; the training only fixes a typo)
   readonly imageEditing?: {
@@ -24,21 +25,21 @@ interface EditFlashcardDialogProps {
   // images is undefined without imageEditing. The dialog stays open when the
   // images fail, with the reason.
   readonly onConfirm: (
-    question: string,
-    answer: string,
+    draft: FlashcardDraft,
     images: readonly ImageInput[] | undefined,
   ) => Promise<SaveOutcome>
   readonly onDismiss: () => void
 }
 
+// Opens in Avancé when the flashcard uses it (see usesAdvancedEdition)
 export function EditFlashcardDialog({
-  question,
-  answer,
+  flashcard,
   imageEditing,
   onConfirm,
   onDismiss,
 }: EditFlashcardDialogProps) {
-  const [draft, setDraft] = useState({ question, answer })
+  const [draft, setDraft] = useState(flashcard)
+  const [advanced, setAdvanced] = useState(() => usesAdvancedEdition(flashcard))
   const [images, setImages] = useState<readonly ImageInput[]>(() =>
     (imageEditing?.original ?? []).map((image) => ({ kind: 'existing', image })),
   )
@@ -51,7 +52,7 @@ export function EditFlashcardDialog({
     if (!canSave) return
     setSaving(true)
     setError(null)
-    const outcome = await onConfirm(draft.question, draft.answer, imageEditing ? images : undefined)
+    const outcome = await onConfirm(draft, imageEditing ? images : undefined)
     setSaving(false)
     if (outcome.status === 'FAILED') setError(outcome.error)
   }
@@ -60,6 +61,7 @@ export function EditFlashcardDialog({
     <Dialog
       title="Modifier la flashcard"
       onDismiss={onDismiss}
+      resizable
       actions={
         <>
           <Button variant="text" disabled={saving} onClick={onDismiss}>
@@ -73,10 +75,10 @@ export function EditFlashcardDialog({
     >
       <div className={styles.form}>
         <FlashcardFields
-          question={draft.question}
-          answer={draft.answer}
-          onQuestionChange={(value) => setDraft((d) => ({ ...d, question: value }))}
-          onAnswerChange={(value) => setDraft((d) => ({ ...d, answer: value }))}
+          draft={draft}
+          onChange={setDraft}
+          advanced={advanced}
+          onAdvancedChange={setAdvanced}
         />
         {imageEditing && (
           <ImageEditor

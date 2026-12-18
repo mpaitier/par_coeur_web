@@ -1,0 +1,47 @@
+/* Simple or Avancé, two halves of one pill */
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--outline);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.mode {
+  min-height: 40px;
+  padding: 0 16px;
+  border: none;
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.mode + .mode {
+  border-left: 1px solid var(--outline);
+}
+
+.mode[aria-checked='true'] {
+  background: var(--rose-container);
+  color: var(--on-rose-container);
+}
+
+.mode:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: -2px;
+}
+
+.helped {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.help {
+  margin: 0;
+  padding: 0 4px;
+  color: var(--on-surface-variant);
+  font-size: 0.75rem;
+}

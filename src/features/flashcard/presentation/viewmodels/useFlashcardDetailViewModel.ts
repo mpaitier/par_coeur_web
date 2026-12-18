@@ -6,6 +6,7 @@ import {
   type SaveOutcome,
 } from '../../../image/presentation/viewmodels/useImageEditing'
 import type { Flashcard } from '../../domain/entities/Flashcard'
+import type { FlashcardDraft } from './flashcardDraft'
 import {
   DeleteFlashcardUseCase,
   UpdateFlashcardUseCase,
@@ -45,11 +46,8 @@ export function useFlashcardDetailViewModel(userId: string, flashcardId: string)
     uploadedImageCount: images.uploadedCount,
     // Sends the new images of the question, saves the flashcard, then deletes
     // the files of the removed images. Nothing is saved when the images fail.
-    update: async (
-      question: string,
-      answer: string,
-      inputs: readonly ImageInput[],
-    ): Promise<SaveOutcome> => {
+    update: async (draft: FlashcardDraft, inputs: readonly ImageInput[]): Promise<SaveOutcome> => {
+      const { question, answer } = draft
       if (question.trim() === '' || answer.trim() === '') return { status: 'INVALID' }
       const before = flashcards?.find((it) => it.id === flashcardId)?.images ?? []
       const prepared = await images.prepare(before, inputs)
@@ -60,6 +58,7 @@ export function useFlashcardDetailViewModel(userId: string, flashcardId: string)
         question,
         answer,
         prepared.images,
+        draft,
       )
       if (!saved) return { status: 'INVALID' }
       void images.release(before, prepared.images)

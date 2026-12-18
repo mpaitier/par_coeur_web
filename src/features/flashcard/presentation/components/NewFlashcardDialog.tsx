@@ -6,47 +6,44 @@ import { ImageEditor } from '../../../image/presentation/components/ImageEditor'
 import { imageErrorMessage } from '../../../image/presentation/components/imageLabels'
 import type { SaveOutcome } from '../../../image/presentation/viewmodels/useImageEditing'
 import styles from '../../../definition/presentation/components/NewDefinitionDialog.module.css'
+import { EMPTY_DRAFT, type FlashcardDraft } from '../viewmodels/flashcardDraft'
 import { FlashcardFields } from './FlashcardFields'
 
 interface NewFlashcardDialogProps {
-  readonly onAdd: (
-    question: string,
-    answer: string,
-    images: readonly ImageInput[],
-  ) => Promise<SaveOutcome>
+  readonly onAdd: (draft: FlashcardDraft, images: readonly ImageInput[]) => Promise<SaveOutcome>
   // Images the user already sent from the device, for the limit
   readonly uploadedImageCount: number
   readonly onDismiss: () => void
 }
 
 // Adds flashcards one after the other, like the definitions. The images go
-// with the question and are only sent when the flashcard is added.
+// with the question and are only sent when the flashcard is added. It opens
+// in Simple; the mode chosen stays for the next flashcards until it closes.
 export function NewFlashcardDialog({
   onAdd,
   uploadedImageCount,
   onDismiss,
 }: NewFlashcardDialogProps) {
-  const [question, setQuestion] = useState('')
-  const [answer, setAnswer] = useState('')
+  const [draft, setDraft] = useState(EMPTY_DRAFT)
+  const [advanced, setAdvanced] = useState(false)
   const [images, setImages] = useState<readonly ImageInput[]>([])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<ImageError | null>(null)
   const [added, setAdded] = useState<string | null>(null)
   const form = useRef<HTMLFormElement>(null)
-  const canAdd = !saving && question.trim() !== '' && answer.trim() !== ''
+  const canAdd = !saving && draft.question.trim() !== '' && draft.answer.trim() !== ''
   const sending = saving && images.some((it) => it.kind === 'file')
 
   const add = async () => {
     if (!canAdd) return
     setSaving(true)
     setError(null)
-    const outcome = await onAdd(question, answer, images)
+    const outcome = await onAdd(draft, images)
     setSaving(false)
     if (outcome.status === 'FAILED') setError(outcome.error)
     if (outcome.status !== 'SAVED') return
     setAdded(outcome.label)
-    setQuestion('')
-    setAnswer('')
+    setDraft(EMPTY_DRAFT)
     setImages([])
     form.current?.querySelector('textarea')?.focus()
   }
@@ -55,6 +52,7 @@ export function NewFlashcardDialog({
     <Dialog
       title="Nouvelle flashcard"
       onDismiss={onDismiss}
+      resizable
       actions={
         <>
           <Button variant="text" onClick={onDismiss}>
@@ -75,13 +73,13 @@ export function NewFlashcardDialog({
         }}
       >
         <FlashcardFields
-          question={question}
-          answer={answer}
-          onQuestionChange={(value) => {
-            setQuestion(value)
-            setAdded(null)
+          draft={draft}
+          onChange={(value) => {
+            if (value.question !== draft.question) setAdded(null)
+            setDraft(value)
           }}
-          onAnswerChange={setAnswer}
+          advanced={advanced}
+          onAdvancedChange={setAdvanced}
         />
         <ImageEditor
           title="Images de la question"

@@ -66,6 +66,18 @@ export function sortFlashcards(flashcards: readonly Flashcard[], sort: Flashcard
   }
 }
 
+const usesMarkdown = (text: string): boolean => markdownToPlainText(text).trim() !== text.trim()
+
+// A flashcard opens in the advanced edition when it uses what the simple one
+// does not show: a hint, an answer template or Markdown
+export const usesAdvancedEdition = (
+  texts: FlashcardExtras & { readonly question: string; readonly answer: string },
+): boolean =>
+  texts.hint.trim() !== '' ||
+  texts.answerTemplate.trim() !== '' ||
+  usesMarkdown(texts.question) ||
+  usesMarkdown(texts.answer)
+
 // An answer is right on its own only when it is exactly the expected text.
 // Spaces and line breaks around it do not count, nor does the Markdown of the
 // expected answer: it is compared without its formatting. Anything else is

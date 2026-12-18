@@ -10,6 +10,8 @@ interface DialogProps {
   readonly actions: ReactNode
   // A small button next to the title, never focused when the dialog opens
   readonly titleAction?: ReactNode
+  // The window can be made wider by dragging its edge (long texts to write)
+  readonly resizable?: boolean
 }
 
 // The focus goes to the first field or button, except those marked
@@ -18,7 +20,14 @@ const FIRST_FOCUS = ':is(input, select, textarea, button:not([disabled])):not([d
 
 // Modal window, like AlertDialog on Android: Escape or a click outside
 // closes it, the focus goes to its first field or button
-export function Dialog({ title, onDismiss, children, actions, titleAction }: DialogProps) {
+export function Dialog({
+  title,
+  onDismiss,
+  children,
+  actions,
+  titleAction,
+  resizable = false,
+}: DialogProps) {
   const titleId = useId()
   const panel = useRef<HTMLDivElement>(null)
 
@@ -32,14 +41,14 @@ export function Dialog({ title, onDismiss, children, actions, titleAction }: Dia
 
   return createPortal(
     <div
-      className={styles.backdrop}
+      className={resizable ? `${styles.backdrop} ${styles.wideBackdrop}` : styles.backdrop}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onDismiss()
       }}
     >
       <div
         ref={panel}
-        className={styles.panel}
+        className={resizable ? `${styles.panel} ${styles.resizable}` : styles.panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

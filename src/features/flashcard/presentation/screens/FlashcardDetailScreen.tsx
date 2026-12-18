@@ -139,11 +139,10 @@ export function FlashcardDetailScreen() {
       </main>
       {editing && (
         <EditFlashcardDialog
-          question={flashcard.question}
-          answer={flashcard.answer}
+          flashcard={flashcard}
           imageEditing={{ original: flashcard.images, uploadedCount: vm.uploadedImageCount }}
-          onConfirm={async (question, answer, images) => {
-            const outcome = await vm.update(question, answer, images ?? [])
+          onConfirm={async (draft, images) => {
+            const outcome = await vm.update(draft, images ?? [])
             if (outcome.status === 'SAVED') setEditing(false)
             return outcome
           }}

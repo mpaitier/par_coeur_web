@@ -208,13 +208,12 @@ export function FlashcardTrainingScreen() {
       </main>
       {editing && (
         <EditFlashcardDialog
-          question={flashcard.question}
-          answer={flashcard.answer}
-          onConfirm={(question, answer) => {
+          flashcard={flashcard}
+          onConfirm={(draft) => {
             // Only the texts: the images are kept
             setEditing(false)
-            vm.editFlashcard(question, answer)
-            return Promise.resolve({ status: 'SAVED', label: question })
+            vm.editFlashcard(draft)
+            return Promise.resolve({ status: 'SAVED', label: draft.question })
           }}
           onDismiss={() => setEditing(false)}
         />

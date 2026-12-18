@@ -369,3 +369,61 @@ test('chapter and course cards count the learned flashcards', async () => {
   expect(within(card).getByText('Flashcards apprises : 1 / 2')).toBeInTheDocument()
   expect(within(card).getByText('Dernière révision : 8 déc. 2026')).toBeInTheDocument()
 })
+
+test('a new flashcard is written in Simple, Avancé adds the hint and the template and stays', async () => {
+  const { user, flashcardRepository } = renderApp({
+    ...base,
+    path: '/chapters/chapter-1?tab=flashcards',
+  })
+  await user.click(await screen.findByRole('button', { name: 'Nouvelle flashcard' }))
+  const dialog = screen.getByRole('dialog', { name: 'Nouvelle flashcard' })
+  expect(within(dialog).getByRole('radio', { name: 'Simple' })).toBeChecked()
+  expect(within(dialog).queryByLabelText('Indice (facultatif)')).not.toBeInTheDocument()
+  expect(within(dialog).queryByRole('tab', { name: 'Aperçu' })).not.toBeInTheDocument()
+
+  await user.click(within(dialog).getByRole('radio', { name: 'Avancé' }))
+  await user.type(within(dialog).getByLabelText('Question'), 'Élévateur de la scapula ?')
+  await user.type(within(dialog).getByLabelText('Réponse'), 'C1-C4')
+  await user.type(within(dialog).getByLabelText('Indice (facultatif)'), 'Muscle du cou')
+  await user.type(within(dialog).getByLabelText('Modèle de réponse (facultatif)'), 'Origine :')
+  await user.click(within(dialog).getByRole('button', { name: 'Ajouter' }))
+  expect(await within(dialog).findByRole('status')).toHaveTextContent('ajoutée')
+  // The mode stays for the next flashcard, its fields empty again
+  expect(within(dialog).getByRole('radio', { name: 'Avancé' })).toBeChecked()
+  expect(within(dialog).getByLabelText('Indice (facultatif)')).toHaveValue('')
+  expect((await flashcardRepository.getFlashcards(TEST_USER_ID))[0]).toMatchObject({
+    hint: 'Muscle du cou',
+    answerTemplate: 'Origine :',
+  })
+
+  // Closed and opened again: back to Simple
+  await user.click(within(dialog).getByRole('button', { name: 'Terminer' }))
+  await user.click(screen.getByRole('button', { name: 'Nouvelle flashcard' }))
+  expect(
+    within(screen.getByRole('dialog', { name: 'Nouvelle flashcard' })).getByRole('radio', {
+      name: 'Simple',
+    }),
+  ).toBeChecked()
+})
+
+test('a flashcard with a hint opens in Avancé, Simple keeps the hint', async () => {
+  const { user, flashcardRepository } = renderApp({
+    ...base,
+    path: '/flashcards/flashcard-1',
+    flashcards: [testFlashcardText({ hint: 'Commence par V' })],
+  })
+  await user.click(await screen.findByRole('button', { name: 'Modifier' }))
+  const dialog = screen.getByRole('dialog', { name: 'Modifier la flashcard' })
+  expect(within(dialog).getByRole('radio', { name: 'Avancé' })).toBeChecked()
+  expect(within(dialog).getByLabelText('Indice (facultatif)')).toHaveValue('Commence par V')
+
+  await user.click(within(dialog).getByRole('radio', { name: 'Simple' }))
+  expect(within(dialog).getByText(/restent enregistrés/)).toBeInTheDocument()
+  await user.clear(within(dialog).getByLabelText('Réponse'))
+  await user.type(within(dialog).getByLabelText('Réponse'), 'Volt')
+  await user.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
+  expect((await flashcardRepository.getFlashcards(TEST_USER_ID))[0]).toMatchObject({
+    answer: 'Volt',
+    hint: 'Commence par V',
+  })
+})

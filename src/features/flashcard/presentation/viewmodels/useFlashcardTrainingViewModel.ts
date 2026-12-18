@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAppContainer } from '../../../../core/di/AppContainer'
 import type { Flashcard, FlashcardResult } from '../../domain/entities/Flashcard'
+import type { FlashcardDraft } from './flashcardDraft'
 import {
   isExactAnswer,
   ReviewFlashcardUseCase,
@@ -100,9 +101,16 @@ export function useFlashcardTrainingViewModel(
     },
     // Fixes the flashcard from its correction; the answer is compared again
     // with the fixed one, which can make it exact
-    editFlashcard: (question: string, answer: string) => {
+    editFlashcard: (draft: FlashcardDraft) => {
       if (!flashcard || !current.checked || current.leaving !== null) return
-      void actions.update.execute(userId, flashcard.id, question, answer)
+      void actions.update.execute(
+        userId,
+        flashcard.id,
+        draft.question,
+        draft.answer,
+        undefined,
+        draft,
+      )
     },
     // The missed cards of the round, for "Refaire les ratées"
     missedIds: [
