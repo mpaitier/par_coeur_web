@@ -3,7 +3,7 @@ import type { CourseRepository } from '../../../course/domain/repositories/Cours
 import type { NewDefinition } from '../../../definition/domain/entities/Definition'
 import type { DefinitionRepository } from '../../../definition/domain/repositories/DefinitionRepository'
 import { UpdateDefinitionUseCase } from '../../../definition/domain/usecases/DefinitionUseCases'
-import type { Flashcard } from '../../../flashcard/domain/entities/Flashcard'
+import { NO_EXTRAS, type Flashcard } from '../../../flashcard/domain/entities/Flashcard'
 import type { FlashcardRepository } from '../../../flashcard/domain/repositories/FlashcardRepository'
 import { UpdateFlashcardUseCase } from '../../../flashcard/domain/usecases/FlashcardUseCases'
 import {
@@ -88,6 +88,7 @@ export class ImportTermsUseCase {
           chapterId,
           question: entry.term,
           answer: entry.content,
+          ...NO_EXTRAS,
           reviews: [],
           isPublic: true,
           isShared,

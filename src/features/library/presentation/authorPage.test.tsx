@@ -64,7 +64,14 @@ const shared: SharedData = {
             { id: 'dop', term: 'Dopage', content: 'Ajout d’**impuretés**.', images: [] },
           ],
           flashcards: [
-            { id: 'fc', question: 'Porteurs du type N ?', answer: 'Électrons', images: [] },
+            {
+              id: 'fc',
+              question: 'Porteurs du type N ?',
+              answer: 'Électrons',
+              images: [],
+              hint: 'Négatif',
+              answerTemplate: '',
+            },
           ],
         },
       ],

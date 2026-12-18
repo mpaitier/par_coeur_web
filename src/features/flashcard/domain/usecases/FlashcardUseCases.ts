@@ -8,7 +8,13 @@ import type {
 } from '../../../learning/domain/entities/ExerciseSeries'
 import { inExerciseOrder } from '../../../learning/domain/usecases/exerciseOrdering'
 import type { RandomSource } from '../../../learning/domain/usecases/random'
-import { statusOf, type Flashcard, type FlashcardResult } from '../entities/Flashcard'
+import {
+  NO_EXTRAS,
+  statusOf,
+  type Flashcard,
+  type FlashcardExtras,
+  type FlashcardResult,
+} from '../entities/Flashcard'
 import type { FlashcardFilter } from '../entities/FlashcardFilter'
 import type { FlashcardSort } from '../entities/FlashcardSort'
 import type { FlashcardRepository } from '../repositories/FlashcardRepository'
@@ -70,7 +76,8 @@ export const isExactAnswer = (expected: string, given: string): boolean =>
 // A new flashcard is public by default: in the library right away when its
 // chapter is. null when the question or the answer is blank. clock gives the
 // creation time, used to sort by the most recently added. images are already
-// stored (see PrepareImagesUseCase) and go with the question.
+// stored (see PrepareImagesUseCase) and go with the question. The optional
+// texts are trimmed; blank ones are saved empty.
 export class AddFlashcardUseCase {
   readonly #repository: FlashcardRepository
   readonly #chapterRepository: ChapterRepository
@@ -96,6 +103,7 @@ export class AddFlashcardUseCase {
     answer: string,
     sourceId = '',
     images: readonly ElementImage[] = [],
+    extras: FlashcardExtras = NO_EXTRAS,
   ): Promise<Flashcard | null> {
     const trimmedQuestion = question.trim()
     const trimmedAnswer = answer.trim()
@@ -112,15 +120,22 @@ export class AddFlashcardUseCase {
       sourceId,
       createdAt: this.#clock(),
       images,
+      ...trimmedExtras(extras),
     }
     await this.#repository.addFlashcard(userId, flashcard)
     return flashcard
   }
 }
 
+const trimmedExtras = (extras: FlashcardExtras): FlashcardExtras => ({
+  hint: extras.hint.trim(),
+  answerTemplate: extras.answerTemplate.trim(),
+})
+
 // Changes the question and the answer; the history is kept. images (already
-// stored) replaces the images, undefined keeps them. false when the question
-// or the answer is blank.
+// stored) replaces the images and extras the optional texts (trimmed, blank
+// ones saved empty); undefined keeps them. false when the question or the
+// answer is blank.
 export class UpdateFlashcardUseCase {
   readonly #repository: FlashcardRepository
 
@@ -134,11 +149,19 @@ export class UpdateFlashcardUseCase {
     question: string,
     answer: string,
     images?: readonly ElementImage[],
+    extras?: FlashcardExtras,
   ): Promise<boolean> {
     const trimmedQuestion = question.trim()
     const trimmedAnswer = answer.trim()
     if (trimmedQuestion === '' || trimmedAnswer === '') return false
-    await this.#repository.updateFlashcard(userId, id, trimmedQuestion, trimmedAnswer, images)
+    await this.#repository.updateFlashcard(
+      userId,
+      id,
+      trimmedQuestion,
+      trimmedAnswer,
+      images,
+      extras && trimmedExtras(extras),
+    )
     return true
   }
 }

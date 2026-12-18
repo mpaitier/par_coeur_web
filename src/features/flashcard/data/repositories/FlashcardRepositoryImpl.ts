@@ -1,7 +1,7 @@
 import type { ElementImage } from '../../../image/domain/entities/ElementImage'
 import { applyVisibility, type VisibilityChange } from '../../../../core/utils/visibility'
 import type { ListStore } from '../../../../core/storage/ListStore'
-import type { Flashcard, FlashcardResult } from '../../domain/entities/Flashcard'
+import type { Flashcard, FlashcardExtras, FlashcardResult } from '../../domain/entities/Flashcard'
 import type { FlashcardRepository } from '../../domain/repositories/FlashcardRepository'
 import type { FlashcardProgress, FlashcardText } from '../models/FlashcardModels'
 
@@ -83,10 +83,13 @@ export class FlashcardRepositoryImpl implements FlashcardRepository {
     question: string,
     answer: string,
     images?: readonly ElementImage[],
+    extras?: FlashcardExtras,
   ): Promise<void> {
     return this.#texts.update(userId, (texts) =>
       texts.map((text) =>
-        text.id === id ? { ...text, question, answer, images: images ?? text.images } : text,
+        text.id === id
+          ? { ...text, ...extras, question, answer, images: images ?? text.images }
+          : text,
       ),
     )
   }

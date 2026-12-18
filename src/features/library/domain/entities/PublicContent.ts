@@ -2,6 +2,7 @@ import type { ArgbColor } from '../../../../core/utils/color'
 import type { ChapterSortOrder, Teacher } from '../../../course/domain/entities/Course'
 import type { ElementImage } from '../../../image/domain/entities/ElementImage'
 import type { LibraryEntry } from './LibraryEntry'
+import type { FlashcardExtras } from '../../../flashcard/domain/entities/Flashcard'
 
 // What another user shared, read to be copied: only the public parts. No
 // progress and no deadlines, they stay with their owner. Each id is the one
@@ -15,7 +16,7 @@ export interface PublicDefinition {
   readonly images: readonly ElementImage[]
 }
 
-export interface PublicFlashcard {
+export interface PublicFlashcard extends FlashcardExtras {
   readonly id: string
   readonly question: string
   readonly answer: string

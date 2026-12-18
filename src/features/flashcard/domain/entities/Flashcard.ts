@@ -19,8 +19,10 @@ export type FlashcardStatus = (typeof FLASHCARD_STATUSES)[number]
 // the user, oldest first. Like a definition, isPublic is the choice made on
 // the flashcard and isShared tells whether it is really in the library.
 // createdAt is the creation time in epoch milliseconds, 0 for the flashcards
-// created before it was recorded. images go with the question.
-export interface Flashcard {
+// created before it was recorded. images go with the question. hint and
+// answerTemplate are the optional texts of the advanced edition, empty when
+// not written (see FlashcardExtras).
+export interface Flashcard extends FlashcardExtras {
   readonly id: string
   readonly chapterId: string
   readonly question: string
@@ -33,6 +35,15 @@ export interface Flashcard {
   readonly createdAt: number
   readonly images: readonly ElementImage[]
 }
+
+// The optional texts of a flashcard: a clue the user can look at while
+// training, and the generic part of the answer they can add to their own
+export interface FlashcardExtras {
+  readonly hint: string
+  readonly answerTemplate: string
+}
+
+export const NO_EXTRAS: FlashcardExtras = { hint: '', answerTemplate: '' }
 
 // Number of results on the history arrow
 export const HISTORY_SIZE = 4

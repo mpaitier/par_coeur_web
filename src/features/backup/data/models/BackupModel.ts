@@ -96,6 +96,8 @@ export function toBackupModel(
       isShared: it.isShared,
       createdAt: it.createdAt,
       images: it.images.map(image),
+      hint: it.hint,
+      answerTemplate: it.answerTemplate,
     })),
     deadlines: backup.deadlines.map((it) => ({
       id: it.id,
@@ -214,6 +216,8 @@ export function fromBackupModel(
     sourceId: '',
     createdAt: int(it.createdAt),
     images: list(it.images).map(image),
+    hint: text(it.hint),
+    answerTemplate: text(it.answerTemplate),
   }))
   // A deadline without a readable date is left out
   const deadlines = list(root.deadlines).flatMap((it): Deadline[] => {

@@ -178,6 +178,35 @@ test('add, update, review and delete a flashcard', async () => {
   expect(await stores.flashcardProgress.getAll(U)).toEqual([])
 })
 
+test('a hint and an answer template are optional, saved trimmed, kept when not given', async () => {
+  const { flashcardRepository, chapterRepository, stores } = createTestRepositories({
+    chapters: [testChapter()],
+  })
+  const add = new AddFlashcardUseCase(flashcardRepository, chapterRepository, () => 'f')
+  const update = new UpdateFlashcardUseCase(flashcardRepository)
+  const added = await add.execute(U, 'chapter-1', 'Élévateur ?', 'C1-C4', '', [], {
+    hint: ' Muscle du cou \n',
+    answerTemplate: '\n- Origine :\n- Trajet :  ',
+  })
+  expect(added).toMatchObject({ hint: 'Muscle du cou', answerTemplate: '- Origine :\n- Trajet :' })
+  expect((await stores.flashcards.getAll(U))[0]?.hint).toBe('Muscle du cou')
+
+  await update.execute(U, 'f', 'Élévateur ?', 'Autre réponse')
+  expect((await flashcardRepository.getFlashcards(U))[0]).toMatchObject({
+    hint: 'Muscle du cou',
+    answerTemplate: '- Origine :\n- Trajet :',
+  })
+
+  await update.execute(U, 'f', 'Élévateur ?', 'Autre réponse', undefined, {
+    hint: ' ',
+    answerTemplate: 'Nouveau modèle',
+  })
+  expect((await flashcardRepository.getFlashcards(U))[0]).toMatchObject({
+    hint: '',
+    answerTemplate: 'Nouveau modèle',
+  })
+})
+
 test('flashcards are picked by last result and chapter', () => {
   const pick = new PickFlashcardsUseCase(() => 0.999999)
   const cards = [

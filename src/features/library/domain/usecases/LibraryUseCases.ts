@@ -258,7 +258,7 @@ export class CopyLibraryUseCases {
   ): Promise<LibraryResultOf<string>> {
     const source = await this.#library.getFlashcard(flashcardId)
     if (!source.ok) return source
-    const { question, answer, id, images } = source.value
+    const { question, answer, id, images, hint, answerTemplate } = source.value
     const copiedImages = await this.#copyImages.execute(userId, images)
     const copy = await this.#addFlashcard.execute(
       userId,
@@ -267,6 +267,7 @@ export class CopyLibraryUseCases {
       answer,
       id,
       copiedImages,
+      { hint, answerTemplate },
     )
     return copy ? success(copy.id) : failure('FAILED')
   }
@@ -285,7 +286,7 @@ export class CopyLibraryUseCases {
     }
     for (const it of source.flashcards) {
       const images = await this.#copyImages.execute(userId, it.images)
-      await this.#addFlashcard.execute(userId, chapterId, it.question, it.answer, it.id, images)
+      await this.#addFlashcard.execute(userId, chapterId, it.question, it.answer, it.id, images, it)
     }
   }
 }

@@ -24,6 +24,9 @@ export interface FlashcardText {
   readonly createdAt: number
   // Shown with the question
   readonly images: readonly ElementImage[]
+  // Clue shown on demand while training, and generic part of the answer; empty when not written
+  readonly hint: string
+  readonly answerTemplate: string
 }
 
 // History of the user on one flashcard (collection "flashcardProgress",
@@ -45,6 +48,8 @@ export const flashcardTextMapping: FirestoreMapping<FlashcardText> = {
     sourceId: textField(data.sourceId),
     createdAt: intField(data.createdAt),
     images: imagesField(data.images),
+    hint: textField(data.hint),
+    answerTemplate: textField(data.answerTemplate),
   }),
   write: (text) => ({
     id: text.id,
@@ -56,6 +61,8 @@ export const flashcardTextMapping: FirestoreMapping<FlashcardText> = {
     sourceId: text.sourceId,
     createdAt: text.createdAt,
     images: writeImages(text.images),
+    hint: text.hint,
+    answerTemplate: text.answerTemplate,
   }),
 }
 

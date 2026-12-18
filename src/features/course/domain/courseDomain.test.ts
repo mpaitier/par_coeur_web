@@ -40,6 +40,8 @@ describe('DeleteCoursesUseCase', () => {
           sourceId: '',
           createdAt: 0,
           images: [],
+          hint: '',
+          answerTemplate: '',
         },
       ],
       flashcardProgress: [{ flashcardId: 'card', reviews: [{ result: 'RIGHT', reviewedAt: 1 }] }],

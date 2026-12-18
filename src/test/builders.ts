@@ -89,6 +89,8 @@ export const testFlashcardText = (overrides: Partial<FlashcardText> = {}): Flash
   sourceId: '',
   createdAt: 0,
   images: [],
+  hint: '',
+  answerTemplate: '',
   ...overrides,
 })
 

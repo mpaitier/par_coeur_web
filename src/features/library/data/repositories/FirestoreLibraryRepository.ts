@@ -188,6 +188,13 @@ export class FirestoreLibraryRepository implements LibraryRepository {
   #flashcardFrom(id: string, data: DocumentData): PublicFlashcard {
     const text = flashcardTextMapping.read(id, data)
     if (!text) throw new NotShared()
-    return { id, question: text.question, answer: text.answer, images: text.images }
+    return {
+      id,
+      question: text.question,
+      answer: text.answer,
+      images: text.images,
+      hint: text.hint,
+      answerTemplate: text.answerTemplate,
+    }
   }
 }
