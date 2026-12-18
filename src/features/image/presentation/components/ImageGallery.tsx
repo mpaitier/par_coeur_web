@@ -11,8 +11,8 @@ interface ImageGalleryProps {
 }
 
 // The images of a definition or of a flashcard question, in a row that
-// scrolls sideways. A click opens the image in full screen. Same as
-// ImageGallery.kt.
+// scrolls sideways. Each one is shown whole in its box, never cropped. A
+// click opens the image in full screen. Same as ImageGallery.kt.
 export function ImageGallery({ images, small = false }: ImageGalleryProps) {
   const [opened, setOpened] = useState<number | null>(null)
   if (images.length === 0) return null

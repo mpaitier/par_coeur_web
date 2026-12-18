@@ -149,6 +149,12 @@
   outline-offset: 2px;
 }
 
+/* The images of a gallery are shown whole in their box, never cropped */
+.galleryThumb,
+.galleryThumbSmall {
+  object-fit: contain;
+}
+
 .galleryThumb {
   width: 160px;
   height: 120px;
