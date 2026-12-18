@@ -36,7 +36,7 @@ export function flashcardsOfChapter(
   return flashcards.filter((it) => it.chapterId === chapterId).sort(byQuestion)
 }
 
-const RESULT_RANK = { WRONG: 0, ALMOST: 1, RIGHT: 2 } as const
+const RESULT_RANK = { WRONG: 0, ALMOST: 1, HINT: 2, RIGHT: 3 } as const
 
 // Orders the flashcards of a chapter, like SortFlashcardsUseCase.kt. Ties are
 // broken by question, A to Z, so the result is stable (flashcards created

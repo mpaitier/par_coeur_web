@@ -11,7 +11,13 @@ import {
   reviewStatsByCourse,
 } from '../../learning/domain/usecases/reviewStats'
 import { flashcardProgressMapping } from '../data/models/FlashcardModels'
-import { FLASHCARD_STATUSES, recentResults, statusOf, type Flashcard } from './entities/Flashcard'
+import {
+  FLASHCARD_STATUSES,
+  recentResults,
+  statusOf,
+  type Flashcard,
+  type FlashcardResult,
+} from './entities/Flashcard'
 import { selectFlashcardSort, type FlashcardSortOrder } from './entities/FlashcardSort'
 import {
   AddFlashcardUseCase,
@@ -53,7 +59,7 @@ test('flashcards of a chapter are sorted by question', () => {
 const questions = (cards: Flashcard[], order: FlashcardSortOrder, ascending: boolean) =>
   sortFlashcards(cards, { order, ascending }).map((it) => it.question)
 
-const reviewed = (question: string, ...results: ('WRONG' | 'ALMOST' | 'RIGHT')[]) =>
+const reviewed = (question: string, ...results: FlashcardResult[]) =>
   card({ id: question, question, reviews: results.map((result, i) => ({ result, reviewedAt: i })) })
 
 test('flashcards sorted by question, accents the French way', () => {
@@ -73,6 +79,15 @@ test('flashcards sorted by question, Markdown signs ignored', () => {
     card({ question: '_ADN_' }),
   ]
   expect(questions(cards, 'QUESTION', true)).toEqual(['_ADN_', '**Mitose**', 'Noyau'])
+})
+
+test('by last result, right with the hint comes between almost and right', () => {
+  const cards = [
+    reviewed('Vraie', 'RIGHT'),
+    reviewed('Indice', 'HINT'),
+    reviewed('Presque', 'ALMOST'),
+  ]
+  expect(questions(cards, 'LAST_RESULT', true)).toEqual(['Presque', 'Indice', 'Vraie'])
 })
 
 test('flashcards sorted by creation, those without a date last and by question', () => {

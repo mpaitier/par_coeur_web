@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { flashcardTrainingPath, Routes, type ExerciseState } from '../../../../navigation/routes'
 import { Button } from '../../../../shared/components/Button'
+import { IconButton } from '../../../../shared/components/IconButton'
 import { MarkdownText } from '../../../../shared/components/markdown/MarkdownText'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
@@ -18,6 +19,7 @@ import styles from './FlashcardScreens.module.css'
 const JUDGE_LABELS: Record<FlashcardResult, string> = {
   WRONG: 'Non',
   ALMOST: 'Un peu',
+  HINT: 'Oui, avec l’indice',
   RIGHT: 'Oui',
 }
 // The card leaves to the left when wrong, down when almost, right when right,
@@ -25,6 +27,7 @@ const JUDGE_LABELS: Record<FlashcardResult, string> = {
 const LEAVE: Record<FlashcardResult, SwipeDirection> = {
   WRONG: 'left',
   ALMOST: 'down',
+  HINT: 'right',
   RIGHT: 'right',
 }
 const RESULT_OF: Record<SwipeDirection, FlashcardResult> = {
@@ -35,8 +38,10 @@ const RESULT_OF: Record<SwipeDirection, FlashcardResult> = {
 
 // A round of flashcards, like FlashcardTrainingScreen.kt: write the answer,
 // turn the card over, judge it with a button or by swiping the card. An exact
-// answer only gets "Oui", an empty one only "Non". At the end, the recap and
-// "Refaire les ratées".
+// answer only gets "Oui", an empty one only "Non". Before turning the card,
+// the (i) button shows the hint (a right answer is then blue, "avec
+// l'indice") and a switch adds the answer template at the end of the answer,
+// for good. At the end, the recap and "Refaire les ratées".
 export function FlashcardTrainingScreen() {
   const user = useCurrentUser()
   const [params] = useSearchParams()
@@ -64,12 +69,14 @@ export function FlashcardTrainingScreen() {
 
   if (vm.showRecap) {
     const right = vm.outcomes.filter((it) => it.result === 'RIGHT').length
+    const withHint = vm.outcomes.filter((it) => it.result === 'HINT').length
     return (
       <>
         <TopBar title="Récapitulatif" backTo={from} />
         <main className={styles.content}>
           <p className={styles.score}>
             Vrai : {right} sur {vm.outcomes.length}
+            {withHint > 0 && ` · avec l’indice : ${withHint}`}
           </p>
           <ul className={styles.recapList}>
             {vm.outcomes.map((outcome, position) => (
@@ -113,11 +120,16 @@ export function FlashcardTrainingScreen() {
     )
   }
 
-  const choices: FlashcardResult[] = vm.exact
-    ? ['RIGHT']
-    : vm.answer.trim() === ''
-      ? ['WRONG']
-      : ['WRONG', 'ALMOST', 'RIGHT']
+  // Right is worth HINT once the hint was shown
+  const shown = (result: FlashcardResult): FlashcardResult =>
+    result === 'RIGHT' ? vm.rightResult : result
+  const choices: FlashcardResult[] = (
+    vm.exact
+      ? (['RIGHT'] as const)
+      : vm.answer.trim() === ''
+        ? (['WRONG'] as const)
+        : (['WRONG', 'ALMOST', 'RIGHT'] as const)
+  ).map(shown)
   return (
     <>
       <TopBar
@@ -142,7 +154,13 @@ export function FlashcardTrainingScreen() {
           key={`${index}-${flashcard.id}`}
           flipped={vm.checked}
           leaving={vm.leaving ? LEAVE[vm.leaving] : null}
-          glow={vm.checked ? (vm.exact ? RESULT_COLORS.RIGHT : RESULT_COLORS.WRONG) : undefined}
+          glow={
+            vm.checked
+              ? vm.exact
+                ? RESULT_COLORS[vm.rightResult]
+                : RESULT_COLORS.WRONG
+              : undefined
+          }
           swipeColors={
             vm.checked
               ? Object.fromEntries(choices.map((result) => [LEAVE[result], RESULT_COLORS[result]]))
@@ -151,8 +169,24 @@ export function FlashcardTrainingScreen() {
           onSwipe={vm.checked ? (direction) => vm.judge(RESULT_OF[direction]) : undefined}
           front={
             <>
-              <span className={styles.side}>Question</span>
+              <div className={styles.sideRow}>
+                <span className={styles.side}>Question</span>
+                {vm.canShowHint && !vm.hintShown && (
+                  <IconButton
+                    icon="info"
+                    label="Afficher l’indice"
+                    className={styles.hintButton}
+                    onClick={vm.showHint}
+                  />
+                )}
+              </div>
               <MarkdownText markdown={flashcard.question} className={styles.cardMarkdown} />
+              {vm.hintShown && (
+                <aside className={styles.hintBox} aria-label="Indice">
+                  <span className={styles.hintTitle}>Indice</span>
+                  <MarkdownText markdown={flashcard.hint} />
+                </aside>
+              )}
               <ImageGallery images={flashcard.images} small />
               <textarea
                 className={styles.answerField}
@@ -162,6 +196,20 @@ export function FlashcardTrainingScreen() {
                 disabled={vm.checked}
                 onChange={(event) => vm.setAnswer(event.target.value)}
               />
+              {flashcard.answerTemplate !== '' && (
+                <label className={styles.templateSwitch}>
+                  <span>Ajouter le modèle de réponse</span>
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    checked={vm.templateAdded}
+                    disabled={!vm.canAddTemplate}
+                    onChange={(event) => {
+                      if (event.target.checked) vm.addTemplate()
+                    }}
+                  />
+                </label>
+              )}
             </>
           }
           back={

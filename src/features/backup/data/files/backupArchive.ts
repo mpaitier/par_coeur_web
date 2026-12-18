@@ -176,6 +176,7 @@ function flashcardsMarkdown(
 
 const RESULT_LABELS: Record<FlashcardResult, string> = {
   RIGHT: 'su',
+  HINT: 'su avec l’indice',
   ALMOST: 'presque',
   WRONG: 'à revoir',
 }

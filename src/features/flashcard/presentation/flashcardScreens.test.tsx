@@ -427,3 +427,48 @@ test('a flashcard with a hint opens in Avancé, Simple keeps the hint', async ()
     hint: 'Commence par V',
   })
 })
+
+test('the hint shows on demand, a right answer found with it is recorded blue', async () => {
+  const { user, stores } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=flashcard-1&i=0',
+    flashcards: [testFlashcardText({ hint: 'Commence par **V**' })],
+  })
+  expect(screen.queryByRole('complementary', { name: 'Indice' })).not.toBeInTheDocument()
+  await user.click(await screen.findByRole('button', { name: 'Afficher l’indice' }))
+  expect(screen.getByRole('complementary', { name: 'Indice' })).toHaveTextContent('Commence par V')
+  expect(screen.queryByRole('button', { name: 'Afficher l’indice' })).not.toBeInTheDocument()
+
+  await user.type(screen.getByLabelText('Ma réponse'), 'Le volt')
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  const verdict = screen.getByRole('region', { name: 'Ton verdict' })
+  await user.click(within(verdict).getByRole('button', { name: 'Oui, avec l’indice' }))
+  expect(await screen.findByText(/avec l’indice : 1/)).toBeInTheDocument()
+  expect((await reviewsOf(stores)).map((it) => it.result)).toEqual(['HINT'])
+})
+
+test('no hint button on a card without a hint', async () => {
+  renderApp({
+    ...base,
+    path: '/flashcard-training?ids=flashcard-1&i=0',
+    flashcards: [testFlashcardText()],
+  })
+  expect(await screen.findByLabelText('Ma réponse')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Afficher l’indice' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('switch')).not.toBeInTheDocument()
+})
+
+test('the answer template goes after what is written, and cannot be taken back', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=flashcard-1&i=0',
+    flashcards: [testFlashcardText({ answerTemplate: '- Origine :\n- Trajet :' })],
+  })
+  const field = await screen.findByLabelText('Ma réponse')
+  await user.type(field, 'Muscle du cou{Enter}')
+  const toggle = screen.getByRole('switch', { name: 'Ajouter le modèle de réponse' })
+  await user.click(toggle)
+  expect(field).toHaveValue('Muscle du cou\n- Origine :\n- Trajet :')
+  expect(toggle).toBeChecked()
+  expect(toggle).toBeDisabled()
+})

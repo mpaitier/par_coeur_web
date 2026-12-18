@@ -48,6 +48,56 @@
   border-radius: 20px;
 }
 
+.sideRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  margin: -8px 0;
+}
+
+/* Blue of the answers found with the hint (RESULT_COLORS.HINT) */
+.hintButton {
+  color: #2196f3;
+}
+
+.hintBox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid #2196f3;
+  border-radius: var(--radius-medium);
+  background: rgb(33 150 243 / 0.1);
+}
+
+.hintTitle {
+  color: #2196f3;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.templateSwitch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--on-surface);
+  cursor: pointer;
+}
+
+.templateSwitch input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--rose);
+  cursor: pointer;
+}
+
+.templateSwitch input:disabled {
+  cursor: default;
+}
+
 .side {
   color: var(--rose);
   font-size: 0.75rem;

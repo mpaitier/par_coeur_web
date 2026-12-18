@@ -1,7 +1,8 @@
 import type { ElementImage } from '../../../image/domain/entities/ElementImage'
 
-// How the user judged their answer to a flashcard, same values as Flashcard.kt
-export const FLASHCARD_RESULTS = ['WRONG', 'ALMOST', 'RIGHT'] as const
+// How the user judged their answer to a flashcard, same values as Flashcard.kt.
+// HINT is a right answer found after looking at the hint.
+export const FLASHCARD_RESULTS = ['WRONG', 'ALMOST', 'HINT', 'RIGHT'] as const
 export type FlashcardResult = (typeof FLASHCARD_RESULTS)[number]
 
 // One revision of a flashcard: the result and its time (epoch milliseconds)
@@ -12,7 +13,7 @@ export interface FlashcardReview {
 
 // Last result of a flashcard, or NEW when it was never reviewed. The exercise
 // keeps the flashcards by this status.
-export const FLASHCARD_STATUSES = ['NEW', 'WRONG', 'ALMOST', 'RIGHT'] as const
+export const FLASHCARD_STATUSES = ['NEW', 'WRONG', 'ALMOST', 'HINT', 'RIGHT'] as const
 export type FlashcardStatus = (typeof FLASHCARD_STATUSES)[number]
 
 // A question on one side, its answer on the other. reviews is the history of
