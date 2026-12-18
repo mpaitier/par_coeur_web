@@ -111,6 +111,16 @@ Ces deux fonctions n'existent que sur le site pour l'instant. Quand un cours a d
 
 Dans un cours dont au moins un chapitre a un prof, les chapitres sont regroupés en accordéons : un groupe par prof dans l'ordre des profs du cours, puis « Sans prof ». Un chapitre qui a deux profs apparaît dans les deux groupes. Les groupes sont ouverts au départ, et ceux qu'on replie restent repliés dans ce navigateur (localStorage `folded_teacher_groups`, par cours).
 
+### Flashcards : indice, modèle de réponse et fiche
+
+Repris de l'app Android (décembre 2026). La question d'une flashcard est en Markdown, comme la réponse ; les tris et la librairie l'utilisent sans ses symboles.
+
+Les fenêtres de création et de modification ont deux modes. « Simple » n'a que la question et la réponse, sans barre Markdown. « Avancé » ajoute la barre Markdown et deux champs facultatifs, enregistrés dans `hint` et `answerTemplate` : l'indice, et le modèle de réponse (les intitulés à ne pas réécrire). La fenêtre de création s'ouvre en Simple et garde le mode choisi pour les flashcards suivantes jusqu'à sa fermeture. Celle de modification s'ouvre en Avancé quand la flashcard a un indice, un modèle ou du Markdown. Les deux fenêtres s'élargissent en tirant leur coin bas droit.
+
+Pendant l'entraînement, le bouton (i) affiche l'indice. Une bonne réponse trouvée après l'avoir ouvert est enregistrée à part, `HINT`, en bleu (« Vrai avec l'indice ») : historique, tri par dernier résultat, filtre de la fenêtre Exercice et récapitulatif. L'interrupteur « Ajouter le modèle de réponse » ajoute le modèle à la fin de la réponse, sans effacer ce qui est écrit, et ne se désactive plus pour la carte.
+
+Sur la fiche d'une flashcard, on la retourne aussi en la glissant sur le côté. Après 12 secondes sans clic ni touche côté question, « Glisser la carte pour la retourner » s'affiche au-dessus et la carte esquisse le geste, toutes les 4,5 secondes. Deux flèches ouvrent la flashcard précédente ou suivante du chapitre, dans l'ordre du tri choisi. Les vignettes des images montrent l'image entière. Sur un écran de 1100 px ou plus, les images de la flashcard s'affichent en grand à droite de la carte, sur la fiche comme pendant l'entraînement. La visionneuse s'ouvre sur la page floutée ; son cadre se redimensionne par son coin, les boutons, la molette ou deux doigts zooment, et un clic à côté de l'image la ferme.
+
 ### Publication sur le Play Store
 
 La page <https://par-coeur-83.web.app/confidentialite> affiche la politique de confidentialité sans compte. Son texte, `src/features/moderation/presentation/components/privacyPolicy.md`, est une copie de `docs/confidentialite.md` du dépôt Android : à recopier à chaque modification, comme les conditions d'utilisation.
