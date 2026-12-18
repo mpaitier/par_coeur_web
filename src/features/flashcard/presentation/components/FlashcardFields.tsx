@@ -3,6 +3,10 @@ import { TextArea } from '../../../../shared/components/TextArea'
 import type { FlashcardDraft } from '../viewmodels/flashcardDraft'
 import styles from './FlashcardFields.module.css'
 
+// Smallest height of the fields, in lines
+const QUESTION_ROWS = 4
+const EXTRA_ROWS = 3
+
 interface FlashcardFieldsProps {
   readonly draft: FlashcardDraft
   readonly onChange: (draft: FlashcardDraft) => void
@@ -14,6 +18,9 @@ interface FlashcardFieldsProps {
 // the editor of FlashcardEditorScreen.kt. "Simple" gives plain fields,
 // "Avancé" the Markdown toolbar and two optional fields: the hint and the
 // answer template. The hint and the template are kept, even hidden in Simple.
+// Two columns: question and answer on the first row, hint and template on the
+// second; one column when the window is too narrow. Each field grows with
+// its text and always keeps two empty lines under it.
 export function FlashcardFields({
   draft,
   onChange,
@@ -24,7 +31,7 @@ export function FlashcardFields({
   const keepsHiddenTexts =
     !advanced && (draft.hint.trim() !== '' || draft.answerTemplate.trim() !== '')
   return (
-    <>
+    <div className={styles.fields}>
       <div className={styles.modes} role="radiogroup" aria-label="Mode d’édition">
         {[false, true].map((isAdvanced) => (
           <button
@@ -44,60 +51,68 @@ export function FlashcardFields({
           L’indice et le modèle de réponse restent enregistrés, ils s’affichent en mode Avancé.
         </p>
       )}
-      {advanced ? (
-        <>
-          <MarkdownTextArea
-            label="Question"
-            rows={3}
-            value={draft.question}
-            onChange={(question) => set({ question })}
-          />
-          <MarkdownTextArea
-            label="Réponse"
-            rows={4}
-            value={draft.answer}
-            onChange={(answer) => set({ answer })}
-          />
-          <div className={styles.helped}>
+      <div className={styles.grid}>
+        {advanced ? (
+          <>
             <MarkdownTextArea
-              label="Indice (facultatif)"
-              rows={2}
-              value={draft.hint}
-              onChange={(hint) => set({ hint })}
+              label="Question"
+              rows={QUESTION_ROWS}
+              autoGrow
+              value={draft.question}
+              onChange={(question) => set({ question })}
             />
-            <p className={styles.help}>
-              Une antisèche que tu peux afficher pendant l’entraînement avec le bouton (i).
-            </p>
-          </div>
-          <div className={styles.helped}>
             <MarkdownTextArea
-              label="Modèle de réponse (facultatif)"
-              rows={4}
-              value={draft.answerTemplate}
-              onChange={(answerTemplate) => set({ answerTemplate })}
+              label="Réponse"
+              rows={QUESTION_ROWS}
+              autoGrow
+              value={draft.answer}
+              onChange={(answer) => set({ answer })}
             />
-            <p className={styles.help}>
-              Les intitulés à ne pas réécrire à chaque fois. Pendant l’entraînement, un bouton les
-              ajoute à la fin de ta réponse.
-            </p>
-          </div>
-        </>
-      ) : (
-        <>
-          <TextArea
-            label="Question"
-            rows={3}
-            value={draft.question}
-            onChange={(question) => set({ question })}
-          />
-          <TextArea
-            label="Réponse"
-            rows={4}
-            value={draft.answer}
-            onChange={(answer) => set({ answer })}
-          />
-        </>
-      )}
-    </>
+            <div className={styles.helped}>
+              <MarkdownTextArea
+                label="Indice (facultatif)"
+                rows={EXTRA_ROWS}
+                autoGrow
+                value={draft.hint}
+                onChange={(hint) => set({ hint })}
+              />
+              <p className={styles.help}>
+                Une antisèche que tu peux afficher pendant l’entraînement avec le bouton (i).
+              </p>
+            </div>
+            <div className={styles.helped}>
+              <MarkdownTextArea
+                label="Modèle de réponse (facultatif)"
+                rows={EXTRA_ROWS}
+                autoGrow
+                value={draft.answerTemplate}
+                onChange={(answerTemplate) => set({ answerTemplate })}
+              />
+              <p className={styles.help}>
+                Les intitulés à ne pas réécrire à chaque fois. Pendant l’entraînement, un bouton les
+                ajoute à la fin de ta réponse.
+              </p>
+            </div>
+          </>
+        ) : (
+          <>
+            <TextArea
+              label="Question"
+              rows={QUESTION_ROWS}
+              autoGrow
+              value={draft.question}
+              onChange={(question) => set({ question })}
+            />
+            <TextArea
+              label="Réponse"
+              rows={QUESTION_ROWS}
+              autoGrow
+              value={draft.answer}
+              onChange={(answer) => set({ answer })}
+            />
+          </>
+        )}
+      </div>
+    </div>
   )
 }

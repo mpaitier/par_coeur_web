@@ -1,3 +1,25 @@
+/* Measured by the grid below: two columns only when they have room */
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  container-type: inline-size;
+}
+
+/* Question | Réponse, then Indice | Modèle de réponse */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+@container (max-width: 520px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Simple or Avancé, two halves of one pill */
 .modes {
   display: grid;

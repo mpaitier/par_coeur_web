@@ -11,7 +11,7 @@ import { imageErrorMessage } from '../../../image/presentation/components/imageL
 import type { SaveOutcome } from '../../../image/presentation/viewmodels/useImageEditing'
 import styles from '../../../definition/presentation/components/NewDefinitionDialog.module.css'
 import { usesAdvancedEdition } from '../../domain/usecases/FlashcardUseCases'
-import type { FlashcardDraft } from '../viewmodels/flashcardDraft'
+import { FLASHCARD_DIALOG_WIDTH, type FlashcardDraft } from '../viewmodels/flashcardDraft'
 import { FlashcardFields } from './FlashcardFields'
 
 interface EditFlashcardDialogProps {
@@ -62,6 +62,7 @@ export function EditFlashcardDialog({
       title="Modifier la flashcard"
       onDismiss={onDismiss}
       resizable
+      initialWidth={FLASHCARD_DIALOG_WIDTH}
       actions={
         <>
           <Button variant="text" disabled={saving} onClick={onDismiss}>

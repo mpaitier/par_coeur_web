@@ -6,7 +6,11 @@ import { ImageEditor } from '../../../image/presentation/components/ImageEditor'
 import { imageErrorMessage } from '../../../image/presentation/components/imageLabels'
 import type { SaveOutcome } from '../../../image/presentation/viewmodels/useImageEditing'
 import styles from '../../../definition/presentation/components/NewDefinitionDialog.module.css'
-import { EMPTY_DRAFT, type FlashcardDraft } from '../viewmodels/flashcardDraft'
+import {
+  EMPTY_DRAFT,
+  FLASHCARD_DIALOG_WIDTH,
+  type FlashcardDraft,
+} from '../viewmodels/flashcardDraft'
 import { FlashcardFields } from './FlashcardFields'
 
 interface NewFlashcardDialogProps {
@@ -53,6 +57,7 @@ export function NewFlashcardDialog({
       title="Nouvelle flashcard"
       onDismiss={onDismiss}
       resizable
+      initialWidth={FLASHCARD_DIALOG_WIDTH}
       actions={
         <>
           <Button variant="text" onClick={onDismiss}>

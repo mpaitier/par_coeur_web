@@ -30,11 +30,11 @@
 }
 
 .resizable {
-  width: 440px;
   min-width: min(320px, calc(100vw - 48px));
   max-width: calc(100vw - 48px);
+  min-height: min(320px, calc(100dvh - 48px));
   overflow: hidden;
-  resize: horizontal;
+  resize: both;
 }
 
 .header {

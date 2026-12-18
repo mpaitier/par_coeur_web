@@ -10,8 +10,10 @@ interface DialogProps {
   readonly actions: ReactNode
   // A small button next to the title, never focused when the dialog opens
   readonly titleAction?: ReactNode
-  // The window can be made wider by dragging its edge (long texts to write)
+  // The window can be made wider or taller by dragging its corner (long texts to write)
   readonly resizable?: boolean
+  // Width of a resizable window when it opens, in pixels, within the screen
+  readonly initialWidth?: number
 }
 
 // The focus goes to the first field or button, except those marked
@@ -27,6 +29,7 @@ export function Dialog({
   actions,
   titleAction,
   resizable = false,
+  initialWidth = 440,
 }: DialogProps) {
   const titleId = useId()
   const panel = useRef<HTMLDivElement>(null)
@@ -49,6 +52,8 @@ export function Dialog({
       <div
         ref={panel}
         className={resizable ? `${styles.panel} ${styles.resizable}` : styles.panel}
+        // Only when it opens: the browser then writes the size chosen by hand
+        style={resizable ? { width: `${initialWidth}px` } : undefined}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
