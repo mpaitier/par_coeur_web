@@ -20,6 +20,7 @@ import { TopBar } from '../../../../shared/components/TopBar'
 import { VisibilityLabel } from '../../../../shared/components/VisibilityLabel'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { lastPracticeLabel } from '../../../learning/presentation/components/levelLabels'
+import { ImageAside } from '../../../image/presentation/components/ImageAside'
 import { ImageGallery } from '../../../image/presentation/components/ImageGallery'
 import { lastReviewedAt, recentResults } from '../../domain/entities/Flashcard'
 import { plainQuestion, type FlashcardNeighbors } from '../../domain/usecases/FlashcardUseCases'
@@ -98,89 +99,94 @@ function FlashcardDetail({ flashcardId }: { readonly flashcardId: string }) {
           </>
         }
       />
-      <main
-        className={styles.content}
-        onPointerDown={() => setTouches((value) => value + 1)}
-        onKeyDown={() => setTouches((value) => value + 1)}
-      >
-        <p className={styles.tip} aria-live="polite">
-          {flipped
-            ? 'Cliquer sur la carte pour la masquer'
-            : idle
-              ? 'Glisser la carte pour la retourner'
-              : ''}
-        </p>
-        <div className={styles.cardWrap}>
-          <button
-            type="button"
-            className={`${styles.cardButton} ${styles.swipeToFlip}`}
-            aria-label={
-              flipped
-                ? 'Cliquer sur la carte pour la masquer'
-                : 'Cliquer sur la carte pour afficher la réponse'
-            }
-            onClick={() => {
-              if (swipe.acceptClick()) flip()
-            }}
-            {...swipe.handlers}
-          >
-            <BigFlashcard
-              flipped={flipped}
-              peek={swipe.peek}
-              hinting={idle}
-              front={
-                <>
-                  <span className={styles.side}>Question</span>
-                  <MarkdownText
-                    markdown={flashcard.question}
-                    className={styles.cardMarkdown}
-                    links={false}
-                  />
-                </>
-              }
-              back={
-                <>
-                  <span className={styles.side}>Réponse</span>
-                  {/* Inside the card button: the links only show their text */}
-                  <MarkdownText
-                    markdown={flashcard.answer}
-                    className={styles.cardMarkdown}
-                    links={false}
-                  />
-                </>
-              }
-            />
-          </button>
-          <IconButton
-            icon="flip"
-            label={flipped ? 'Revenir à la question' : 'Retourner la carte'}
-            className={styles.cardFlip}
-            onClick={flip}
-          />
-        </div>
-        {/* The images of the question, under the card: the card itself is a button */}
-        <ImageGallery images={flashcard.images} />
-        <section className={styles.detailHistory} aria-label="Historique">
-          <FlashcardHistory results={recentResults(flashcard)} stretch />
-          <span className={styles.meta}>{lastPracticeLabel(lastReviewedAt(flashcard))}</span>
-        </section>
-        {state.neighbors && state.neighbors.total > 1 && (
-          <NeighborArrows
-            neighbors={state.neighbors}
-            onShow={(id) => void navigate(flashcardPath(id), { replace: true })}
-          />
-        )}
-        <Button
-          className={styles.practiceButton}
-          onClick={() => {
-            const exerciseState: ExerciseState = { from: location.pathname }
-            void navigate(flashcardTrainingPath([flashcard.id]), { state: exerciseState })
-          }}
+      <div className={styles.page}>
+        <main
+          className={styles.content}
+          onPointerDown={() => setTouches((value) => value + 1)}
+          onKeyDown={() => setTouches((value) => value + 1)}
         >
-          S’exercer
-        </Button>
-        <VisibilityLabel isShared={flashcard.isShared} isPublic={flashcard.isPublic} />
-      </main>
+          <p className={styles.tip} aria-live="polite">
+            {flipped
+              ? 'Cliquer sur la carte pour la masquer'
+              : idle
+                ? 'Glisser la carte pour la retourner'
+                : ''}
+          </p>
+          <div className={styles.cardWrap}>
+            <button
+              type="button"
+              className={`${styles.cardButton} ${styles.swipeToFlip}`}
+              aria-label={
+                flipped
+                  ? 'Cliquer sur la carte pour la masquer'
+                  : 'Cliquer sur la carte pour afficher la réponse'
+              }
+              onClick={() => {
+                if (swipe.acceptClick()) flip()
+              }}
+              {...swipe.handlers}
+            >
+              <BigFlashcard
+                flipped={flipped}
+                peek={swipe.peek}
+                hinting={idle}
+                front={
+                  <>
+                    <span className={styles.side}>Question</span>
+                    <MarkdownText
+                      markdown={flashcard.question}
+                      className={styles.cardMarkdown}
+                      links={false}
+                    />
+                  </>
+                }
+                back={
+                  <>
+                    <span className={styles.side}>Réponse</span>
+                    {/* Inside the card button: the links only show their text */}
+                    <MarkdownText
+                      markdown={flashcard.answer}
+                      className={styles.cardMarkdown}
+                      links={false}
+                    />
+                  </>
+                }
+              />
+            </button>
+            <IconButton
+              icon="flip"
+              label={flipped ? 'Revenir à la question' : 'Retourner la carte'}
+              className={styles.cardFlip}
+              onClick={flip}
+            />
+          </div>
+          {/* The images of the question, under the card: the card itself is a button */}
+          <div className={styles.narrowOnly}>
+            <ImageGallery images={flashcard.images} />
+          </div>
+          <section className={styles.detailHistory} aria-label="Historique">
+            <FlashcardHistory results={recentResults(flashcard)} stretch />
+            <span className={styles.meta}>{lastPracticeLabel(lastReviewedAt(flashcard))}</span>
+          </section>
+          {state.neighbors && state.neighbors.total > 1 && (
+            <NeighborArrows
+              neighbors={state.neighbors}
+              onShow={(id) => void navigate(flashcardPath(id), { replace: true })}
+            />
+          )}
+          <Button
+            className={styles.practiceButton}
+            onClick={() => {
+              const exerciseState: ExerciseState = { from: location.pathname }
+              void navigate(flashcardTrainingPath([flashcard.id]), { state: exerciseState })
+            }}
+          >
+            S’exercer
+          </Button>
+          <VisibilityLabel isShared={flashcard.isShared} isPublic={flashcard.isPublic} />
+        </main>
+        <ImageAside images={flashcard.images} />
+      </div>
       {editing && (
         <EditFlashcardDialog
           flashcard={flashcard}

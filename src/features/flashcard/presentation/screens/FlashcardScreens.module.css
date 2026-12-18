@@ -8,6 +8,27 @@
   overflow-x: hidden;
 }
 
+/* The page of a flashcard and its training: the card in the middle, and on
+   wide screens its images large on the right (ImageAside) instead of under
+   the question */
+.page {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 32px;
+}
+
+.page > .content {
+  flex: 1 1 640px;
+  margin: 0;
+}
+
+@media (min-width: 1100px) {
+  .narrowOnly {
+    display: none;
+  }
+}
+
 .cardWrap {
   position: relative;
 }

@@ -11,6 +11,7 @@ import type { FlashcardResult } from '../../domain/entities/Flashcard'
 import { BigFlashcard, type SwipeDirection } from '../components/BigFlashcard'
 import { EditFlashcardDialog } from '../components/EditFlashcardDialog'
 import { RESULT_COLORS, RESULT_LABELS } from '../components/resultLabels'
+import { ImageAside } from '../../../image/presentation/components/ImageAside'
 import { ImageGallery } from '../../../image/presentation/components/ImageGallery'
 import { ResultBadge } from '../components/ResultMark'
 import { useFlashcardTrainingViewModel } from '../viewmodels/useFlashcardTrainingViewModel'
@@ -144,116 +145,123 @@ export function FlashcardTrainingScreen() {
           )
         }
       />
-      <main className={styles.content}>
-        {vm.total > 1 && (
-          <p className={styles.position}>
-            Carte {vm.position} sur {vm.total}
-          </p>
-        )}
-        <BigFlashcard
-          key={`${index}-${flashcard.id}`}
-          flipped={vm.checked}
-          leaving={vm.leaving ? LEAVE[vm.leaving] : null}
-          glow={
-            vm.checked
-              ? vm.exact
-                ? RESULT_COLORS[vm.rightResult]
-                : RESULT_COLORS.WRONG
-              : undefined
-          }
-          swipeColors={
-            vm.checked
-              ? Object.fromEntries(choices.map((result) => [LEAVE[result], RESULT_COLORS[result]]))
-              : undefined
-          }
-          onSwipe={vm.checked ? (direction) => vm.judge(RESULT_OF[direction]) : undefined}
-          front={
-            <>
-              <div className={styles.sideRow}>
-                <span className={styles.side}>Question</span>
-                {vm.canShowHint && !vm.hintShown && (
-                  <IconButton
-                    icon="info"
-                    label="Afficher l’indice"
-                    className={styles.hintButton}
-                    onClick={vm.showHint}
-                  />
-                )}
-              </div>
-              <MarkdownText markdown={flashcard.question} className={styles.cardMarkdown} />
-              {vm.hintShown && (
-                <aside className={styles.hintBox} aria-label="Indice">
-                  <span className={styles.hintTitle}>Indice</span>
-                  <MarkdownText markdown={flashcard.hint} />
-                </aside>
-              )}
-              <ImageGallery images={flashcard.images} small />
-              <textarea
-                className={styles.answerField}
-                aria-label="Ma réponse"
-                placeholder="Écrire ici"
-                value={vm.answer}
-                disabled={vm.checked}
-                onChange={(event) => vm.setAnswer(event.target.value)}
-              />
-              {flashcard.answerTemplate !== '' && (
-                <label className={styles.templateSwitch}>
-                  <span>Ajouter le modèle de réponse</span>
-                  <input
-                    type="checkbox"
-                    role="switch"
-                    checked={vm.templateAdded}
-                    disabled={!vm.canAddTemplate}
-                    onChange={(event) => {
-                      if (event.target.checked) vm.addTemplate()
-                    }}
-                  />
-                </label>
-              )}
-            </>
-          }
-          back={
-            <>
-              <span className={styles.side}>Réponse</span>
-              <MarkdownText markdown={flashcard.answer} className={styles.cardMarkdown} />
-              <p className={styles.mine}>
-                Ma réponse : {vm.answer.trim() === '' ? '—' : vm.answer}
-              </p>
-            </>
-          }
-        />
-        {!vm.checked ? (
-          <Button fullWidth onClick={vm.validate}>
-            Retourner la carte
-          </Button>
-        ) : (
-          <section className={styles.judge} aria-label="Ton verdict">
-            {!vm.exact && vm.answer.trim() !== '' && (
+      <div className={styles.page}>
+        <main className={styles.content}>
+          {vm.total > 1 && (
+            <p className={styles.position}>
+              Carte {vm.position} sur {vm.total}
+            </p>
+          )}
+          <BigFlashcard
+            key={`${index}-${flashcard.id}`}
+            flipped={vm.checked}
+            leaving={vm.leaving ? LEAVE[vm.leaving] : null}
+            glow={
+              vm.checked
+                ? vm.exact
+                  ? RESULT_COLORS[vm.rightResult]
+                  : RESULT_COLORS.WRONG
+                : undefined
+            }
+            swipeColors={
+              vm.checked
+                ? Object.fromEntries(
+                    choices.map((result) => [LEAVE[result], RESULT_COLORS[result]]),
+                  )
+                : undefined
+            }
+            onSwipe={vm.checked ? (direction) => vm.judge(RESULT_OF[direction]) : undefined}
+            front={
               <>
-                <h2>Pas tout à fait la réponse attendue. Tu la connaissais ?</h2>
-                <p className={styles.swipeHint}>
-                  Tu peux aussi glisser la carte : à gauche pour non, en bas pour un peu, à droite
-                  pour oui.
+                <div className={styles.sideRow}>
+                  <span className={styles.side}>Question</span>
+                  {vm.canShowHint && !vm.hintShown && (
+                    <IconButton
+                      icon="info"
+                      label="Afficher l’indice"
+                      className={styles.hintButton}
+                      onClick={vm.showHint}
+                    />
+                  )}
+                </div>
+                <MarkdownText markdown={flashcard.question} className={styles.cardMarkdown} />
+                {vm.hintShown && (
+                  <aside className={styles.hintBox} aria-label="Indice">
+                    <span className={styles.hintTitle}>Indice</span>
+                    <MarkdownText markdown={flashcard.hint} />
+                  </aside>
+                )}
+                <div className={styles.narrowOnly}>
+                  <ImageGallery images={flashcard.images} small />
+                </div>
+                <textarea
+                  className={styles.answerField}
+                  aria-label="Ma réponse"
+                  placeholder="Écrire ici"
+                  value={vm.answer}
+                  disabled={vm.checked}
+                  onChange={(event) => vm.setAnswer(event.target.value)}
+                />
+                {flashcard.answerTemplate !== '' && (
+                  <label className={styles.templateSwitch}>
+                    <span>Ajouter le modèle de réponse</span>
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      checked={vm.templateAdded}
+                      disabled={!vm.canAddTemplate}
+                      onChange={(event) => {
+                        if (event.target.checked) vm.addTemplate()
+                      }}
+                    />
+                  </label>
+                )}
+              </>
+            }
+            back={
+              <>
+                <span className={styles.side}>Réponse</span>
+                <MarkdownText markdown={flashcard.answer} className={styles.cardMarkdown} />
+                <p className={styles.mine}>
+                  Ma réponse : {vm.answer.trim() === '' ? '—' : vm.answer}
                 </p>
               </>
-            )}
-            <div className={styles.judgeButtons}>
-              {choices.map((result) => (
-                <button
-                  key={result}
-                  type="button"
-                  className={styles.judgeButton}
-                  style={{ background: RESULT_COLORS[result] }}
-                  disabled={vm.leaving !== null}
-                  onClick={() => vm.judge(result)}
-                >
-                  {JUDGE_LABELS[result]}
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
-      </main>
+            }
+          />
+          {!vm.checked ? (
+            <Button fullWidth onClick={vm.validate}>
+              Retourner la carte
+            </Button>
+          ) : (
+            <section className={styles.judge} aria-label="Ton verdict">
+              {!vm.exact && vm.answer.trim() !== '' && (
+                <>
+                  <h2>Pas tout à fait la réponse attendue. Tu la connaissais ?</h2>
+                  <p className={styles.swipeHint}>
+                    Tu peux aussi glisser la carte : à gauche pour non, en bas pour un peu, à droite
+                    pour oui.
+                  </p>
+                </>
+              )}
+              <div className={styles.judgeButtons}>
+                {choices.map((result) => (
+                  <button
+                    key={result}
+                    type="button"
+                    className={styles.judgeButton}
+                    style={{ background: RESULT_COLORS[result] }}
+                    disabled={vm.leaving !== null}
+                    onClick={() => vm.judge(result)}
+                  >
+                    {JUDGE_LABELS[result]}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+        </main>
+        <ImageAside images={flashcard.images} />
+      </div>
       {editing && (
         <EditFlashcardDialog
           flashcard={flashcard}
