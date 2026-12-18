@@ -66,6 +66,15 @@ test('flashcards sorted by question, accents the French way', () => {
   expect(questions(cards, 'QUESTION', false)).toEqual(['Noyau', 'écorce', 'ADN'])
 })
 
+test('flashcards sorted by question, Markdown signs ignored', () => {
+  const cards = [
+    card({ question: 'Noyau' }),
+    card({ question: '**Mitose**' }),
+    card({ question: '_ADN_' }),
+  ]
+  expect(questions(cards, 'QUESTION', true)).toEqual(['_ADN_', '**Mitose**', 'Noyau'])
+})
+
 test('flashcards sorted by creation, those without a date last and by question', () => {
   const cards = [
     card({ question: 'Zygote' }),

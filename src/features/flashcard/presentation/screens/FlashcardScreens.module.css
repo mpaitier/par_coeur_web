@@ -56,13 +56,6 @@
   letter-spacing: 0.05em;
 }
 
-.cardText {
-  margin: 0;
-  font-size: 1.25rem;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
 .cardMarkdown {
   font-size: 1.25rem;
 }
@@ -154,6 +147,11 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.recapText {
+  flex: 1;
+  min-width: 0;
 }
 
 .recapItem {

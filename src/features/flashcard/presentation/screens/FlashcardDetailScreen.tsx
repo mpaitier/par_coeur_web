@@ -21,6 +21,7 @@ import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { lastPracticeLabel } from '../../../learning/presentation/components/levelLabels'
 import { ImageGallery } from '../../../image/presentation/components/ImageGallery'
 import { lastReviewedAt, recentResults } from '../../domain/entities/Flashcard'
+import { plainQuestion } from '../../domain/usecases/FlashcardUseCases'
 import { BigFlashcard } from '../components/BigFlashcard'
 import { EditFlashcardDialog } from '../components/EditFlashcardDialog'
 import { FlashcardHistory } from '../components/FlashcardHistory'
@@ -87,7 +88,11 @@ export function FlashcardDetailScreen() {
               front={
                 <>
                   <span className={styles.side}>Question</span>
-                  <p className={styles.cardText}>{flashcard.question}</p>
+                  <MarkdownText
+                    markdown={flashcard.question}
+                    className={styles.cardMarkdown}
+                    links={false}
+                  />
                 </>
               }
               back={
@@ -148,7 +153,7 @@ export function FlashcardDetailScreen() {
       {deleting && (
         <ConfirmDialog
           title="Supprimer cette flashcard ?"
-          message={`La flashcard « ${flashcard.question} » sera supprimée.`}
+          message={`La flashcard « ${plainQuestion(flashcard)} » sera supprimée.`}
           onConfirm={() => {
             setDeleting(false)
             void vm.delete().then(() => navigate(backTo, { replace: true }))

@@ -15,24 +15,29 @@ import type { FlashcardRepository } from '../repositories/FlashcardRepository'
 
 const collator = new Intl.Collator('fr')
 
+// The question without its Markdown, to sort and to name a flashcard in a sentence
+export const plainQuestion = (flashcard: Flashcard): string =>
+  markdownToPlainText(flashcard.question)
+
+const byQuestion = (a: Flashcard, b: Flashcard) =>
+  collator.compare(plainQuestion(a), plainQuestion(b))
+
 // Flashcards of a chapter, sorted by question like the definitions by term
 export function flashcardsOfChapter(
   flashcards: readonly Flashcard[],
   chapterId: string,
 ): Flashcard[] {
-  return flashcards
-    .filter((it) => it.chapterId === chapterId)
-    .sort((a, b) => collator.compare(a.question, b.question))
+  return flashcards.filter((it) => it.chapterId === chapterId).sort(byQuestion)
 }
 
 const RESULT_RANK = { WRONG: 0, ALMOST: 1, RIGHT: 2 } as const
 
 // Orders the flashcards of a chapter, like SortFlashcardsUseCase.kt. Ties are
 // broken by question, A to Z, so the result is stable (flashcards created
-// before the creation time was recorded all have 0).
+// before the creation time was recorded all have 0). The Markdown of the
+// question does not count.
 export function sortFlashcards(flashcards: readonly Flashcard[], sort: FlashcardSort): Flashcard[] {
   const direction = sort.ascending ? 1 : -1
-  const byQuestion = (a: Flashcard, b: Flashcard) => collator.compare(a.question, b.question)
   switch (sort.order) {
     case 'QUESTION':
       return [...flashcards].sort((a, b) => direction * byQuestion(a, b))
@@ -206,7 +211,7 @@ export class PickFlashcardsUseCase {
       order,
       this.#random,
       (it) => it.createdAt,
-      (it) => it.question,
+      plainQuestion,
     ).map((it) => it.id)
   }
 

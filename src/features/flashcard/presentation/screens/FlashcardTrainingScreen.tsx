@@ -79,7 +79,7 @@ export function FlashcardTrainingScreen() {
                   label={RESULT_LABELS[outcome.result]}
                   size={24}
                 />
-                <span>{outcome.question}</span>
+                <MarkdownText markdown={outcome.question} className={styles.recapText} />
               </li>
             ))}
           </ul>
@@ -152,7 +152,7 @@ export function FlashcardTrainingScreen() {
           front={
             <>
               <span className={styles.side}>Question</span>
-              <p className={styles.cardText}>{flashcard.question}</p>
+              <MarkdownText markdown={flashcard.question} className={styles.cardMarkdown} />
               <ImageGallery images={flashcard.images} small />
               <textarea
                 className={styles.answerField}
