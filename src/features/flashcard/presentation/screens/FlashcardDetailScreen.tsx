@@ -3,10 +3,11 @@ import {
   visibilityActionIcon,
   visibilityActionLabel,
 } from '../../../library/presentation/viewmodels/useVisibilityActions'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import {
   chapterTabPath,
+  flashcardPath,
   flashcardTrainingPath,
   Routes,
   type ExerciseState,
@@ -21,26 +22,52 @@ import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { lastPracticeLabel } from '../../../learning/presentation/components/levelLabels'
 import { ImageGallery } from '../../../image/presentation/components/ImageGallery'
 import { lastReviewedAt, recentResults } from '../../domain/entities/Flashcard'
-import { plainQuestion } from '../../domain/usecases/FlashcardUseCases'
+import { plainQuestion, type FlashcardNeighbors } from '../../domain/usecases/FlashcardUseCases'
 import { BigFlashcard } from '../components/BigFlashcard'
 import { EditFlashcardDialog } from '../components/EditFlashcardDialog'
 import { FlashcardHistory } from '../components/FlashcardHistory'
+import { useSwipeToFlip } from '../components/useSwipeToFlip'
 import { useFlashcardDetailViewModel } from '../viewmodels/useFlashcardDetailViewModel'
 import styles from './FlashcardScreens.module.css'
 
-// A flashcard in full size: click to turn it over, its history, edit and
-// delete. Same as FlashcardDetailScreen.kt.
+// Time on the question side without a touch or a key before the swipe hint
+const IDLE_MILLIS = 12_000
+
+// A flashcard in full size, its history, edit and delete. Same as
+// FlashcardDetailScreen.kt: a click or a swipe sideways turns it, a line above
+// the card says so and keeps its place, so the card never moves. Left alone on
+// the question side, the line says to swipe and the card starts to turn, then
+// lies back, again and again. Arrows open the flashcard before or after, in
+// the order of the chapter; each one starts on its question.
 export function FlashcardDetailScreen() {
+  const { flashcardId = '' } = useParams()
+  return <FlashcardDetail key={flashcardId} flashcardId={flashcardId} />
+}
+
+function FlashcardDetail({ flashcardId }: { readonly flashcardId: string }) {
   const user = useCurrentUser()
   const visibility = useVisibilityActions(user.id)
-  const { flashcardId = '' } = useParams()
   const vm = useFlashcardDetailViewModel(user.id, flashcardId)
   const navigate = useNavigate()
   const location = useLocation()
   const [flipped, setFlipped] = useState(false)
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const flip = () => setFlipped((value) => !value)
+  const swipe = useSwipeToFlip(flip)
+  // Each touch or key starts the wait before the swipe hint again; the hint
+  // shows once the wait of the current moment is over
+  const [touches, setTouches] = useState(0)
+  const moment = `${flipped}-${touches}`
+  const [idleMoment, setIdleMoment] = useState<string | null>(null)
+  const idle = !flipped && idleMoment === moment
   const { state } = vm
+
+  useEffect(() => {
+    if (flipped) return undefined
+    const timer = setTimeout(() => setIdleMoment(moment), IDLE_MILLIS)
+    return () => clearTimeout(timer)
+  }, [flipped, moment])
 
   if (state.status === 'LOADING') return <TopBar title="" backTo={Routes.home} />
   if (state.status === 'NOT_FOUND') {
@@ -71,20 +98,36 @@ export function FlashcardDetailScreen() {
           </>
         }
       />
-      <main className={styles.content}>
+      <main
+        className={styles.content}
+        onPointerDown={() => setTouches((value) => value + 1)}
+        onKeyDown={() => setTouches((value) => value + 1)}
+      >
+        <p className={styles.tip} aria-live="polite">
+          {flipped
+            ? 'Cliquer sur la carte pour la masquer'
+            : idle
+              ? 'Glisser la carte pour la retourner'
+              : ''}
+        </p>
         <div className={styles.cardWrap}>
           <button
             type="button"
-            className={styles.cardButton}
+            className={`${styles.cardButton} ${styles.swipeToFlip}`}
             aria-label={
               flipped
                 ? 'Cliquer sur la carte pour la masquer'
                 : 'Cliquer sur la carte pour afficher la réponse'
             }
-            onClick={() => setFlipped((value) => !value)}
+            onClick={() => {
+              if (swipe.acceptClick()) flip()
+            }}
+            {...swipe.handlers}
           >
             <BigFlashcard
               flipped={flipped}
+              peek={swipe.peek}
+              hinting={idle}
               front={
                 <>
                   <span className={styles.side}>Question</span>
@@ -112,20 +155,21 @@ export function FlashcardDetailScreen() {
             icon="flip"
             label={flipped ? 'Revenir à la question' : 'Retourner la carte'}
             className={styles.cardFlip}
-            onClick={() => setFlipped((value) => !value)}
+            onClick={flip}
           />
         </div>
-        <p className={styles.hint}>
-          {flipped
-            ? 'Cliquer sur la carte pour la masquer'
-            : 'Cliquer sur la carte pour afficher la réponse'}
-        </p>
         {/* The images of the question, under the card: the card itself is a button */}
         <ImageGallery images={flashcard.images} />
         <section className={styles.detailHistory} aria-label="Historique">
           <FlashcardHistory results={recentResults(flashcard)} stretch />
           <span className={styles.meta}>{lastPracticeLabel(lastReviewedAt(flashcard))}</span>
         </section>
+        {state.neighbors && state.neighbors.total > 1 && (
+          <NeighborArrows
+            neighbors={state.neighbors}
+            onShow={(id) => void navigate(flashcardPath(id), { replace: true })}
+          />
+        )}
         <Button
           className={styles.practiceButton}
           onClick={() => {
@@ -161,5 +205,39 @@ export function FlashcardDetailScreen() {
         />
       )}
     </>
+  )
+}
+
+// The flashcard before and after this one, and its place among those of the chapter
+function NeighborArrows({
+  neighbors,
+  onShow,
+}: {
+  readonly neighbors: FlashcardNeighbors
+  readonly onShow: (flashcardId: string) => void
+}) {
+  const { previousId, nextId } = neighbors
+  return (
+    <nav className={styles.neighbors} aria-label="Autres flashcards du chapitre">
+      <IconButton
+        icon="chevronLeft"
+        label="Flashcard précédente"
+        disabled={previousId === null}
+        onClick={() => {
+          if (previousId !== null) onShow(previousId)
+        }}
+      />
+      <span>
+        {neighbors.position} / {neighbors.total}
+      </span>
+      <IconButton
+        icon="chevron"
+        label="Flashcard suivante"
+        disabled={nextId === null}
+        onClick={() => {
+          if (nextId !== null) onShow(nextId)
+        }}
+      />
+    </nav>
   )
 }

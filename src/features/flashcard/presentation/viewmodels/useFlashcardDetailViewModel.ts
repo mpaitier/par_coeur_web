@@ -9,17 +9,26 @@ import type { Flashcard } from '../../domain/entities/Flashcard'
 import type { FlashcardDraft } from './flashcardDraft'
 import {
   DeleteFlashcardUseCase,
+  flashcardNeighbors,
   UpdateFlashcardUseCase,
+  type FlashcardNeighbors,
 } from '../../domain/usecases/FlashcardUseCases'
 
+// neighbors places the flashcard among those of its chapter, for the arrows
 export type FlashcardDetailUiState =
   | { readonly status: 'LOADING' }
   | { readonly status: 'NOT_FOUND' }
-  | { readonly status: 'READY'; readonly flashcard: Flashcard }
+  | {
+      readonly status: 'READY'
+      readonly flashcard: Flashcard
+      readonly neighbors: FlashcardNeighbors | null
+    }
 
 // Same as FlashcardDetailViewModel on Android
 export function useFlashcardDetailViewModel(userId: string, flashcardId: string) {
-  const { flashcardRepository, libraryEntryRepository } = useAppContainer()
+  const { flashcardRepository, libraryEntryRepository, settingsRepository } = useAppContainer()
+  // The order of the chapter list, read once like the list does
+  const [sort] = useState(() => settingsRepository.getFlashcardSort())
   const actions = useMemo(
     () => ({
       update: new UpdateFlashcardUseCase(flashcardRepository),
@@ -38,8 +47,14 @@ export function useFlashcardDetailViewModel(userId: string, flashcardId: string)
   const state = useMemo((): FlashcardDetailUiState => {
     if (flashcards === null) return { status: 'LOADING' }
     const flashcard = flashcards.find((it) => it.id === flashcardId)
-    return flashcard ? { status: 'READY', flashcard } : { status: 'NOT_FOUND' }
-  }, [flashcards, flashcardId])
+    return flashcard
+      ? {
+          status: 'READY',
+          flashcard,
+          neighbors: flashcardNeighbors(flashcards, flashcardId, sort),
+        }
+      : { status: 'NOT_FOUND' }
+  }, [flashcards, flashcardId, sort])
 
   return {
     state,

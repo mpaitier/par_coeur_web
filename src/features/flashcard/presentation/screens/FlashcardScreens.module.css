@@ -110,11 +110,30 @@
   font-size: 1.25rem;
 }
 
-.hint {
-  margin: -8px 0 0;
+/* One line above the card, kept even when empty: the card never moves */
+.tip {
+  min-height: 1.5em;
+  margin: 0 0 -8px;
   color: var(--on-surface-variant);
   font-size: 0.75rem;
+  line-height: 1.5;
   text-align: center;
+}
+
+/* A sideways drag turns the card, an upward or downward one scrolls the page */
+.swipeToFlip {
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.neighbors {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 .history {

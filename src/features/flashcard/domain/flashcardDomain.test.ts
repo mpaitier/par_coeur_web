@@ -22,6 +22,7 @@ import { selectFlashcardSort, type FlashcardSortOrder } from './entities/Flashca
 import {
   AddFlashcardUseCase,
   DeleteFlashcardUseCase,
+  flashcardNeighbors,
   flashcardsOfChapter,
   isExactAnswer,
   PickFlashcardsUseCase,
@@ -133,6 +134,28 @@ test('the most recent first when picked, flipped when picked again', () => {
     order: 'LAST_RESULT',
     ascending: true,
   })
+})
+
+test('the neighbors of a flashcard follow the sort of its chapter', () => {
+  const cards = [
+    card({ id: 'n', question: 'Noyau', createdAt: 1 }),
+    card({ id: 'a', question: 'ADN', createdAt: 3 }),
+    card({ id: 'm', question: 'Mitose', createdAt: 2 }),
+    card({ id: 'x', chapterId: 'other', question: 'Autre' }),
+  ]
+  expect(flashcardNeighbors(cards, 'm', { order: 'QUESTION', ascending: true })).toEqual({
+    previousId: 'a',
+    nextId: 'n',
+    position: 2,
+    total: 3,
+  })
+  expect(flashcardNeighbors(cards, 'a', { order: 'CREATION', ascending: false })).toEqual({
+    previousId: null,
+    nextId: 'm',
+    position: 1,
+    total: 3,
+  })
+  expect(flashcardNeighbors(cards, 'missing', { order: 'QUESTION', ascending: true })).toBeNull()
 })
 
 test('only the exact text is right on its own', () => {

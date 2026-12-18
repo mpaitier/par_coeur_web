@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import {
   testChapter,
   testCourse,
@@ -471,4 +471,47 @@ test('the answer template goes after what is written, and cannot be taken back',
   expect(field).toHaveValue('Muscle du cou\n- Origine :\n- Trajet :')
   expect(toggle).toBeChecked()
   expect(toggle).toBeDisabled()
+})
+
+test('arrows open the flashcards before and after, in the order of the chapter', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/flashcards/v',
+    flashcards: [
+      testFlashcardText({ id: 'v', question: 'Volt ?' }),
+      testFlashcardText({ id: 'a', question: 'Ampère ?' }),
+    ],
+  })
+  const arrows = await screen.findByRole('navigation', { name: 'Autres flashcards du chapitre' })
+  expect(arrows).toHaveTextContent('2 / 2')
+  expect(within(arrows).getByRole('button', { name: 'Flashcard suivante' })).toBeDisabled()
+  await user.click(within(arrows).getByRole('button', { name: 'Flashcard précédente' }))
+  expect(window.location.pathname).toBe('/flashcards/a')
+  expect(await screen.findByText('1 / 2')).toBeInTheDocument()
+})
+
+test('a sideways swipe turns the card of the page', async () => {
+  renderApp({ ...base, path: '/flashcards/flashcard-1', flashcards: [testFlashcardText()] })
+  const card = await screen.findByRole('button', {
+    name: 'Cliquer sur la carte pour afficher la réponse',
+  })
+  swipe(card, -150, 0)
+  expect(
+    screen.getByRole('button', { name: 'Cliquer sur la carte pour la masquer' }),
+  ).toBeInTheDocument()
+})
+
+test('left alone on the question, the page says the card can be swiped', async () => {
+  vi.useFakeTimers()
+  try {
+    renderApp({ ...base, path: '/flashcards/flashcard-1', flashcards: [testFlashcardText()] })
+    await act(() => vi.advanceTimersByTimeAsync(0))
+    expect(screen.queryByText('Glisser la carte pour la retourner')).not.toBeInTheDocument()
+    await act(() => vi.advanceTimersByTimeAsync(12_000))
+    expect(screen.getByText('Glisser la carte pour la retourner')).toBeInTheDocument()
+    fireEvent.pointerDown(screen.getByRole('main'))
+    expect(screen.queryByText('Glisser la carte pour la retourner')).not.toBeInTheDocument()
+  } finally {
+    vi.useRealTimers()
+  }
 })

@@ -78,6 +78,33 @@ export const usesAdvancedEdition = (
   usesMarkdown(texts.question) ||
   usesMarkdown(texts.answer)
 
+// Place of a flashcard among those of its chapter, in the order chosen for
+// the chapter list: the ones before and after it (null at the ends), its
+// position from 1 and how many there are. Same as GetFlashcardNeighborsUseCase.kt.
+export interface FlashcardNeighbors {
+  readonly previousId: string | null
+  readonly nextId: string | null
+  readonly position: number
+  readonly total: number
+}
+
+export function flashcardNeighbors(
+  flashcards: readonly Flashcard[],
+  flashcardId: string,
+  sort: FlashcardSort,
+): FlashcardNeighbors | null {
+  const flashcard = flashcards.find((it) => it.id === flashcardId)
+  if (!flashcard) return null
+  const siblings = sortFlashcards(flashcardsOfChapter(flashcards, flashcard.chapterId), sort)
+  const index = siblings.findIndex((it) => it.id === flashcardId)
+  return {
+    previousId: siblings[index - 1]?.id ?? null,
+    nextId: siblings[index + 1]?.id ?? null,
+    position: index + 1,
+    total: siblings.length,
+  }
+}
+
 // An answer is right on its own only when it is exactly the expected text.
 // Spaces and line breaks around it do not count, nor does the Markdown of the
 // expected answer: it is compared without its formatting. Anything else is
