@@ -15,6 +15,11 @@ interface BigFlashcardProps {
   // dragging. No swipe without onSwipe.
   readonly swipeColors?: Partial<Record<SwipeDirection, string>> | undefined
   readonly onSwipe?: ((direction: SwipeDirection) => void) | undefined
+  // A click on the card, not one that ends a swipe nor one on a link or a
+  // button inside. Only on a card that can be swiped.
+  readonly onPress?: (() => void) | undefined
+  // Button over the top right corner, the same on both faces: it follows the card
+  readonly corner?: ReactNode
   // Extra turn in degrees while the card is dragged to flip it (see
   // useSwipeToFlip); it follows the pointer without delay
   readonly peek?: number
@@ -31,6 +36,8 @@ const SIDE_MIN = 80
 const DOWN_THRESHOLD = 120
 // Tilt of a card dragged sideways by its own width
 const MAX_ROTATION = 12
+// What keeps its own click inside the card
+const CLICKABLE = 'a, button, input, label'
 
 interface Drag {
   readonly pointerId: number
@@ -63,6 +70,8 @@ export function BigFlashcard({
   leaving = null,
   swipeColors,
   onSwipe,
+  onPress,
+  corner,
   peek = 0,
   hinting = false,
 }: BigFlashcardProps) {
@@ -109,6 +118,9 @@ export function BigFlashcard({
       return
     }
     setDrag(null)
+    if (drag.dragging || !canSwipe) return
+    if (event.target instanceof Element && event.target.closest(CLICKABLE) !== null) return
+    onPress?.()
   }
 
   const classes = [
@@ -119,6 +131,10 @@ export function BigFlashcard({
   ]
     .filter(Boolean)
     .join(' ')
+  // On both faces: the turned card can show its question again
+  const glowStyle = shownGlow
+    ? { boxShadow: `0 0 0 3px ${shownGlow}, 0 0 18px ${shownGlow}` }
+    : undefined
   const transform =
     drag?.dragging && leaving === null
       ? `translate(${drag.x}px, ${drag.y}px) rotate(${(drag.x / Math.max(drag.width, 1)) * MAX_ROTATION}deg)`
@@ -145,19 +161,14 @@ export function BigFlashcard({
           .join(' ')}
         style={peek !== 0 ? { transform: `rotateY(${(flipped ? 180 : 0) + peek}deg)` } : undefined}
       >
-        <div className={styles.face} aria-hidden={flipped}>
+        <div className={styles.face} aria-hidden={flipped} style={glowStyle}>
           {front}
         </div>
-        <div
-          className={`${styles.face} ${styles.back}`}
-          aria-hidden={!flipped}
-          style={
-            shownGlow ? { boxShadow: `0 0 0 3px ${shownGlow}, 0 0 18px ${shownGlow}` } : undefined
-          }
-        >
+        <div className={`${styles.face} ${styles.back}`} aria-hidden={!flipped} style={glowStyle}>
           {back}
         </div>
       </div>
+      {corner && <div className={styles.corner}>{corner}</div>}
     </div>
   )
 }

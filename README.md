@@ -119,6 +119,8 @@ Les fenêtres de création et de modification ont deux modes. « Simple » n'a q
 
 Pendant l'entraînement, le bouton (i) affiche l'indice. Une bonne réponse trouvée après l'avoir ouvert est enregistrée à part, `HINT`, en bleu (« Vrai avec l'indice ») : historique, tri par dernier résultat, filtre de la fenêtre Exercice et récapitulatif. L'interrupteur « Ajouter le modèle de réponse » ajoute le modèle à la fin de la réponse, sans effacer ce qui est écrit, et ne se désactive plus pour la carte.
 
+La zone de réponse de l'entraînement montre six lignes au départ et grandit avec le texte, sans barre de défilement. À la correction, un clic sur la carte ou sur son bouton en haut à droite remet la question, puis la réponse. On juge la carte avec les boutons, en la glissant, ou avec les flèches du clavier : gauche pour non, bas pour un peu, droite pour oui. Une flèche qui ne correspond à aucun bouton affiché ne juge rien et garde son rôle de défilement. Ces trois points n'existent que sur le site.
+
 Sur la fiche d'une flashcard, on la retourne aussi en la glissant sur le côté. Après 12 secondes sans clic ni touche côté question, « Glisser la carte pour la retourner » s'affiche au-dessus et la carte esquisse le geste, toutes les 4,5 secondes. Deux flèches ouvrent la flashcard précédente ou suivante du chapitre, dans l'ordre du tri choisi. Les vignettes des images montrent l'image entière. Sur un écran de 1100 px ou plus, les images de la flashcard s'affichent en grand à droite de la carte, sur la fiche comme pendant l'entraînement. La visionneuse s'ouvre sur la page floutée ; son cadre se redimensionne par son coin, les boutons, la molette ou deux doigts zooment, et un clic à côté de l'image la ferme.
 
 ### Publication sur le Play Store

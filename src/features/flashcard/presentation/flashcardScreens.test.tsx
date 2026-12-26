@@ -562,3 +562,105 @@ test('left alone on the question, the page says the card can be swiped', async (
     vi.useRealTimers()
   }
 })
+
+test('the answer field of the training grows with what is written', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=flashcard-1',
+    flashcards: [testFlashcardText()],
+  })
+  const field = await screen.findByLabelText('Ma réponse')
+  const height = () => parseFloat(field.style.height)
+  const empty = height()
+  expect(empty).toBeGreaterThan(0)
+  // The first lines fit in the empty field
+  await user.type(field, 'un{Enter}deux')
+  expect(height()).toBe(empty)
+  await user.type(field, '{Enter}trois{Enter}quatre{Enter}cinq{Enter}six{Enter}sept')
+  expect(height()).toBeGreaterThan(empty)
+  await user.clear(field)
+  expect(height()).toBe(empty)
+})
+
+test('the question can be seen again during the correction, and the card judged from there', async () => {
+  const { user, stores } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=flashcard-1',
+    flashcards: [testFlashcardText()],
+  })
+  await user.type(await screen.findByLabelText('Ma réponse'), 'Le watt')
+  expect(screen.queryByRole('button', { name: 'Revoir la question' })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  const question = screen.getByText('Unité de la tension ?').closest('[aria-hidden]')
+  expect(question).toHaveAttribute('aria-hidden', 'true')
+
+  await user.click(screen.getByRole('button', { name: 'Revoir la question' }))
+  expect(question).toHaveAttribute('aria-hidden', 'false')
+  expect(screen.getByLabelText('Ma réponse')).toBeDisabled()
+  await user.click(screen.getByRole('button', { name: 'Revoir la réponse' }))
+  expect(question).toHaveAttribute('aria-hidden', 'true')
+
+  // A click on the card does the same, a swipe too short does not
+  const card = screen.getByRole('group', { name: 'Carte' })
+  await user.click(card)
+  expect(question).toHaveAttribute('aria-hidden', 'false')
+  swipe(card, 40, 0)
+  expect(question).toHaveAttribute('aria-hidden', 'false')
+
+  await user.click(screen.getByRole('button', { name: 'Un peu' }))
+  await waitFor(async () =>
+    expect((await reviewsOf(stores)).map((it) => it.result)).toEqual(['ALMOST']),
+  )
+})
+
+test('the turned card is judged with the arrow keys', async () => {
+  const { user, stores } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=flashcard-1,second,third,exact',
+    flashcards: [
+      testFlashcardText(),
+      testFlashcardText({ id: 'second', question: 'Deuxième ?' }),
+      testFlashcardText({ id: 'third', question: 'Troisième ?' }),
+      testFlashcardText({ id: 'exact', question: 'Exacte ?', answer: 'Le volt' }),
+    ],
+  })
+  const resultsOf = async (id: string) => (await reviewsOf(stores, id)).map((it) => it.result)
+
+  // While the answer is written, the arrows move in the text
+  await user.type(await screen.findByLabelText('Ma réponse'), 'Le watt{ArrowLeft}{ArrowRight}')
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  expect(await resultsOf('flashcard-1')).toEqual([])
+
+  // Not under the edit window
+  await user.click(screen.getByRole('button', { name: 'Modifier' }))
+  const dialog = screen.getByRole('dialog', { name: 'Modifier la flashcard' })
+  within(dialog).getByRole('button', { name: 'Annuler' }).focus()
+  await user.keyboard('{ArrowRight}')
+  expect(await resultsOf('flashcard-1')).toEqual([])
+  await user.click(within(dialog).getByRole('button', { name: 'Annuler' }))
+
+  await user.keyboard('{ArrowLeft}')
+  await screen.findByText('Deuxième ?')
+  expect(await resultsOf('flashcard-1')).toEqual(['WRONG'])
+
+  await user.type(screen.getByLabelText('Ma réponse'), 'Le watt')
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  await user.keyboard('{ArrowDown}')
+  await screen.findByText('Troisième ?')
+  expect(await resultsOf('second')).toEqual(['ALMOST'])
+
+  await user.type(screen.getByLabelText('Ma réponse'), 'Le watt')
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  await user.keyboard('{ArrowRight}')
+  await screen.findByText('Exacte ?')
+  expect(await resultsOf('third')).toEqual(['RIGHT'])
+
+  // Exact answer: only "Oui", so only the right arrow counts
+  await user.type(screen.getByLabelText('Ma réponse'), 'Le volt')
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  await user.keyboard('{ArrowLeft}{ArrowDown}')
+  expect(await resultsOf('exact')).toEqual([])
+  await user.keyboard('{ArrowRight}')
+  expect(await screen.findByText(/Vrai : 2 sur 4/)).toBeInTheDocument()
+  expect(await resultsOf('exact')).toEqual(['RIGHT'])
+})
