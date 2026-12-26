@@ -581,3 +581,34 @@ test('the answer field of the training grows with what is written', async () => 
   await user.clear(field)
   expect(height()).toBe(empty)
 })
+
+test('the question can be seen again during the correction, and the card judged from there', async () => {
+  const { user, stores } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=flashcard-1',
+    flashcards: [testFlashcardText()],
+  })
+  await user.type(await screen.findByLabelText('Ma réponse'), 'Le watt')
+  expect(screen.queryByRole('button', { name: 'Revoir la question' })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  const question = screen.getByText('Unité de la tension ?').closest('[aria-hidden]')
+  expect(question).toHaveAttribute('aria-hidden', 'true')
+
+  await user.click(screen.getByRole('button', { name: 'Revoir la question' }))
+  expect(question).toHaveAttribute('aria-hidden', 'false')
+  expect(screen.getByLabelText('Ma réponse')).toBeDisabled()
+  await user.click(screen.getByRole('button', { name: 'Revoir la réponse' }))
+  expect(question).toHaveAttribute('aria-hidden', 'true')
+
+  // A click on the card does the same, a swipe too short does not
+  const card = screen.getByRole('group', { name: 'Carte' })
+  await user.click(card)
+  expect(question).toHaveAttribute('aria-hidden', 'false')
+  swipe(card, 40, 0)
+  expect(question).toHaveAttribute('aria-hidden', 'false')
+
+  await user.click(screen.getByRole('button', { name: 'Un peu' }))
+  await waitFor(async () =>
+    expect((await reviewsOf(stores)).map((it) => it.result)).toEqual(['ALMOST']),
+  )
+})

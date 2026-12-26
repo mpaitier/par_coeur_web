@@ -43,7 +43,8 @@ const RESULT_OF: Record<SwipeDirection, FlashcardResult> = {
 // answer only gets "Oui", an empty one only "Non". Before turning the card,
 // the (i) button shows the hint (a right answer is then blue, "avec
 // l'indice") and a switch adds the answer template at the end of the answer,
-// for good. At the end, the recap and "Refaire les ratées".
+// for good. Once turned, a click on the card or its button shows the question
+// again, and the card is judged from either side. At the end, the recap and "Refaire les ratées".
 export function FlashcardTrainingScreen() {
   const user = useCurrentUser()
   const [params] = useSearchParams()
@@ -155,7 +156,7 @@ export function FlashcardTrainingScreen() {
           )}
           <BigFlashcard
             key={`${index}-${flashcard.id}`}
-            flipped={vm.checked}
+            flipped={vm.checked && !vm.questionShown}
             leaving={vm.leaving ? LEAVE[vm.leaving] : null}
             glow={
               vm.checked
@@ -172,6 +173,16 @@ export function FlashcardTrainingScreen() {
                 : undefined
             }
             onSwipe={vm.checked ? (direction) => vm.judge(RESULT_OF[direction]) : undefined}
+            onPress={vm.turn}
+            corner={
+              vm.checked && (
+                <IconButton
+                  icon="flip"
+                  label={vm.questionShown ? 'Revoir la réponse' : 'Revoir la question'}
+                  onClick={vm.turn}
+                />
+              )
+            }
             front={
               <>
                 <div className={styles.sideRow}>

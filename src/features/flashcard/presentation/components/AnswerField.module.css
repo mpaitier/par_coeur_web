@@ -12,3 +12,8 @@
   line-height: 1.5;
   resize: none;
 }
+
+/* Once validated, a click or a swipe on the answer goes to the card */
+.field:disabled {
+  pointer-events: none;
+}

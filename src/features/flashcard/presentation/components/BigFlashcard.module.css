@@ -1,8 +1,16 @@
 .card {
+  position: relative;
   perspective: 1200px;
   transition:
     transform 0.25s ease-in,
     opacity 0.25s ease-in;
+}
+
+.corner {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
 }
 
 /* Turned card that can be swiped: no scrolling or text selection under the finger */

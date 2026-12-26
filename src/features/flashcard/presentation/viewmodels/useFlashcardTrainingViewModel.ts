@@ -24,6 +24,8 @@ interface CardState {
   readonly answer: string
   readonly checked: boolean
   readonly leaving: FlashcardResult | null
+  // The question is shown again during the correction
+  readonly questionShown: boolean
   // The user looked at the hint: a right answer then counts as HINT
   readonly hintShown: boolean
   // The answer template was added to the answer, once per card
@@ -35,6 +37,7 @@ const newCard = (key: string): CardState => ({
   answer: '',
   checked: false,
   leaving: null,
+  questionShown: false,
   hintShown: false,
   templateAdded: false,
 })
@@ -102,6 +105,7 @@ export function useFlashcardTrainingViewModel(
     checked: current.checked,
     exact,
     leaving: current.leaving,
+    questionShown: current.questionShown,
     hintShown: current.hintShown,
     templateAdded: current.templateAdded,
     rightResult,
@@ -132,6 +136,12 @@ export function useFlashcardTrainingViewModel(
     // Turns the card over: the answer can no longer change
     validate: () => {
       if (flashcard && !current.checked) setCard({ ...current, checked: true })
+    },
+    // Shows the question again during the correction, then the answer
+    turn: () => {
+      if (current.checked && current.leaving === null) {
+        setCard({ ...current, questionShown: !current.questionShown })
+      }
     },
     // Saves the result right away, then lets the card leave the screen. A
     // right answer found with the hint is saved as HINT.
