@@ -9,6 +9,9 @@ import type { SaveOutcome } from '../../../image/presentation/viewmodels/useImag
 import styles from './NewDefinitionDialog.module.css'
 import { DefinitionFields } from './DefinitionFields'
 
+// Width of the window when it opens, in pixels, within the screen
+const DIALOG_WIDTH = 860
+
 interface NewDefinitionDialogProps {
   readonly onAdd: (
     term: string,
@@ -53,6 +56,8 @@ export function NewDefinitionDialog({ onAdd, imageQuota, onDismiss }: NewDefinit
     <Dialog
       title="Nouvelle définition"
       onDismiss={onDismiss}
+      resizable
+      initialWidth={DIALOG_WIDTH}
       actions={
         <>
           <Button variant="text" onClick={onDismiss}>
