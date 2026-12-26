@@ -149,16 +149,29 @@ test('saving deletes the stored images the element no longer has', async () => {
 })
 
 test('copied images are duplicated, links are kept, a failed copy points to the original', async () => {
-  const images = new FakeImageRepository()
-  const copies = await new CopyImagesUseCase(images).execute(U, [uploaded(0), link])
+  const { images, getQuota } = withImages(0)
+  const copyImages = new CopyImagesUseCase(images, getQuota)
+  const copies = await copyImages.execute(U, [uploaded(0), link])
   expect(copies[0]?.origin).toBe('COPY')
   expect(images.files.has(copies[0]?.storagePath ?? '')).toBe(true)
   expect(copies[1]).toEqual(link)
 
   images.failCopies = true
-  expect(await new CopyImagesUseCase(images).execute(U, [uploaded(0)])).toEqual([
-    linkImage(uploaded(0).url),
+  expect(await copyImages.execute(U, [uploaded(0)])).toEqual([linkImage(uploaded(0).url)])
+})
+
+test('once the storage is full, the copied images point to the originals', async () => {
+  const { images, usage, getQuota } = withImages(MAX_STORED_IMAGES - 1)
+  const copies = await new CopyImagesUseCase(images, getQuota).execute(U, [
+    uploaded(0),
+    uploaded(1),
+    link,
   ])
+  expect(copies.map((it) => it.origin)).toEqual(['COPY', 'LINK', 'LINK'])
+  expect(copies[1]?.url).toBe(uploaded(1).url)
+  expect(images.files.size).toBe(1)
+  // A copy never counts in the week
+  expect(usage.sent).toBe(0)
 })
 
 test('the clean-up keeps the files still used', async () => {

@@ -132,29 +132,41 @@ export class ReleaseImagesUseCase {
 
 // Images of an element copied from the library. The stored files are
 // duplicated in the folder of the user, so the copy keeps them when the
-// author deletes theirs; they do not count in the limit. When a file cannot
-// be duplicated, the copy points to the original as a link.
+// author deletes theirs; they do not count in the limit of the week. When a
+// file cannot be duplicated, or once the user has MAX_STORED_IMAGES images,
+// the copy points to the original as a link. The elements must be saved one
+// after the other, for the images already copied to be counted.
 export class CopyImagesUseCase {
   readonly #images: ImageRepository
+  readonly #getQuota: GetImageQuotaUseCase
 
-  constructor(images: ImageRepository) {
+  constructor(images: ImageRepository, getQuota: GetImageQuotaUseCase) {
     this.#images = images
+    this.#getQuota = getQuota
   }
 
-  async execute(userId: string, images: readonly ElementImage[]): Promise<ElementImage[]> {
+  async execute(userId: string, images: readonly ElementImage[]): Promise<readonly ElementImage[]> {
+    if (!images.some(isStored)) return images
+    let { stored } = await this.#getQuota.execute(userId)
     const copies: ElementImage[] = []
     for (const image of images) {
-      if (!isStored(image)) {
-        copies.push(image)
-        continue
-      }
-      try {
-        copies.push(await this.#images.copy(userId, image))
-      } catch {
-        copies.push(linkImage(image.url))
-      }
+      const copy =
+        isStored(image) && stored >= MAX_STORED_IMAGES
+          ? linkImage(image.url)
+          : await this.#duplicate(userId, image)
+      if (isStored(copy)) stored += 1
+      copies.push(copy)
     }
     return copies
+  }
+
+  async #duplicate(userId: string, image: ElementImage): Promise<ElementImage> {
+    if (!isStored(image)) return image
+    try {
+      return await this.#images.copy(userId, image)
+    } catch {
+      return linkImage(image.url)
+    }
   }
 }
 
