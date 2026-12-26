@@ -23,6 +23,7 @@ import type {
   FlashcardText,
 } from '../features/flashcard/data/models/FlashcardModels'
 import { FlashcardRepositoryImpl } from '../features/flashcard/data/repositories/FlashcardRepositoryImpl'
+import { LocalStorageImageCleanupDateRepository } from '../features/image/data/repositories/LocalStorageImageCleanupDateRepository'
 import type { LibraryEntry } from '../features/library/domain/entities/LibraryEntry'
 import { LibraryEntryRepositoryImpl } from '../features/library/data/repositories/LibraryEntryRepositoryImpl'
 import { LocalStorageLastPlaceRepository } from '../features/year/data/repositories/LocalStorageLastPlaceRepository'
@@ -105,6 +106,7 @@ export function createTestRepositories(data: TestData = {}) {
     reportRepository: new ReportRepositoryImpl(stores.reports),
     blockRepository: new BlockRepositoryImpl(stores.blocks),
     followRepository: new FollowRepositoryImpl(stores.follows),
+    imageCleanupDateRepository: new LocalStorageImageCleanupDateRepository(localStorage),
     lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
     recentColorRepository: new LocalStorageRecentColorRepository(localStorage),
     settingsRepository: new LocalStorageSettingsRepository(localStorage),
