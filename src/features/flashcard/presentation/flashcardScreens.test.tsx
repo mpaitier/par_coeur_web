@@ -562,3 +562,22 @@ test('left alone on the question, the page says the card can be swiped', async (
     vi.useRealTimers()
   }
 })
+
+test('the answer field of the training grows with what is written', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=flashcard-1',
+    flashcards: [testFlashcardText()],
+  })
+  const field = await screen.findByLabelText('Ma réponse')
+  const height = () => parseFloat(field.style.height)
+  const empty = height()
+  expect(empty).toBeGreaterThan(0)
+  // The first lines fit in the empty field
+  await user.type(field, 'un{Enter}deux')
+  expect(height()).toBe(empty)
+  await user.type(field, '{Enter}trois{Enter}quatre{Enter}cinq{Enter}six{Enter}sept')
+  expect(height()).toBeGreaterThan(empty)
+  await user.clear(field)
+  expect(height()).toBe(empty)
+})

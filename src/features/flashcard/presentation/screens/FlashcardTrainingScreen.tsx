@@ -8,6 +8,7 @@ import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
 import { shuffled } from '../../../learning/domain/usecases/random'
 import type { FlashcardResult } from '../../domain/entities/Flashcard'
+import { AnswerField } from '../components/AnswerField'
 import { BigFlashcard, type SwipeDirection } from '../components/BigFlashcard'
 import { EditFlashcardDialog } from '../components/EditFlashcardDialog'
 import { RESULT_COLORS, RESULT_LABELS } from '../components/resultLabels'
@@ -194,14 +195,7 @@ export function FlashcardTrainingScreen() {
                 <div className={styles.narrowOnly}>
                   <ImageGallery images={flashcard.images} small />
                 </div>
-                <textarea
-                  className={styles.answerField}
-                  aria-label="Ma réponse"
-                  placeholder="Écrire ici"
-                  value={vm.answer}
-                  disabled={vm.checked}
-                  onChange={(event) => vm.setAnswer(event.target.value)}
-                />
+                <AnswerField value={vm.answer} disabled={vm.checked} onChange={vm.setAnswer} />
                 {flashcard.answerTemplate !== '' && (
                   <label className={styles.templateSwitch}>
                     <span>Ajouter le modèle de réponse</span>

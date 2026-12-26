@@ -1,0 +1,14 @@
+/* The height follows the text (useAutoGrow): no scrollbar and no resize corner */
+.field {
+  flex: none;
+  width: 100%;
+  padding: 12px;
+  overflow: hidden;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--on-surface);
+  font: inherit;
+  line-height: 1.5;
+  resize: none;
+}

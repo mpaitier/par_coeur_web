@@ -175,18 +175,6 @@
   font-weight: 500;
 }
 
-.answerField {
-  width: 100%;
-  min-height: 96px;
-  padding: 12px;
-  border: 1px solid var(--outline);
-  border-radius: var(--radius-small);
-  background: var(--surface);
-  color: var(--on-surface);
-  font: inherit;
-  resize: vertical;
-}
-
 .mine {
   margin: 0;
   padding-top: 12px;
