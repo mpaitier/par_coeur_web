@@ -5,21 +5,29 @@ import { IconButton } from '../../../../shared/components/IconButton'
 import {
   linkImage,
   MAX_IMAGES_PER_ELEMENT,
-  MAX_UPLOADS_PER_USER,
-  uploadsAfterSave,
   type ElementImage,
   type ImageInput,
 } from '../../domain/entities/ElementImage'
+import {
+  isStorageFull,
+  isWeekReached,
+  leftThisWeek,
+  MAX_SENT_PER_WEEK,
+  quotaAfterSave,
+  roomInQuota,
+  type ImageQuota,
+} from '../../domain/entities/ImageQuota'
 import { ImageHostingInfoButton } from './ImageHostingInfo'
 import { ImageLinkDialog } from './ImageLinkDialog'
+import { STORAGE_FULL_MESSAGE, WEEK_REACHED_MESSAGE } from './imageLabels'
 import { ImageThumb } from './ImageThumb'
 import styles from './Images.module.css'
 
 interface ImageEditorProps {
   readonly images: readonly ImageInput[]
   readonly onChange: (images: readonly ImageInput[]) => void
-  // Images the user already sent from the device, all elements together
-  readonly uploadedCount: number
+  // Where the user stands before this editor is saved
+  readonly quota: ImageQuota
   // Images of the element when the editor opened, empty for a new element
   readonly original?: readonly ElementImage[]
   readonly title?: string
@@ -39,7 +47,7 @@ const srcOf = (input: ImageInput): string =>
 export function ImageEditor({
   images,
   onChange,
-  uploadedCount,
+  quota,
   original = [],
   title = 'Images',
   disabled = false,
@@ -55,13 +63,12 @@ export function ImageEditor({
     }
   }, [])
 
-  const uploads = uploadsAfterSave(uploadedCount, original, images)
+  const quotaAfter = quotaAfterSave(quota, original, images)
   const isFull = images.length >= MAX_IMAGES_PER_ELEMENT
-  const quotaReached = uploads >= MAX_UPLOADS_PER_USER
 
   const addFiles = (files: FileList | null) => {
     if (!files) return
-    const room = Math.min(MAX_IMAGES_PER_ELEMENT - images.length, MAX_UPLOADS_PER_USER - uploads)
+    const room = Math.min(MAX_IMAGES_PER_ELEMENT - images.length, roomInQuota(quotaAfter))
     const added = [...files].slice(0, Math.max(room, 0)).map((file): ImageInput => {
       const previewUrl = previewUrlOf(file)
       if (previewUrl !== '') previews.current.push(previewUrl)
@@ -70,10 +77,10 @@ export function ImageEditor({
     if (added.length > 0) onChange([...images, ...added])
   }
 
-  let hint = `Préfère les liens quand l’image existe en ligne : ils ne comptent pas dans la limite. Images importées depuis l’appareil : ${uploads} sur ${MAX_UPLOADS_PER_USER}.`
+  let hint = `Préfère les liens quand l’image existe en ligne : ils ne comptent pas dans la limite. Depuis l’appareil, encore ${leftThisWeek(quotaAfter)} sur ${MAX_SENT_PER_WEEK} cette semaine.`
   if (isFull) hint = `${MAX_IMAGES_PER_ELEMENT} images au maximum par élément.`
-  else if (quotaReached)
-    hint = `Limite de ${MAX_UPLOADS_PER_USER} images importées atteinte. Tu peux toujours ajouter une image par lien, ou retirer une image importée.`
+  else if (isStorageFull(quotaAfter)) hint = STORAGE_FULL_MESSAGE
+  else if (isWeekReached(quotaAfter)) hint = WEEK_REACHED_MESSAGE
 
   return (
     <section className={styles.editor} aria-label={title}>
@@ -109,7 +116,7 @@ export function ImageEditor({
         </Button>
         <Button
           variant="outlined"
-          disabled={disabled || isFull || quotaReached}
+          disabled={disabled || isFull || roomInQuota(quotaAfter) === 0}
           onClick={() => fileInput.current?.click()}
         >
           <Icon name="addPhoto" size={18} />

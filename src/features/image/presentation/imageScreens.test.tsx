@@ -9,7 +9,8 @@ import {
 import { testUser } from '../../../test/FakeAuthRepository'
 import type { FakeImageRepository } from '../../../test/FakeImageRepository'
 import { renderApp, TEST_USER_ID as U } from '../../../test/renderApp'
-import { MAX_UPLOADS_PER_USER, type ElementImage } from '../domain/entities/ElementImage'
+import type { ElementImage } from '../domain/entities/ElementImage'
+import { MAX_SENT_PER_WEEK } from '../domain/entities/ImageQuota'
 
 const base = {
   user: testUser(),
@@ -93,23 +94,34 @@ test('when the images cannot be sent, nothing is saved and the form stays', asyn
   expect(await definitionRepository.getDefinitions(U)).toHaveLength(0)
 })
 
-test('once the limit of sent images is reached, only links can be added', async () => {
-  const half = MAX_UPLOADS_PER_USER / 2
+test('the editor says how many images can still be sent this week', async () => {
+  const { user } = renderApp({ ...base, path: '/chapters/chapter-1', imagesSentThisWeek: 48 })
+  await user.click(await screen.findByRole('button', { name: 'Nouvelle définition' }))
+  const dialog = screen.getByRole('dialog', { name: 'Nouvelle définition' })
+  expect(within(dialog).getByText(/encore 2 sur 50 cette semaine/)).toBeInTheDocument()
+  // Only two of the three picked files fit
+  await user.upload(within(dialog).getByLabelText('Choisir des images sur l’appareil'), [
+    photo(),
+    photo(),
+    photo(),
+  ])
+  expect(within(dialog).getByText('2 / 5')).toBeInTheDocument()
+  expect(within(dialog).getByRole('button', { name: 'Ajouter depuis l’appareil' })).toBeDisabled()
+})
+
+test('once the limit of the week is reached, only links can be added', async () => {
   const { user } = renderApp({
     ...base,
     path: '/chapters/chapter-1',
-    definitions: [
-      testDefinitionText({ images: Array.from({ length: half }, (_, i) => uploaded(i)) }),
-    ],
-    flashcards: [
-      testFlashcardText({ images: Array.from({ length: half }, (_, i) => uploaded(half + i)) }),
-    ],
+    imagesSentThisWeek: MAX_SENT_PER_WEEK,
   })
   await user.click(await screen.findByRole('button', { name: 'Nouvelle définition' }))
   const dialog = screen.getByRole('dialog', { name: 'Nouvelle définition' })
   expect(within(dialog).getByRole('button', { name: 'Ajouter depuis l’appareil' })).toBeDisabled()
   expect(within(dialog).getByRole('button', { name: 'Ajouter par lien' })).toBeEnabled()
-  expect(within(dialog).getByText(/Limite de 50 images importées atteinte/)).toBeInTheDocument()
+  expect(
+    within(dialog).getByText(/Limite de 50 images importées par semaine atteinte/),
+  ).toBeInTheDocument()
 })
 
 test('the images of a definition open in full screen', async () => {
@@ -191,7 +203,7 @@ test('the (i) button explains how to host an image and paste its link', async ()
   const hosting = 'Héberger une image et coller son lien'
   await user.click(screen.getByRole('button', { name: hosting }))
   const info = screen.getByRole('dialog', { name: hosting })
-  expect(within(info).getByText(/limitées à 50 par compte/)).toBeInTheDocument()
+  expect(within(info).getByText(/limitées à 50 par semaine/)).toBeInTheDocument()
   expect(within(info).getByRole('link', { name: 'Postimages' })).toHaveAttribute(
     'href',
     'https://postimages.org',

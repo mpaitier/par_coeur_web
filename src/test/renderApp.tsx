@@ -35,6 +35,7 @@ import { LocalStorageSettingsRepository } from '../features/settings/data/reposi
 import { FakeLibraryRepository, type SharedData } from './FakeLibraryRepository'
 import { FakeUserDataRepository } from './FakeUserDataRepository'
 import { FakeImageRepository } from './FakeImageRepository'
+import { FakeImageUsageRepository } from './FakeImageUsageRepository'
 import { FakeSchoolRepository } from './FakeSchoolRepository'
 import { FakeTermsRepository } from './FakeTermsRepository'
 import { FollowRepositoryImpl } from '../features/library/data/repositories/FollowRepositoryImpl'
@@ -65,6 +66,8 @@ export interface TestData {
   readonly follows?: FollowedUser[]
   // What other users shared
   readonly shared?: SharedData
+  // Images already sent this week
+  readonly imagesSentThisWeek?: number
 }
 
 const memory = <T,>(items: T[] = []) => new InMemoryListStore<T>({ [TEST_USER_ID]: items })
@@ -95,6 +98,7 @@ export function createTestRepositories(data: TestData = {}) {
     flashcardRepository: new FlashcardRepositoryImpl(stores.flashcards, stores.flashcardProgress),
     deadlineRepository: new DeadlineRepositoryImpl(stores.deadlines),
     imageRepository: new FakeImageRepository(),
+    imageUsageRepository: new FakeImageUsageRepository(data.imagesSentThisWeek),
     libraryEntryRepository: new LibraryEntryRepositoryImpl(stores.library),
     userDataRepository: new FakeUserDataRepository(Object.values(stores)),
     libraryRepository: new FakeLibraryRepository(data.shared),

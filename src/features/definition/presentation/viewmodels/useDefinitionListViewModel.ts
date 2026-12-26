@@ -110,7 +110,7 @@ export function useDefinitionListViewModel(userId: string, chapterId: string) {
       setFlashcardSort(next)
       settingsRepository.setFlashcardSort(next)
     },
-    uploadedImageCount: images.uploadedCount,
+    imageQuota: images.quota,
     // Sends the picked images, then saves the definition. The outcome gives
     // the saved term, to show it under the form.
     addDefinition: async (

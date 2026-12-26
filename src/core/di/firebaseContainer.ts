@@ -28,6 +28,8 @@ import { FlashcardRepositoryImpl } from '../../features/flashcard/data/repositor
 import { GitHubAndroidAppRepository } from '../../features/download/data/repositories/GitHubAndroidAppRepository'
 import { feedbackMapping } from '../../features/feedback/data/models/FeedbackModel'
 import { FeedbackRepositoryImpl } from '../../features/feedback/data/repositories/FeedbackRepositoryImpl'
+import { FirestoreImageUsageDataSource } from '../../features/image/data/datasources/FirestoreImageUsageDataSource'
+import { ImageUsageRepositoryImpl } from '../../features/image/data/repositories/ImageUsageRepositoryImpl'
 import { FirebaseImageRepository } from '../../features/image/data/repositories/FirebaseImageRepository'
 import { followMapping } from '../../features/library/data/models/FollowModel'
 import { FollowRepositoryImpl } from '../../features/library/data/repositories/FollowRepositoryImpl'
@@ -114,6 +116,9 @@ export function createFirebaseContainer(): AppContainer {
     ),
     deadlineRepository: new DeadlineRepositoryImpl(store(firestore, DEADLINES, deadlineMapping)),
     imageRepository,
+    imageUsageRepository: new ImageUsageRepositoryImpl(
+      new FirestoreImageUsageDataSource(collection(firestore, USERS)),
+    ),
     libraryEntryRepository: new LibraryEntryRepositoryImpl(
       store(firestore, LIBRARY, libraryEntryMapping),
     ),

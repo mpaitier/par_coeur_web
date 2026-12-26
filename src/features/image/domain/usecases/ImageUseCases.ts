@@ -1,18 +1,23 @@
 import type { DefinitionRepository } from '../../../definition/domain/repositories/DefinitionRepository'
 import type { FlashcardRepository } from '../../../flashcard/domain/repositories/FlashcardRepository'
 import {
-  countUploads,
   imageErrorOf,
   isStored,
   linkImage,
   MAX_IMAGES_PER_ELEMENT,
-  MAX_UPLOADS_PER_USER,
-  sameImage,
   type ElementImage,
   type ImageError,
   type ImageInput,
 } from '../entities/ElementImage'
+import {
+  countStored,
+  MAX_SENT_PER_WEEK,
+  MAX_STORED_IMAGES,
+  quotaAfterSave,
+  type ImageQuota,
+} from '../entities/ImageQuota'
 import type { ImageRepository } from '../repositories/ImageRepository'
+import type { ImageUsageRepository } from '../repositories/ImageUsageRepository'
 
 // A file left in Storage that no element uses is deleted after a day: the
 // delay leaves time to an editor, maybe on another device, that has sent a
@@ -23,33 +28,51 @@ export type PreparedImages =
   | { readonly ok: true; readonly images: readonly ElementImage[] }
   | { readonly ok: false; readonly error: ImageError }
 
-// Images the user sent from the device, in all their definitions and
-// flashcards. Copies from the library and links do not count.
-export function uploadedImageCount(
-  definitions: readonly { readonly images: readonly ElementImage[] }[],
-  flashcards: readonly { readonly images: readonly ElementImage[] }[],
-): number {
-  return [...definitions, ...flashcards].reduce((sum, it) => sum + countUploads(it.images), 0)
+// Images sent this week, and images stored in all the definitions and
+// flashcards of the user, like ObserveImageQuotaUseCase.kt
+export class GetImageQuotaUseCase {
+  readonly #definitions: DefinitionRepository
+  readonly #flashcards: FlashcardRepository
+  readonly #usage: ImageUsageRepository
+
+  constructor(
+    definitions: DefinitionRepository,
+    flashcards: FlashcardRepository,
+    usage: ImageUsageRepository,
+  ) {
+    this.#definitions = definitions
+    this.#flashcards = flashcards
+    this.#usage = usage
+  }
+
+  async execute(userId: string): Promise<ImageQuota> {
+    const [definitions, flashcards, sentThisWeek] = await Promise.all([
+      this.#definitions.getDefinitions(userId),
+      this.#flashcards.getFlashcards(userId),
+      this.#usage.getSentThisWeek(userId),
+    ])
+    return { sentThisWeek, stored: countStored([...definitions, ...flashcards]) }
+  }
 }
 
 // First step of saving an element with images: checks the limits, then sends
 // the files picked on the device. If a file fails, the ones already sent are
-// deleted and nothing is saved. original is what the element had before,
-// empty for a new element: its sent images are already counted. Same as
-// PrepareImagesUseCase.kt.
+// deleted, nothing is saved and nothing counts in the week. original is what
+// the element had before, empty for a new element: its images are already
+// counted as stored. Same as PrepareImagesUseCase.kt.
 export class PrepareImagesUseCase {
   readonly #images: ImageRepository
-  readonly #definitions: DefinitionRepository
-  readonly #flashcards: FlashcardRepository
+  readonly #usage: ImageUsageRepository
+  readonly #getQuota: GetImageQuotaUseCase
 
   constructor(
     images: ImageRepository,
-    definitions: DefinitionRepository,
-    flashcards: FlashcardRepository,
+    usage: ImageUsageRepository,
+    getQuota: GetImageQuotaUseCase,
   ) {
     this.#images = images
-    this.#definitions = definitions
-    this.#flashcards = flashcards
+    this.#usage = usage
+    this.#getQuota = getQuota
   }
 
   async execute(
@@ -58,18 +81,15 @@ export class PrepareImagesUseCase {
     inputs: readonly ImageInput[],
   ): Promise<PreparedImages> {
     if (inputs.length > MAX_IMAGES_PER_ELEMENT) return { ok: false, error: 'TOO_MANY' }
-    const newFiles = inputs.filter((it) => it.kind === 'file').length
-    if (newFiles > 0) {
-      const [definitions, flashcards] = await Promise.all([
-        this.#definitions.getDefinitions(userId),
-        this.#flashcards.getFlashcards(userId),
-      ])
-      const kept = inputs.flatMap((it) => (it.kind === 'existing' ? [it.image] : []))
-      const removedUploads = countUploads(
-        original.filter((it) => !kept.some((k) => sameImage(k, it))),
-      )
-      const after = uploadedImageCount(definitions, flashcards) - removedUploads + newFiles
-      if (after > MAX_UPLOADS_PER_USER) return { ok: false, error: 'QUOTA_REACHED' }
+    if (inputs.some((it) => it.kind === 'file')) {
+      let quota: ImageQuota
+      try {
+        quota = quotaAfterSave(await this.#getQuota.execute(userId), original, inputs)
+      } catch (error) {
+        return { ok: false, error: imageErrorOf(error) }
+      }
+      if (quota.sentThisWeek > MAX_SENT_PER_WEEK) return { ok: false, error: 'WEEK_REACHED' }
+      if (quota.stored > MAX_STORED_IMAGES) return { ok: false, error: 'STORAGE_FULL' }
     }
 
     const sent: ElementImage[] = []
@@ -84,6 +104,7 @@ export class PrepareImagesUseCase {
           images.push(uploaded)
         }
       }
+      if (sent.length > 0) await this.#usage.recordSent(userId, sent.length)
       return { ok: true, images }
     } catch (error) {
       await Promise.allSettled(sent.map((it) => this.#images.delete(it)))

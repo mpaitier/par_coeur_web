@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Button } from '../../../../shared/components/Button'
 import { Dialog } from '../../../../shared/components/Dialog'
 import type { ImageError, ImageInput } from '../../../image/domain/entities/ElementImage'
+import type { ImageQuota } from '../../../image/domain/entities/ImageQuota'
 import { ImageEditor } from '../../../image/presentation/components/ImageEditor'
 import { imageErrorMessage } from '../../../image/presentation/components/imageLabels'
 import type { SaveOutcome } from '../../../image/presentation/viewmodels/useImageEditing'
@@ -14,19 +15,15 @@ interface NewDefinitionDialogProps {
     content: string,
     images: readonly ImageInput[],
   ) => Promise<SaveOutcome>
-  // Images the user already sent from the device, for the limit
-  readonly uploadedImageCount: number
+  // What the user can still add, for the limits
+  readonly imageQuota: ImageQuota
   readonly onDismiss: () => void
 }
 
 // Adds definitions one after the other: after each one the fields are emptied
 // and "« Diode » ajoutée" is shown, like "En ajouter une autre ?" on Android.
 // The picked images are only sent when the definition is added.
-export function NewDefinitionDialog({
-  onAdd,
-  uploadedImageCount,
-  onDismiss,
-}: NewDefinitionDialogProps) {
+export function NewDefinitionDialog({ onAdd, imageQuota, onDismiss }: NewDefinitionDialogProps) {
   const [term, setTerm] = useState('')
   const [content, setContent] = useState('')
   const [images, setImages] = useState<readonly ImageInput[]>([])
@@ -90,7 +87,7 @@ export function NewDefinitionDialog({
             setImages(value)
             setError(null)
           }}
-          uploadedCount={uploadedImageCount}
+          quota={imageQuota}
           disabled={saving}
         />
       </form>

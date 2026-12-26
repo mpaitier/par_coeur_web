@@ -129,7 +129,7 @@ export function DefinitionDetailScreen() {
                 setDraft((d) => d && { ...d, images })
                 setSaveError(null)
               }}
-              uploadedCount={vm.uploadedImageCount}
+              quota={vm.imageQuota}
               original={definition.images}
               disabled={saving}
             />

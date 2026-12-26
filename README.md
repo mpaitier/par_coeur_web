@@ -55,7 +55,7 @@ Ces valeurs ne sont pas des secrets au sens strict (elles finissent dans le Java
 
 ### Images
 
-Les définitions et les questions des flashcards peuvent avoir jusqu'à 5 images, comme dans l'app : un lien vers une image en ligne, ou un fichier de l'appareil compressé dans le navigateur (JPEG, 1600 px au plus) puis envoyé sur Firebase Storage, dans la limite de 50 par compte. Le bouton (i) à côté des images explique comment héberger une image sur Postimages ou ImgBB et coller son lien direct, qui ne compte pas dans la limite. Les règles de Storage (`storage.rules`) sont versionnées dans le dépôt Android, comme celles de Firestore.
+Les définitions et les questions des flashcards peuvent avoir jusqu'à 5 images, comme dans l'app : un lien vers une image en ligne, ou un fichier de l'appareil compressé dans le navigateur (JPEG, 1600 px au plus) puis envoyé sur Firebase Storage, dans la limite de 50 par semaine et de 1 000 images stockées par compte, copies de la librairie comprises. La semaine va du lundi au dimanche ; elle est comptée avec les envois de l'app dans `users/{uid}` (`imageWeek`, `imageWeekCount`), et supprimer une image ne rend pas sa place. Le bouton (i) à côté des images explique comment héberger une image sur Postimages ou ImgBB et coller son lien direct, qui ne compte pas dans la limite. Les règles de Storage (`storage.rules`) sont versionnées dans le dépôt Android, comme celles de Firestore.
 
 Copier depuis la librairie un élément dont l'image a été importée duplique le fichier : le navigateur doit pouvoir le lire, ce que Storage refuse tant que le bucket n'autorise pas les adresses du site (CORS). À faire une fois, avec le fichier `storage-cors.json` du dépôt :
 
@@ -79,7 +79,7 @@ Les paramètres ont trois onglets, comme dans l'app : Préférences (Apparence),
 
 La partie Aide envoie un bug ou une idée dans la collection `feedback`, avec la version du site (celle de `package.json`) et le navigateur à la place du téléphone. L'adresse du compte n'est jointe que si la case « J'accepte d'être recontacté » est cochée. La Cloud Function `notifyFeedback` du dépôt Android l'envoie ensuite par e-mail.
 
-La partie Sauvegarde exporte le compte en JSON ou en ZIP, au même format que l'app (décrit dans `docs/sauvegarde.md` du dépôt Android) : un fichier exporté par l'app s'importe sur le site, et inversement. Le ZIP est fait dans le navigateur avec [fflate](https://github.com/101arrowz/fflate). L'import ajoute tout à côté de l'existant, avec de nouveaux ids et la progression ; les cours reviennent non publiés, et les images d'un ZIP sont envoyées à nouveau dans la limite de 50.
+La partie Sauvegarde exporte le compte en JSON ou en ZIP, au même format que l'app (décrit dans `docs/sauvegarde.md` du dépôt Android) : un fichier exporté par l'app s'importe sur le site, et inversement. Le ZIP est fait dans le navigateur avec [fflate](https://github.com/101arrowz/fflate). L'import ajoute tout à côté de l'existant, avec de nouveaux ids et la progression ; les cours reviennent non publiés, et les images d'un ZIP sont envoyées à nouveau dans les limites de la semaine et du compte.
 
 ### Pages utilisateur et abonnements
 

@@ -125,8 +125,8 @@ export function BackupSection() {
           </p>
           {state.pending.imageFiles.size > 0 && (
             <SettingsInfo>
-              Les images du ZIP sont envoyées à nouveau tant que la limite d’images n’est pas
-              atteinte. Les autres restent en lien vers leur ancienne adresse.
+              Les images du ZIP sont envoyées à nouveau tant que la limite d’images de la semaine
+              n’est pas atteinte. Les autres restent en lien vers leur ancienne adresse.
             </SettingsInfo>
           )}
         </Dialog>

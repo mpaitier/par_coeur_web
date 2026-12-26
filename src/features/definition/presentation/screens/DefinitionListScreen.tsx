@@ -148,14 +148,14 @@ export function DefinitionListScreen() {
       {creating && tab === 'definitions' && (
         <NewDefinitionDialog
           onAdd={vm.addDefinition}
-          uploadedImageCount={vm.uploadedImageCount}
+          imageQuota={vm.imageQuota}
           onDismiss={() => setCreating(false)}
         />
       )}
       {creating && tab === 'flashcards' && (
         <NewFlashcardDialog
           onAdd={vm.addFlashcard}
-          uploadedImageCount={vm.uploadedImageCount}
+          imageQuota={vm.imageQuota}
           onDismiss={() => setCreating(false)}
         />
       )}

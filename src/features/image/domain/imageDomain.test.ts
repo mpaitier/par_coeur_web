@@ -13,14 +13,14 @@ import {
   isValidImageLink,
   linkImage,
   MAX_IMAGES_PER_ELEMENT,
-  MAX_UPLOADS_PER_USER,
-  uploadsAfterSave,
   type ElementImage,
   type ImageInput,
 } from './entities/ElementImage'
+import { MAX_SENT_PER_WEEK, MAX_STORED_IMAGES, quotaAfterSave } from './entities/ImageQuota'
 import {
   CleanUpImagesUseCase,
   CopyImagesUseCase,
+  GetImageQuotaUseCase,
   PrepareImagesUseCase,
   ReleaseImagesUseCase,
 } from './usecases/ImageUseCases'
@@ -43,11 +43,13 @@ const file = (name = 'photo'): ImageInput => ({
 })
 const existing = (image: ElementImage): ImageInput => ({ kind: 'existing', image })
 
-// An account holding `count` sent images, half on definitions, half on flashcards
-function withUploads(count: number) {
+// An account storing `count` images, half on definitions, half on flashcards,
+// which sent `sent` images this week
+function withImages(count: number, sent = 0) {
   const half = Math.floor(count / 2)
   const images = new FakeImageRepository()
   const repositories = createTestRepositories({
+    imagesSentThisWeek: sent,
     definitions: [
       testDefinitionText({ images: Array.from({ length: half }, (_, i) => uploaded(i)) }),
     ],
@@ -57,54 +59,87 @@ function withUploads(count: number) {
       }),
     ],
   })
-  const prepare = new PrepareImagesUseCase(
-    images,
+  const usage = repositories.imageUsageRepository
+  const getQuota = new GetImageQuotaUseCase(
     repositories.definitionRepository,
     repositories.flashcardRepository,
+    usage,
   )
-  return { images, prepare }
+  const prepare = new PrepareImagesUseCase(images, usage, getQuota)
+  return { images, usage, getQuota, prepare }
 }
 
 test('picked files are sent and the other images are kept, in order', async () => {
-  const { images, prepare } = withUploads(0)
+  const { images, usage, prepare } = withImages(0)
   const result = await prepare.execute(U, [link], [file('a'), existing(link), file('b')])
   expect(result.ok && result.images.map((it) => it.origin)).toEqual(['UPLOAD', 'LINK', 'UPLOAD'])
   expect(images.files.size).toBe(2)
+  expect(usage.sent).toBe(2)
 })
 
-test('a new file is refused once the limit is reached, a link is not', async () => {
-  const { images, prepare } = withUploads(MAX_UPLOADS_PER_USER)
-  expect(await prepare.execute(U, [], [file()])).toEqual({ ok: false, error: 'QUOTA_REACHED' })
+test('a new file is refused once the limit of the week is reached, a link is not', async () => {
+  const { images, prepare } = withImages(0, MAX_SENT_PER_WEEK)
+  expect(await prepare.execute(U, [], [file()])).toEqual({ ok: false, error: 'WEEK_REACHED' })
   expect(images.files.size).toBe(0)
   expect(await prepare.execute(U, [], [existing(link)])).toEqual({ ok: true, images: [link] })
 })
 
-test('replacing a sent image of the element frees its place', async () => {
-  const { prepare } = withUploads(MAX_UPLOADS_PER_USER)
+test('replacing a sent image does not give its place back in the week', async () => {
+  const { prepare } = withImages(1, MAX_SENT_PER_WEEK)
   const result = await prepare.execute(U, [uploaded(0)], [file()])
-  expect(result.ok).toBe(true)
+  expect(result).toEqual({ ok: false, error: 'WEEK_REACHED' })
+})
+
+test('once the storage is full, a stored image must be removed to add one', async () => {
+  const { prepare } = withImages(MAX_STORED_IMAGES)
+  expect(await prepare.execute(U, [], [file()])).toEqual({ ok: false, error: 'STORAGE_FULL' })
+  expect((await prepare.execute(U, [uploaded(0)], [file()])).ok).toBe(true)
+})
+
+test('sent images and copies are stored, links are not', async () => {
+  const repositories = createTestRepositories({
+    imagesSentThisWeek: 7,
+    definitions: [testDefinitionText({ images: [link, uploaded(0), copied] })],
+    flashcards: [testFlashcardText({ images: [uploaded(1)] })],
+  })
+  const getQuota = new GetImageQuotaUseCase(
+    repositories.definitionRepository,
+    repositories.flashcardRepository,
+    repositories.imageUsageRepository,
+  )
+  expect(await getQuota.execute(U)).toEqual({ sentThisWeek: 7, stored: 3 })
 })
 
 test('an element has at most a few images', async () => {
-  const { prepare } = withUploads(0)
+  const { prepare } = withImages(0)
   const inputs = Array.from({ length: MAX_IMAGES_PER_ELEMENT + 1 }, () => existing(link))
   expect(await prepare.execute(U, [], inputs)).toEqual({ ok: false, error: 'TOO_MANY' })
 })
 
 test('when a file fails, the files already sent are deleted', async () => {
-  const { images, prepare } = withUploads(0)
+  const { images, usage, prepare } = withImages(0)
   const bad = file('bad')
   if (bad.kind === 'file') images.unreadable.add(bad.file)
   const result = await prepare.execute(U, [], [file('good'), bad])
   expect(result).toEqual({ ok: false, error: 'UNREADABLE' })
   expect(images.files.size).toBe(0)
   expect(images.deleted).toHaveLength(1)
+  expect(usage.sent).toBe(0)
 })
 
-test('the count shown in the editor follows the removed and the new images', () => {
-  expect(uploadsAfterSave(10, [uploaded(0), link], [existing(link), file()])).toBe(10)
-  expect(uploadsAfterSave(10, [uploaded(0)], [existing(uploaded(0)), file()])).toBe(11)
-  expect(uploadsAfterSave(10, [copied], [])).toBe(10)
+test('a removed image frees its place in the storage, not in the week', () => {
+  const quota = { sentThisWeek: 10, stored: 20 }
+  const after = (original: ElementImage[], inputs: ImageInput[]) =>
+    quotaAfterSave(quota, original, inputs)
+  expect(after([uploaded(0), link], [existing(link), file()])).toEqual({
+    sentThisWeek: 11,
+    stored: 20,
+  })
+  expect(after([uploaded(0)], [existing(uploaded(0)), file()])).toEqual({
+    sentThisWeek: 11,
+    stored: 21,
+  })
+  expect(after([copied], [])).toEqual({ sentThisWeek: 10, stored: 19 })
 })
 
 test('saving deletes the stored images the element no longer has', async () => {

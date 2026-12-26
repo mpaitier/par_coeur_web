@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Button } from '../../../../shared/components/Button'
 import { Dialog } from '../../../../shared/components/Dialog'
 import type { ImageError, ImageInput } from '../../../image/domain/entities/ElementImage'
+import type { ImageQuota } from '../../../image/domain/entities/ImageQuota'
 import { ImageEditor } from '../../../image/presentation/components/ImageEditor'
 import { imageErrorMessage } from '../../../image/presentation/components/imageLabels'
 import type { SaveOutcome } from '../../../image/presentation/viewmodels/useImageEditing'
@@ -15,8 +16,8 @@ import { FlashcardFields } from './FlashcardFields'
 
 interface NewFlashcardDialogProps {
   readonly onAdd: (draft: FlashcardDraft, images: readonly ImageInput[]) => Promise<SaveOutcome>
-  // Images the user already sent from the device, for the limit
-  readonly uploadedImageCount: number
+  // What the user can still add, for the limits
+  readonly imageQuota: ImageQuota
   readonly onDismiss: () => void
 }
 
@@ -24,11 +25,7 @@ interface NewFlashcardDialogProps {
 // with the question and are only sent when the flashcard is added. It opens
 // in Simple; the mode chosen stays for the next flashcards until it closes.
 // In Avancé, a switch keeps the answer template for the next flashcard.
-export function NewFlashcardDialog({
-  onAdd,
-  uploadedImageCount,
-  onDismiss,
-}: NewFlashcardDialogProps) {
+export function NewFlashcardDialog({ onAdd, imageQuota, onDismiss }: NewFlashcardDialogProps) {
   const [draft, setDraft] = useState(EMPTY_DRAFT)
   const [advanced, setAdvanced] = useState(false)
   const [keepTemplate, setKeepTemplate] = useState(false)
@@ -100,7 +97,7 @@ export function NewFlashcardDialog({
             setImages(value)
             setError(null)
           }}
-          uploadedCount={uploadedImageCount}
+          quota={imageQuota}
           disabled={saving}
         />
       </form>
