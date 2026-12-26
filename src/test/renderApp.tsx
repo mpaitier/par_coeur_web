@@ -23,6 +23,7 @@ import type {
   FlashcardText,
 } from '../features/flashcard/data/models/FlashcardModels'
 import { FlashcardRepositoryImpl } from '../features/flashcard/data/repositories/FlashcardRepositoryImpl'
+import { LocalStorageImageCleanupDateRepository } from '../features/image/data/repositories/LocalStorageImageCleanupDateRepository'
 import type { LibraryEntry } from '../features/library/domain/entities/LibraryEntry'
 import { LibraryEntryRepositoryImpl } from '../features/library/data/repositories/LibraryEntryRepositoryImpl'
 import { LocalStorageLastPlaceRepository } from '../features/year/data/repositories/LocalStorageLastPlaceRepository'
@@ -35,6 +36,7 @@ import { LocalStorageSettingsRepository } from '../features/settings/data/reposi
 import { FakeLibraryRepository, type SharedData } from './FakeLibraryRepository'
 import { FakeUserDataRepository } from './FakeUserDataRepository'
 import { FakeImageRepository } from './FakeImageRepository'
+import { FakeImageUsageRepository } from './FakeImageUsageRepository'
 import { FakeSchoolRepository } from './FakeSchoolRepository'
 import { FakeTermsRepository } from './FakeTermsRepository'
 import { FollowRepositoryImpl } from '../features/library/data/repositories/FollowRepositoryImpl'
@@ -65,6 +67,8 @@ export interface TestData {
   readonly follows?: FollowedUser[]
   // What other users shared
   readonly shared?: SharedData
+  // Images already sent this week
+  readonly imagesSentThisWeek?: number
 }
 
 const memory = <T,>(items: T[] = []) => new InMemoryListStore<T>({ [TEST_USER_ID]: items })
@@ -95,12 +99,14 @@ export function createTestRepositories(data: TestData = {}) {
     flashcardRepository: new FlashcardRepositoryImpl(stores.flashcards, stores.flashcardProgress),
     deadlineRepository: new DeadlineRepositoryImpl(stores.deadlines),
     imageRepository: new FakeImageRepository(),
+    imageUsageRepository: new FakeImageUsageRepository(data.imagesSentThisWeek),
     libraryEntryRepository: new LibraryEntryRepositoryImpl(stores.library),
     userDataRepository: new FakeUserDataRepository(Object.values(stores)),
     libraryRepository: new FakeLibraryRepository(data.shared),
     reportRepository: new ReportRepositoryImpl(stores.reports),
     blockRepository: new BlockRepositoryImpl(stores.blocks),
     followRepository: new FollowRepositoryImpl(stores.follows),
+    imageCleanupDateRepository: new LocalStorageImageCleanupDateRepository(localStorage),
     lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
     recentColorRepository: new LocalStorageRecentColorRepository(localStorage),
     settingsRepository: new LocalStorageSettingsRepository(localStorage),

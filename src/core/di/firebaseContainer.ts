@@ -28,7 +28,10 @@ import { FlashcardRepositoryImpl } from '../../features/flashcard/data/repositor
 import { GitHubAndroidAppRepository } from '../../features/download/data/repositories/GitHubAndroidAppRepository'
 import { feedbackMapping } from '../../features/feedback/data/models/FeedbackModel'
 import { FeedbackRepositoryImpl } from '../../features/feedback/data/repositories/FeedbackRepositoryImpl'
+import { FirestoreImageUsageDataSource } from '../../features/image/data/datasources/FirestoreImageUsageDataSource'
+import { ImageUsageRepositoryImpl } from '../../features/image/data/repositories/ImageUsageRepositoryImpl'
 import { FirebaseImageRepository } from '../../features/image/data/repositories/FirebaseImageRepository'
+import { LocalStorageImageCleanupDateRepository } from '../../features/image/data/repositories/LocalStorageImageCleanupDateRepository'
 import { followMapping } from '../../features/library/data/models/FollowModel'
 import { FollowRepositoryImpl } from '../../features/library/data/repositories/FollowRepositoryImpl'
 import { libraryEntryMapping } from '../../features/library/data/models/LibraryEntryModel'
@@ -114,9 +117,13 @@ export function createFirebaseContainer(): AppContainer {
     ),
     deadlineRepository: new DeadlineRepositoryImpl(store(firestore, DEADLINES, deadlineMapping)),
     imageRepository,
+    imageUsageRepository: new ImageUsageRepositoryImpl(
+      new FirestoreImageUsageDataSource(collection(firestore, USERS)),
+    ),
     libraryEntryRepository: new LibraryEntryRepositoryImpl(
       store(firestore, LIBRARY, libraryEntryMapping),
     ),
+    imageCleanupDateRepository: new LocalStorageImageCleanupDateRepository(localStorage),
     lastPlaceRepository: new LocalStorageLastPlaceRepository(localStorage),
     recentColorRepository: new LocalStorageRecentColorRepository(localStorage),
     settingsRepository: new LocalStorageSettingsRepository(localStorage),

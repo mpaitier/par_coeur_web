@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Button } from '../../../../shared/components/Button'
 import { Dialog } from '../../../../shared/components/Dialog'
 import { IconButton } from '../../../../shared/components/IconButton'
-import { MAX_UPLOADS_PER_USER } from '../../domain/entities/ElementImage'
+import { MAX_SENT_PER_WEEK } from '../../domain/entities/ImageQuota'
 import styles from './Images.module.css'
 
 const TITLE = 'Héberger une image et coller son lien'
@@ -32,9 +32,9 @@ export function ImageHostingInfoButton() {
           }
         >
           <p className={styles.infoText}>
-            Les images importées depuis l’appareil sont limitées à {MAX_UPLOADS_PER_USER} par
-            compte. Une image ajoutée par un lien ne compte pas : envoie-la sur un hébergeur
-            gratuit, puis colle son lien direct ici.
+            Les images importées depuis l’appareil sont limitées à {MAX_SENT_PER_WEEK} par semaine.
+            Une image ajoutée par un lien ne compte pas : envoie-la sur un hébergeur gratuit, puis
+            colle son lien direct ici.
           </p>
           <p className={styles.infoText}>
             <a href="https://postimages.org" target="_blank" rel="noreferrer">

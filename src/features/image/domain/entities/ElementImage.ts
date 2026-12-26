@@ -1,6 +1,6 @@
-// Where an image comes from, same values as ImageOrigin.kt. Only UPLOAD counts
-// in the limit of the user: a COPY is a file duplicated from the library, a
-// LINK is a web address.
+// Where an image comes from, same values as ImageOrigin.kt. An UPLOAD counts
+// in the limit of the week, a COPY (a file duplicated from the library) only
+// in the stored images, and a LINK (a web address) in neither. See ImageQuota.
 export const IMAGE_ORIGINS = ['LINK', 'UPLOAD', 'COPY'] as const
 export type ImageOrigin = (typeof IMAGE_ORIGINS)[number]
 
@@ -20,15 +20,15 @@ export type ImageInput =
   | { readonly kind: 'existing'; readonly image: ElementImage }
   | { readonly kind: 'file'; readonly file: Blob; readonly previewUrl: string }
 
-// Same limits as ImageLimits.kt
-export const MAX_UPLOADS_PER_USER = 50
+// Same limit as ImageLimits.kt; those of the account are in ImageQuota
 export const MAX_IMAGES_PER_ELEMENT = 5
 
-// QUOTA_REACHED: the user already sent MAX_UPLOADS_PER_USER images.
+// WEEK_REACHED: the user already sent MAX_SENT_PER_WEEK images this week.
+// STORAGE_FULL: MAX_STORED_IMAGES images are already stored for the user.
 // TOO_MANY: more than MAX_IMAGES_PER_ELEMENT on the element.
 // NETWORK: offline, or Firebase Storage did not answer.
 // UNREADABLE: the picked file could not be read as an image.
-export type ImageError = 'QUOTA_REACHED' | 'TOO_MANY' | 'NETWORK' | 'UNREADABLE'
+export type ImageError = 'WEEK_REACHED' | 'STORAGE_FULL' | 'TOO_MANY' | 'NETWORK' | 'UNREADABLE'
 
 export class ImageException extends Error {
   readonly error: ImageError
@@ -47,23 +47,8 @@ export const linkImage = (url: string): ElementImage => ({ url, origin: 'LINK', 
 export const isStored = (image: ElementImage): boolean =>
   image.origin !== 'LINK' && image.storagePath !== ''
 
-export const countUploads = (images: readonly ElementImage[]): number =>
-  images.filter((it) => it.origin === 'UPLOAD').length
-
 export const sameImage = (a: ElementImage, b: ElementImage): boolean =>
   a.url === b.url && a.storagePath === b.storagePath && a.origin === b.origin
-
-// Images the user will have sent once an editor is saved: the current count,
-// without the sent images removed from the element, with the new files
-export function uploadsAfterSave(
-  uploadedCount: number,
-  original: readonly ElementImage[],
-  inputs: readonly ImageInput[],
-): number {
-  const kept = inputs.flatMap((it) => (it.kind === 'existing' ? [it.image] : []))
-  const removed = countUploads(original.filter((it) => !kept.some((k) => sameImage(k, it))))
-  return uploadedCount - removed + inputs.filter((it) => it.kind === 'file').length
-}
 
 // Turns any failure into an ImageException, for the data layer
 export const asImageException = (error: unknown): ImageException =>

@@ -12,7 +12,9 @@ import type { AndroidAppRepository } from '../../features/download/domain/reposi
 import type { DefinitionRepository } from '../../features/definition/domain/repositories/DefinitionRepository'
 import type { FeedbackRepository } from '../../features/feedback/domain/repositories/FeedbackRepository'
 import type { FlashcardRepository } from '../../features/flashcard/domain/repositories/FlashcardRepository'
+import type { ImageCleanupDateRepository } from '../../features/image/domain/repositories/ImageCleanupDateRepository'
 import type { ImageRepository } from '../../features/image/domain/repositories/ImageRepository'
+import type { ImageUsageRepository } from '../../features/image/domain/repositories/ImageUsageRepository'
 import type { LibraryEntryRepository } from '../../features/library/domain/repositories/LibraryEntryRepository'
 import type { FollowRepository } from '../../features/library/domain/repositories/FollowRepository'
 import type { LibraryRepository } from '../../features/library/domain/repositories/LibraryRepository'
@@ -42,6 +44,10 @@ export interface AppContainer {
   readonly deadlineRepository: DeadlineRepository
   // Images of the definitions and flashcards in Firebase Storage
   readonly imageRepository: ImageRepository
+  // Images sent this week, two fields of the profile document
+  readonly imageUsageRepository: ImageUsageRepository
+  // Last clean-up of the unused images from this browser
+  readonly imageCleanupDateRepository: ImageCleanupDateRepository
   readonly libraryEntryRepository: LibraryEntryRepository
   // What the other users shared
   readonly libraryRepository: LibraryRepository

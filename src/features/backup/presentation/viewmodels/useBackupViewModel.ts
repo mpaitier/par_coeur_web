@@ -79,6 +79,7 @@ export function useBackupViewModel() {
         flashcards: container.flashcardRepository,
         deadlines: container.deadlineRepository,
         images: container.imageRepository,
+        imageUsage: container.imageUsageRepository,
       }),
     }),
     [container],

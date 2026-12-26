@@ -5,13 +5,11 @@ import type { NewDefinition } from '../../../definition/domain/entities/Definiti
 import type { DefinitionRepository } from '../../../definition/domain/repositories/DefinitionRepository'
 import type { Flashcard } from '../../../flashcard/domain/entities/Flashcard'
 import type { FlashcardRepository } from '../../../flashcard/domain/repositories/FlashcardRepository'
-import {
-  linkImage,
-  MAX_UPLOADS_PER_USER,
-  type ElementImage,
-} from '../../../image/domain/entities/ElementImage'
+import { linkImage, type ElementImage } from '../../../image/domain/entities/ElementImage'
+import { roomInQuota, type ImageQuota } from '../../../image/domain/entities/ImageQuota'
 import type { ImageRepository } from '../../../image/domain/repositories/ImageRepository'
-import { uploadedImageCount } from '../../../image/domain/usecases/ImageUseCases'
+import type { ImageUsageRepository } from '../../../image/domain/repositories/ImageUsageRepository'
+import { GetImageQuotaUseCase } from '../../../image/domain/usecases/ImageUseCases'
 import type { YearRepository } from '../../../year/domain/repositories/YearRepository'
 import type { AccountBackup, ImportSummary } from '../entities/AccountBackup'
 
@@ -23,6 +21,7 @@ export interface ImportTargets {
   readonly flashcards: FlashcardRepository
   readonly deadlines: DeadlineRepository
   readonly images: ImageRepository
+  readonly imageUsage: ImageUsageRepository
 }
 
 // Recreates a backup in the account, next to what is already there: nothing
@@ -49,16 +48,8 @@ export class ImportBackupUseCase {
 
   async execute(userId: string, backup: AccountBackup): Promise<ImportSummary> {
     const t = this.#targets
-    const [ownDefinitions, ownFlashcards] = await Promise.all([
-      t.definitions.getDefinitions(userId),
-      t.flashcards.getFlashcards(userId),
-    ])
-    const images = new ImageImport(
-      userId,
-      t.images,
-      backup.imageFiles,
-      uploadedImageCount(ownDefinitions, ownFlashcards),
-    )
+    const getQuota = new GetImageQuotaUseCase(t.definitions, t.flashcards, t.imageUsage)
+    const images = new ImageImport(userId, t, backup.imageFiles, await getQuota.execute(userId))
 
     const yearIds = new Map(backup.years.map((it) => [it.id, this.#newId()]))
     for (const year of backup.years) {
@@ -166,20 +157,20 @@ class ImageImport {
   uploaded = 0
   linked = 0
   readonly #userId: string
-  readonly #repository: ImageRepository
+  readonly #targets: ImportTargets
   readonly #files: ReadonlyMap<string, Blob>
-  #count: number
+  #quota: ImageQuota
 
   constructor(
     userId: string,
-    repository: ImageRepository,
+    targets: ImportTargets,
     files: ReadonlyMap<string, Blob>,
-    count: number,
+    quota: ImageQuota,
   ) {
     this.#userId = userId
-    this.#repository = repository
+    this.#targets = targets
     this.#files = files
-    this.#count = count
+    this.#quota = quota
   }
 
   async restoreAll(images: readonly ElementImage[]): Promise<ElementImage[]> {
@@ -191,10 +182,12 @@ class ImageImport {
   async #restore(image: ElementImage): Promise<ElementImage> {
     if (image.origin === 'LINK') return image
     const file = this.#files.get(image.url)
-    if (file && this.#count < MAX_UPLOADS_PER_USER) {
+    if (file && roomInQuota(this.#quota) > 0) {
       try {
-        const sent = await this.#repository.upload(this.#userId, file)
-        this.#count += 1
+        const sent = await this.#targets.images.upload(this.#userId, file)
+        const { sentThisWeek, stored } = this.#quota
+        this.#quota = { sentThisWeek: sentThisWeek + 1, stored: stored + 1 }
+        await this.#targets.imageUsage.recordSent(this.#userId, 1)
         this.uploaded += 1
         return sent
       } catch {

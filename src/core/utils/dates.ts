@@ -45,3 +45,10 @@ export const fullDateLabel = (date: string): string =>
 // Same with a capital letter, at the start of a title
 export const capitalize = (text: string): string =>
   text.charAt(0).toLocaleUpperCase('fr-FR') + text.slice(1)
+
+// The Monday of the week of a date, as LocalDate.with(previousOrSame(MONDAY))
+export function mondayOf(date: string): string {
+  // getUTCDay: 0 for Sunday; Monday comes first here
+  const daysSinceMonday = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7
+  return addDays(date, -daysSinceMonday)
+}

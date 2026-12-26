@@ -1,7 +1,8 @@
-import { testChapter, testCourse, testDefinitionText } from '../../../test/builders'
+import { testChapter, testCourse } from '../../../test/builders'
 import type { FakeImageRepository } from '../../../test/FakeImageRepository'
 import { createTestRepositories, TEST_USER_ID as U } from '../../../test/renderApp'
-import { MAX_UPLOADS_PER_USER, type ElementImage } from '../../image/domain/entities/ElementImage'
+import type { ElementImage } from '../../image/domain/entities/ElementImage'
+import { MAX_SENT_PER_WEEK } from '../../image/domain/entities/ImageQuota'
 import { storedImage, testBackup } from '../data/backupTestData'
 import type { AccountBackup } from './entities/AccountBackup'
 import { ImportBackupUseCase } from './usecases/ImportBackupUseCase'
@@ -19,6 +20,7 @@ function target(data: Parameters<typeof createTestRepositories>[0] = {}) {
       flashcards: repositories.flashcardRepository,
       deadlines: repositories.deadlineRepository,
       images: repositories.imageRepository,
+      imageUsage: repositories.imageUsageRepository,
     },
     () => `new-${(next += 1)}`,
     () => 999,
@@ -113,13 +115,8 @@ test('the images over the limit stay links', async () => {
     origin: 'UPLOAD',
     storagePath: name,
   })
-  // The account already uses all its uploads but one
-  const account = target({
-    chapters: [testChapter()],
-    definitions: Array.from({ length: MAX_UPLOADS_PER_USER - 1 }, (_, index) =>
-      testDefinitionText({ id: `d${index}`, images: [uploaded(String(index))] }),
-    ),
-  })
+  // The account can only send one more image this week
+  const account = target({ imagesSentThisWeek: MAX_SENT_PER_WEEK - 1 })
   const images = [1, 2, 3].map((it) => uploaded(`new${it}`))
   const backup: AccountBackup = {
     ...testBackup,
@@ -134,6 +131,7 @@ test('the images over the limit stay links', async () => {
   const summary = await account.importer.execute(U, backup)
   expect(summary.uploadedImages).toBe(1)
   expect(summary.linkedImages).toBe(2)
+  expect(account.imageUsageRepository.sent).toBe(MAX_SENT_PER_WEEK)
 })
 
 test('the elements of a missing parent are skipped', async () => {

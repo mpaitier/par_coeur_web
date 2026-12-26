@@ -190,7 +190,7 @@ function FlashcardDetail({ flashcardId }: { readonly flashcardId: string }) {
       {editing && (
         <EditFlashcardDialog
           flashcard={flashcard}
-          imageEditing={{ original: flashcard.images, uploadedCount: vm.uploadedImageCount }}
+          imageEditing={{ original: flashcard.images, quota: vm.imageQuota }}
           onConfirm={async (draft, images) => {
             const outcome = await vm.update(draft, images ?? [])
             if (outcome.status === 'SAVED') setEditing(false)

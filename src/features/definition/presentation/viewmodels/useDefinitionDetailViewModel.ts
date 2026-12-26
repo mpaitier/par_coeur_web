@@ -43,7 +43,7 @@ export function useDefinitionDetailViewModel(userId: string, definitionId: strin
 
   return {
     state,
-    uploadedImageCount: images.uploadedCount,
+    imageQuota: images.quota,
     // Sends the new images, saves the definition, then deletes the files of
     // the removed images. Nothing is saved when the images fail.
     update: async (

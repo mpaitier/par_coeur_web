@@ -58,7 +58,7 @@ export function useFlashcardDetailViewModel(userId: string, flashcardId: string)
 
   return {
     state,
-    uploadedImageCount: images.uploadedCount,
+    imageQuota: images.quota,
     // Sends the new images of the question, saves the flashcard, then deletes
     // the files of the removed images. Nothing is saved when the images fail.
     update: async (draft: FlashcardDraft, inputs: readonly ImageInput[]): Promise<SaveOutcome> => {

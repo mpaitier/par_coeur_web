@@ -11,7 +11,11 @@ import type { Flashcard } from '../../../flashcard/domain/entities/Flashcard'
 import type { FlashcardRepository } from '../../../flashcard/domain/repositories/FlashcardRepository'
 import { AddFlashcardUseCase } from '../../../flashcard/domain/usecases/FlashcardUseCases'
 import type { ImageRepository } from '../../../image/domain/repositories/ImageRepository'
-import { CopyImagesUseCase } from '../../../image/domain/usecases/ImageUseCases'
+import type { ImageUsageRepository } from '../../../image/domain/repositories/ImageUsageRepository'
+import {
+  CopyImagesUseCase,
+  GetImageQuotaUseCase,
+} from '../../../image/domain/usecases/ImageUseCases'
 import { convertPeriod, isPeriodOf } from '../../../year/domain/entities/PeriodType'
 import type { StudyYear, YearPlace } from '../../../year/domain/entities/StudyYear'
 import type { LibraryEntry, LibraryItemType } from '../entities/LibraryEntry'
@@ -122,6 +126,7 @@ export interface CopyRepositories {
   readonly definitionRepository: DefinitionRepository
   readonly flashcardRepository: FlashcardRepository
   readonly imageRepository: ImageRepository
+  readonly imageUsageRepository: ImageUsageRepository
 }
 
 // Copies of what others shared. A copy is private, independent of the
@@ -159,7 +164,14 @@ export class CopyLibraryUseCases {
       repositories.flashcardRepository,
       repositories.chapterRepository,
     )
-    this.#copyImages = new CopyImagesUseCase(repositories.imageRepository)
+    this.#copyImages = new CopyImagesUseCase(
+      repositories.imageRepository,
+      new GetImageQuotaUseCase(
+        repositories.definitionRepository,
+        repositories.flashcardRepository,
+        repositories.imageUsageRepository,
+      ),
+    )
     this.#newId = newId
   }
 

@@ -6,6 +6,7 @@ import type {
   ImageError,
   ImageInput,
 } from '../../../image/domain/entities/ElementImage'
+import type { ImageQuota } from '../../../image/domain/entities/ImageQuota'
 import { ImageEditor } from '../../../image/presentation/components/ImageEditor'
 import { imageErrorMessage } from '../../../image/presentation/components/imageLabels'
 import type { SaveOutcome } from '../../../image/presentation/viewmodels/useImageEditing'
@@ -20,7 +21,7 @@ interface EditFlashcardDialogProps {
   // of the flashcard; the training only fixes a typo)
   readonly imageEditing?: {
     readonly original: readonly ElementImage[]
-    readonly uploadedCount: number
+    readonly quota: ImageQuota
   }
   // images is undefined without imageEditing. The dialog stays open when the
   // images fail, with the reason.
@@ -89,7 +90,7 @@ export function EditFlashcardDialog({
               setImages(value)
               setError(null)
             }}
-            uploadedCount={imageEditing.uploadedCount}
+            quota={imageEditing.quota}
             original={imageEditing.original}
             disabled={saving}
           />
