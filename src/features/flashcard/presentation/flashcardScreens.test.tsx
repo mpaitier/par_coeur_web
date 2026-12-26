@@ -612,3 +612,55 @@ test('the question can be seen again during the correction, and the card judged 
     expect((await reviewsOf(stores)).map((it) => it.result)).toEqual(['ALMOST']),
   )
 })
+
+test('the turned card is judged with the arrow keys', async () => {
+  const { user, stores } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=flashcard-1,second,third,exact',
+    flashcards: [
+      testFlashcardText(),
+      testFlashcardText({ id: 'second', question: 'Deuxième ?' }),
+      testFlashcardText({ id: 'third', question: 'Troisième ?' }),
+      testFlashcardText({ id: 'exact', question: 'Exacte ?', answer: 'Le volt' }),
+    ],
+  })
+  const resultsOf = async (id: string) => (await reviewsOf(stores, id)).map((it) => it.result)
+
+  // While the answer is written, the arrows move in the text
+  await user.type(await screen.findByLabelText('Ma réponse'), 'Le watt{ArrowLeft}{ArrowRight}')
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  expect(await resultsOf('flashcard-1')).toEqual([])
+
+  // Not under the edit window
+  await user.click(screen.getByRole('button', { name: 'Modifier' }))
+  const dialog = screen.getByRole('dialog', { name: 'Modifier la flashcard' })
+  within(dialog).getByRole('button', { name: 'Annuler' }).focus()
+  await user.keyboard('{ArrowRight}')
+  expect(await resultsOf('flashcard-1')).toEqual([])
+  await user.click(within(dialog).getByRole('button', { name: 'Annuler' }))
+
+  await user.keyboard('{ArrowLeft}')
+  await screen.findByText('Deuxième ?')
+  expect(await resultsOf('flashcard-1')).toEqual(['WRONG'])
+
+  await user.type(screen.getByLabelText('Ma réponse'), 'Le watt')
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  await user.keyboard('{ArrowDown}')
+  await screen.findByText('Troisième ?')
+  expect(await resultsOf('second')).toEqual(['ALMOST'])
+
+  await user.type(screen.getByLabelText('Ma réponse'), 'Le watt')
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  await user.keyboard('{ArrowRight}')
+  await screen.findByText('Exacte ?')
+  expect(await resultsOf('third')).toEqual(['RIGHT'])
+
+  // Exact answer: only "Oui", so only the right arrow counts
+  await user.type(screen.getByLabelText('Ma réponse'), 'Le volt')
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  await user.keyboard('{ArrowLeft}{ArrowDown}')
+  expect(await resultsOf('exact')).toEqual([])
+  await user.keyboard('{ArrowRight}')
+  expect(await screen.findByText(/Vrai : 2 sur 4/)).toBeInTheDocument()
+  expect(await resultsOf('exact')).toEqual(['RIGHT'])
+})

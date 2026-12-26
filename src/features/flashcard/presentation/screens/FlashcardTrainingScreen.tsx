@@ -15,6 +15,7 @@ import { RESULT_COLORS, RESULT_LABELS } from '../components/resultLabels'
 import { ImageAside } from '../../../image/presentation/components/ImageAside'
 import { ImageGallery } from '../../../image/presentation/components/ImageGallery'
 import { ResultBadge } from '../components/ResultMark'
+import { useArrowSwipe } from '../components/useArrowSwipe'
 import { useFlashcardTrainingViewModel } from '../viewmodels/useFlashcardTrainingViewModel'
 import styles from './FlashcardScreens.module.css'
 
@@ -39,12 +40,13 @@ const RESULT_OF: Record<SwipeDirection, FlashcardResult> = {
 }
 
 // A round of flashcards, like FlashcardTrainingScreen.kt: write the answer,
-// turn the card over, judge it with a button or by swiping the card. An exact
-// answer only gets "Oui", an empty one only "Non". Before turning the card,
-// the (i) button shows the hint (a right answer is then blue, "avec
-// l'indice") and a switch adds the answer template at the end of the answer,
-// for good. Once turned, a click on the card or its button shows the question
-// again, and the card is judged from either side. At the end, the recap and "Refaire les ratées".
+// turn the card over, judge it with a button, by swiping the card or with the
+// left, down and right arrow keys. An exact answer only gets "Oui", an empty
+// one only "Non". Before turning the card, the (i) button shows the hint (a
+// right answer is then blue, "avec l'indice") and a switch adds the answer
+// template at the end of the answer, for good. Once turned, a click on the
+// card or its button shows the question again, and the card is judged from
+// either side. At the end, the recap and "Refaire les ratées".
 export function FlashcardTrainingScreen() {
   const user = useCurrentUser()
   const [params] = useSearchParams()
@@ -69,6 +71,25 @@ export function FlashcardTrainingScreen() {
   const vm = useFlashcardTrainingViewModel(user.id, ids, index, onNext)
   const [editing, setEditing] = useState(false)
   const finish = () => void navigate(from)
+
+  // Right is worth HINT once the hint was shown
+  const shown = (result: FlashcardResult): FlashcardResult =>
+    result === 'RIGHT' ? vm.rightResult : result
+  const choices: FlashcardResult[] = (
+    vm.exact
+      ? (['RIGHT'] as const)
+      : vm.answer.trim() === ''
+        ? (['WRONG'] as const)
+        : (['WRONG', 'ALMOST', 'RIGHT'] as const)
+  ).map(shown)
+  const swipeTo =
+    vm.checked && vm.leaving === null
+      ? (direction: SwipeDirection) => vm.judge(RESULT_OF[direction])
+      : undefined
+  useArrowSwipe(
+    choices.map((result) => LEAVE[result]),
+    swipeTo,
+  )
 
   if (vm.showRecap) {
     const right = vm.outcomes.filter((it) => it.result === 'RIGHT').length
@@ -123,16 +144,6 @@ export function FlashcardTrainingScreen() {
     )
   }
 
-  // Right is worth HINT once the hint was shown
-  const shown = (result: FlashcardResult): FlashcardResult =>
-    result === 'RIGHT' ? vm.rightResult : result
-  const choices: FlashcardResult[] = (
-    vm.exact
-      ? (['RIGHT'] as const)
-      : vm.answer.trim() === ''
-        ? (['WRONG'] as const)
-        : (['WRONG', 'ALMOST', 'RIGHT'] as const)
-  ).map(shown)
   return (
     <>
       <TopBar
@@ -172,7 +183,7 @@ export function FlashcardTrainingScreen() {
                   )
                 : undefined
             }
-            onSwipe={vm.checked ? (direction) => vm.judge(RESULT_OF[direction]) : undefined}
+            onSwipe={swipeTo}
             onPress={vm.turn}
             corner={
               vm.checked && (
@@ -243,8 +254,9 @@ export function FlashcardTrainingScreen() {
                 <>
                   <h2>Pas tout à fait la réponse attendue. Tu la connaissais ?</h2>
                   <p className={styles.swipeHint}>
-                    Tu peux aussi glisser la carte : à gauche pour non, en bas pour un peu, à droite
-                    pour oui.
+                    Tu peux aussi glisser la carte
+                    <span className={styles.keyboardOnly}> ou utiliser les flèches du clavier</span>
+                    {' : '}à gauche pour non, en bas pour un peu, à droite pour oui.
                   </p>
                 </>
               )}

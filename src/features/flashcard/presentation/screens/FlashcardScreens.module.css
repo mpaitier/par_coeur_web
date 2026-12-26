@@ -201,6 +201,13 @@
   font-size: 0.875rem;
 }
 
+/* No arrow keys on a phone or a tablet */
+@media (hover: none) {
+  .keyboardOnly {
+    display: none;
+  }
+}
+
 .judgeButtons {
   display: grid;
   grid-auto-columns: 1fr;
