@@ -7,7 +7,13 @@ import {
   type Flashcard,
 } from '../../../flashcard/domain/entities/Flashcard'
 import type { LearningProgress } from '../entities/LearningLevel'
-import { addTo, EMPTY_MASTERY, masteryOfLevel, type Mastery } from '../entities/Mastery'
+import {
+  addTo,
+  EMPTY_MASTERY,
+  isAllLearned,
+  masteryOfLevel,
+  type Mastery,
+} from '../entities/Mastery'
 
 // What the cards of a chapter or a course show besides the learned
 // definitions: the flashcards learned (last result right) out of all of them,
@@ -73,4 +79,23 @@ export function reviewStatsByCourse(
 ): ReadonlyMap<string, ReviewStats> {
   const courseOf = new Map(chapters.map((it) => [it.id, it.courseId]))
   return build(definitions, flashcards, (chapterId) => courseOf.get(chapterId))
+}
+
+// Chapters whose definitions and flashcards are all learned, by course. An
+// empty chapter does not count: it would keep the course from being complete.
+export function learnedChaptersByCourse(
+  chapters: readonly Chapter[],
+  byChapter: ReadonlyMap<string, ReviewStats>,
+): ReadonlyMap<string, LearningProgress> {
+  const progress = new Map<string, LearningProgress>()
+  for (const chapter of chapters) {
+    const stats = byChapter.get(chapter.id)
+    if (stats === undefined) continue
+    const current = progress.get(chapter.courseId) ?? { learned: 0, total: 0 }
+    progress.set(chapter.courseId, {
+      learned: current.learned + (isAllLearned(stats.mastery) ? 1 : 0),
+      total: current.total + 1,
+    })
+  }
+  return progress
 }

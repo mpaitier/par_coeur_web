@@ -13,6 +13,8 @@ import type { Definition } from '../../../definition/domain/entities/Definition'
 import type { Flashcard } from '../../../flashcard/domain/entities/Flashcard'
 import {
   EMPTY_STATS,
+  learnedChaptersByCourse,
+  reviewStatsByChapter,
   reviewStatsByCourse,
   type ReviewStats,
 } from '../../../learning/domain/usecases/reviewStats'
@@ -40,6 +42,8 @@ export interface CourseListItem {
   readonly progress: LearningProgress
   readonly nextDeadline: Deadline | undefined
   readonly stats: ReviewStats
+  // Chapters fully learned, out of those with something to learn
+  readonly learnedChapters: LearningProgress
 }
 
 export type CourseListUiState =
@@ -117,7 +121,15 @@ export function useCourseListViewModel(userId: string, place: YearPlace) {
     if (year === undefined) return { status: 'NOT_FOUND' }
     const progress = coursesProgress(chapters ?? [], definitions ?? [])
     const next = nextDeadlines(deadlines ?? [], today)
-    const stats = reviewStatsByCourse(chapters ?? [], definitions ?? [], flashcards ?? [])
+    // All at once: with the definitions alone, a course could look learned until
+    // its flashcards come
+    const loaded = chapters !== null && definitions !== null && flashcards !== null
+    const stats = loaded
+      ? reviewStatsByCourse(chapters, definitions, flashcards)
+      : new Map<string, ReviewStats>()
+    const learnedChapters = loaded
+      ? learnedChaptersByCourse(chapters, reviewStatsByChapter(definitions, flashcards))
+      : new Map<string, LearningProgress>()
     const inPlace = (course: Course) =>
       place.yearId === ''
         ? course.yearId === ''
@@ -131,6 +143,7 @@ export function useCourseListViewModel(userId: string, place: YearPlace) {
         progress: progress.get(course.id) ?? EMPTY_PROGRESS,
         nextDeadline: next.get(course.id),
         stats: stats.get(course.id) ?? EMPTY_STATS,
+        learnedChapters: learnedChapters.get(course.id) ?? EMPTY_PROGRESS,
       })),
     }
   }, [

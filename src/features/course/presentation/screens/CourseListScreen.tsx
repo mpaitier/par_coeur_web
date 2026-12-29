@@ -77,6 +77,7 @@ export function CourseListScreen() {
             course={item.course}
             progress={item.progress}
             stats={item.stats}
+            learnedChapters={item.learnedChapters}
             nextDeadline={item.nextDeadline}
             today={vm.today}
             onEdit={() => setDialog({ kind: 'edit', courseId: item.course.id })}

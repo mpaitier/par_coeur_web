@@ -61,7 +61,8 @@ test('a card shows the learned definitions, the visibility and the next deadline
     ],
   })
   const card = await screen.findByRole('article', { name: 'Électronique' })
-  expect(within(card).getByText('Définitions apprises : 1 / 2')).toBeInTheDocument()
+  expect(within(card).getByText('Appris : 1 / 2 définitions')).toBeInTheDocument()
+  expect(within(card).getByText('0 / 1 chapitre appris')).toBeInTheDocument()
   expect(within(card).getByText('Privé')).toBeInTheDocument()
   expect(within(card).getByText('Partiel')).toBeInTheDocument()
   expect(within(card).getByText('J-9')).toBeInTheDocument()
@@ -130,4 +131,26 @@ test('the courses of no year cannot get new courses', async () => {
   })
   expect(await screen.findByRole('heading', { name: 'Électronique' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Nouveau cours' })).not.toBeInTheDocument()
+})
+
+test('a course counts its learned chapters, the empty ones left out', async () => {
+  const course = (id: string, name: string) => testCourse({ id, name })
+  renderApp({
+    ...atPeriod,
+    courses: [course('c1', 'Anatomie'), course('c2', 'Psychiatrie')],
+    chapters: [
+      testChapter({ id: 'a', courseId: 'c1' }),
+      testChapter({ id: 'empty', courseId: 'c1' }),
+      testChapter({ id: 'b', courseId: 'c2' }),
+      testChapter({ id: 'c', courseId: 'c2' }),
+    ],
+    definitions: ['a', 'b', 'c'].map((id) => testDefinitionText({ id, chapterId: id })),
+    progress: [testProgress({ definitionId: 'a' }), testProgress({ definitionId: 'b' })],
+  })
+  const all = within(await screen.findByRole('article', { name: 'Anatomie' }))
+  expect(await all.findByText('Appris')).toBeInTheDocument()
+  expect(all.getByText('1 / 1 chapitre appris')).toBeInTheDocument()
+  const some = within(screen.getByRole('article', { name: 'Psychiatrie' }))
+  expect(some.getByText('1 / 2 chapitres appris')).toBeInTheDocument()
+  expect(some.queryByText('Appris')).not.toBeInTheDocument()
 })
