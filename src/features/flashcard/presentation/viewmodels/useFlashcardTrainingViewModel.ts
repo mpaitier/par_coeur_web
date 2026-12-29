@@ -16,6 +16,12 @@ export interface FlashcardOutcome {
   readonly result: FlashcardResult
 }
 
+// One card of the round: the result it got, null when it is still to do
+export interface RoundStep {
+  readonly result: FlashcardResult | null
+  readonly done: boolean
+}
+
 // Time the judged card takes to leave the screen
 export const LEAVE_MILLIS = 250
 
@@ -113,6 +119,17 @@ export function useFlashcardTrainingViewModel(
       : [{ flashcardId, question: byId.get(flashcardId)?.question ?? '', result }]
   })
 
+  // Every card of the round, for the progress bar. After a reload, the cards
+  // done before have the result saved then.
+  const steps = ids.map((flashcardId, position): RoundStep => {
+    const given = round.cards.get(position)?.result ?? null
+    const saved = byId.get(flashcardId)?.reviews.at(-1)?.result ?? null
+    return {
+      result: given ?? (position < round.start ? saved : null),
+      done: isDone(position),
+    }
+  })
+
   // The next card, or the recap at the end
   const advance = useCallback(() => {
     if (index < ids.length - 1) onShow(index + 1)
@@ -142,6 +159,9 @@ export function useFlashcardTrainingViewModel(
     canAddTemplate,
     position: index + 1,
     total: ids.length,
+    // Cards still to judge, the one on screen included
+    remaining: steps.filter((it) => !it.done).length,
+    steps,
     canGoBack,
     canGoForward,
     outcomes,

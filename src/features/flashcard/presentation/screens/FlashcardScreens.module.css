@@ -157,6 +157,26 @@
   font-weight: 500;
 }
 
+/* Progress bar and arrows of a training round */
+.round {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.place {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 16px;
+  margin: 0;
+}
+
+.place span:last-child {
+  font-weight: 400;
+}
+
 .history {
   display: flex;
   align-items: center;

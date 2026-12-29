@@ -15,6 +15,7 @@ import { RESULT_COLORS, RESULT_LABELS } from '../components/resultLabels'
 import { ImageAside } from '../../../image/presentation/components/ImageAside'
 import { ImageGallery } from '../../../image/presentation/components/ImageGallery'
 import { ResultBadge } from '../components/ResultMark'
+import { RoundProgress } from '../components/RoundProgress'
 import { useArrowSwipe } from '../components/useArrowSwipe'
 import { useFlashcardTrainingViewModel } from '../viewmodels/useFlashcardTrainingViewModel'
 import styles from './FlashcardScreens.module.css'
@@ -25,6 +26,13 @@ const JUDGE_LABELS: Record<FlashcardResult, string> = {
   HINT: 'Oui, avec l’indice',
   RIGHT: 'Oui',
 }
+const remainingLabel = (remaining: number): string =>
+  remaining === 0
+    ? 'Toutes les cartes sont faites'
+    : remaining === 1
+      ? 'Encore 1 carte à faire'
+      : `Encore ${remaining} cartes à faire`
+
 // The card leaves to the left when wrong, down when almost, right when right,
 // and is swiped the same way
 const LEAVE: Record<FlashcardResult, SwipeDirection> = {
@@ -46,7 +54,8 @@ const RESULT_OF: Record<SwipeDirection, FlashcardResult> = {
 // right answer is then blue, "avec l'indice") and a switch adds the answer
 // template at the end of the answer, for good. Once turned, a click on the
 // card or its button shows the question again, and the card is judged from
-// either side. The arrows above the card go back to the cards already judged,
+// either side. Above the card, a bar has one piece per card of the round, in
+// the color of its result, and two arrows go back to the cards already judged,
 // shown as they were left, to read them again or change their verdict. At the
 // end, the recap and "Refaire les ratées".
 export function FlashcardTrainingScreen() {
@@ -169,29 +178,34 @@ export function FlashcardTrainingScreen() {
       <div className={styles.page}>
         <main className={styles.content}>
           {vm.total > 1 && (
-            // The arrows never take the focus of a click: a key pressed next is
-            // for the card
-            <nav
-              className={styles.neighbors}
-              aria-label="Cartes de la série"
-              onMouseDown={(event) => event.preventDefault()}
-            >
-              <IconButton
-                icon="chevronLeft"
-                label="Carte précédente"
-                disabled={!vm.canGoBack}
-                onClick={vm.goBack}
-              />
-              <span>
-                Carte {vm.position} sur {vm.total}
-              </span>
-              <IconButton
-                icon="chevron"
-                label={vm.position < vm.total ? 'Carte suivante' : 'Récapitulatif'}
-                disabled={!vm.canGoForward}
-                onClick={vm.goForward}
-              />
-            </nav>
+            <div className={styles.round}>
+              <RoundProgress steps={vm.steps} current={index} />
+              {/* The arrows never take the focus of a click: a key pressed next is for the card */}
+              <nav
+                className={styles.neighbors}
+                aria-label="Cartes de la série"
+                onMouseDown={(event) => event.preventDefault()}
+              >
+                <IconButton
+                  icon="chevronLeft"
+                  label="Carte précédente"
+                  disabled={!vm.canGoBack}
+                  onClick={vm.goBack}
+                />
+                <p className={styles.place}>
+                  <span>
+                    Carte {vm.position} sur {vm.total}
+                  </span>
+                  <span>{remainingLabel(vm.remaining)}</span>
+                </p>
+                <IconButton
+                  icon="chevron"
+                  label={vm.position < vm.total ? 'Carte suivante' : 'Récapitulatif'}
+                  disabled={!vm.canGoForward}
+                  onClick={vm.goForward}
+                />
+              </nav>
+            </div>
           )}
           <BigFlashcard
             key={`${index}-${flashcard.id}`}

@@ -713,3 +713,51 @@ test('going back shows a judged card as it was left, and changes its verdict', a
   expect(await screen.findByText('Vrai : 2 sur 2')).toBeInTheDocument()
   expect(await resultsOf('b')).toEqual(['RIGHT'])
 })
+
+// Result and done of each piece of the progress bar
+const stepsOf = () =>
+  [...screen.getByRole('progressbar', { name: 'Avancement de la série' }).children].map((it) => [
+    it.getAttribute('data-result'),
+    it.getAttribute('data-done') === 'true',
+  ])
+
+test('the bar gives each judged card its color, and the cards left are counted', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=a,b,c&i=0',
+    flashcards: ['a', 'b', 'c'].map((id) => testFlashcardText({ id, question: id })),
+  })
+  expect(await screen.findByText('Encore 3 cartes à faire')).toBeInTheDocument()
+  expect(stepsOf()).toEqual([
+    [null, false],
+    [null, false],
+    [null, false],
+  ])
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  await user.click(screen.getByRole('button', { name: 'Non' }))
+  await screen.findByText('Carte 2 sur 3')
+  await user.type(screen.getByLabelText('Ma réponse'), 'Volt')
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  await user.click(screen.getByRole('button', { name: 'Un peu' }))
+  await screen.findByText('Carte 3 sur 3')
+  expect(screen.getByText('Encore 1 carte à faire')).toBeInTheDocument()
+  expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2')
+  expect(stepsOf()).toEqual([
+    ['WRONG', true],
+    ['ALMOST', true],
+    [null, false],
+  ])
+})
+
+test('a reloaded round keeps the cards already done in the bar', async () => {
+  renderApp({
+    ...base,
+    path: '/flashcard-training?ids=a,b&i=1',
+    flashcards: ['a', 'b'].map((id) => testFlashcardText({ id, question: id })),
+    flashcardProgress: [
+      testFlashcardProgress({ flashcardId: 'a', reviews: [{ result: 'RIGHT', reviewedAt: 1 }] }),
+    ],
+  })
+  expect(await screen.findByText('Encore 1 carte à faire')).toBeInTheDocument()
+  expect(stepsOf()[0]).toEqual(['RIGHT', true])
+})
