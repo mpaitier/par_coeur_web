@@ -17,6 +17,7 @@ import { ImageGallery } from '../../../image/presentation/components/ImageGaller
 import { ResultBadge } from '../components/ResultMark'
 import { RoundProgress } from '../components/RoundProgress'
 import { useArrowSwipe } from '../components/useArrowSwipe'
+import { useSpaceToTurn } from '../components/useSpaceToTurn'
 import { useFlashcardTrainingViewModel } from '../viewmodels/useFlashcardTrainingViewModel'
 import styles from './FlashcardScreens.module.css'
 
@@ -49,7 +50,8 @@ const RESULT_OF: Record<SwipeDirection, FlashcardResult> = {
 
 // A round of flashcards, like FlashcardTrainingScreen.kt: write the answer,
 // turn the card over, judge it with a button, by swiping the card or with the
-// left, down and right arrow keys. An exact answer only gets "Oui", an empty
+// left, down and right arrow keys. The space bar turns the card too, outside
+// the answer field. An exact answer only gets "Oui", an empty
 // one only "Non". Before turning the card, the (i) button shows the hint (a
 // right answer is then blue, "avec l'indice") and a switch adds the answer
 // template at the end of the answer, for good. Once turned, a click on the
@@ -105,6 +107,8 @@ export function FlashcardTrainingScreen() {
     choices.map((result) => LEAVE[result]),
     swipeTo,
   )
+  // To the answer, then to the question and back during the correction
+  useSpaceToTurn(vm.showRecap ? undefined : vm.checked ? vm.turn : vm.validate)
 
   if (vm.showRecap) {
     const right = vm.outcomes.filter((it) => it.result === 'RIGHT').length
@@ -299,9 +303,14 @@ export function FlashcardTrainingScreen() {
             }
           />
           {!vm.checked ? (
-            <Button fullWidth onClick={vm.validate}>
-              Retourner la carte
-            </Button>
+            <>
+              <Button fullWidth onClick={vm.validate}>
+                Retourner la carte
+              </Button>
+              <p className={`${styles.swipeHint} ${styles.keyboardOnly}`}>
+                La barre d’espace retourne aussi la carte, hors de la zone de réponse.
+              </p>
+            </>
           ) : (
             <section className={styles.judge} aria-label="Ton verdict">
               {vm.result !== null && vm.leaving === null && choices.length === 1 && (

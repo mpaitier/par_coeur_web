@@ -797,3 +797,41 @@ test('each question shows its last result before it is answered', async () => {
   await screen.findByText('Carte 3 sur 3')
   expect(screen.queryByText(/La dernière fois/)).not.toBeInTheDocument()
 })
+
+test('the space bar turns the training card, except while writing', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=flashcard-1',
+    flashcards: [testFlashcardText()],
+  })
+  const field = await screen.findByLabelText('Ma réponse')
+  await user.type(field, 'Le watt')
+  expect(field).toHaveValue('Le watt')
+  expect(screen.queryByRole('region', { name: 'Ton verdict' })).not.toBeInTheDocument()
+
+  field.blur()
+  await user.keyboard(' ')
+  expect(screen.getByRole('region', { name: 'Ton verdict' })).toBeInTheDocument()
+  const question = screen.getByText('Unité de la tension ?').closest('[aria-hidden]')
+  expect(question).toHaveAttribute('aria-hidden', 'true')
+  await user.keyboard(' ')
+  expect(question).toHaveAttribute('aria-hidden', 'false')
+
+  // On a button, only the button is pressed
+  screen.getByRole('button', { name: 'Revoir la réponse' }).focus()
+  await user.keyboard(' ')
+  expect(question).toHaveAttribute('aria-hidden', 'true')
+})
+
+test('the space bar turns the card of the flashcard page', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/flashcards/flashcard-1',
+    flashcards: [testFlashcardText()],
+  })
+  await screen.findByRole('button', { name: 'Cliquer sur la carte pour afficher la réponse' })
+  await user.keyboard(' ')
+  expect(
+    screen.getByRole('button', { name: 'Cliquer sur la carte pour la masquer' }),
+  ).toBeInTheDocument()
+})
