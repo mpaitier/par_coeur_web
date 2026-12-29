@@ -160,7 +160,21 @@ firebase login                  # une seule fois
 npm run deploy                  # build puis mise en ligne
 ```
 
-`firebase.json` renvoie toutes les adresses vers `index.html` pour que la navigation côté navigateur marche aussi après un rechargement de page. Les fichiers de `assets/`, dont le nom change à chaque build, sont mis en cache un an ; `index.html` est revérifié à chaque visite.
+`firebase.json` renvoie toutes les adresses de l'app vers `app.html` pour que la navigation côté navigateur marche aussi après un rechargement de page. Les fichiers de `assets/`, dont le nom change à chaque build, sont mis en cache un an ; la présentation et l'accueil sont revérifiés à chaque visite.
+
+### Page de présentation et référencement
+
+À l'adresse <https://par-coeur-83.web.app/>, un visiteur et Google trouvent une page statique qui présente le site : `landing/index.html`, sans React, avec sa police, ses captures et l'image de partage dans `public/presentation/`. L'accueil de l'app est à `/accueil`.
+
+Quand quelqu'un est connecté, l'app garde une marque `signed_in` dans le localStorage (`src/core/utils/signedInMark.ts`). La page la lit avant de s'afficher et ouvre directement `/accueil`. L'écran de connexion mène à la page de présentation.
+
+Au build, le plugin `landingPage` de `vite.config.ts` nomme la page de l'app `app.html` et met la présentation dans `index.html`. `npm run dev` et `npm run preview` suivent les mêmes adresses.
+
+`public/robots.txt` autorise les moteurs de recherche et leur donne `public/sitemap.xml`. Les pages de l'app sont en `noindex` : seule la présentation doit sortir dans les résultats.
+
+Pour la Google Search Console, ajouter une propriété « Préfixe de l'URL » avec `https://par-coeur-83.web.app/`, choisir la validation par fichier HTML et mettre le fichier `google….html` téléchargé dans `public/`. Il doit y rester. Une fois le site en ligne, envoyer `sitemap.xml` dans Sitemaps, puis demander l'indexation de la page dans Inspection de l'URL.
+
+Avec un autre nom de domaine, changer l'adresse dans la page (canonical, `og:url`, `og:image`, données structurées), `robots.txt`, `sitemap.xml` et `landingPage.test.ts`.
 
 ## Vérifications
 
