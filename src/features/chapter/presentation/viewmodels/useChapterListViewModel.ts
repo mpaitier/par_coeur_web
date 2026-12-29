@@ -43,7 +43,7 @@ export interface ChapterListItem {
   readonly progress: LearningProgress
   // Names of the course teachers chosen for the chapter
   readonly teacherNames: readonly string[]
-  // Flashcards learned and last review
+  // Flashcards learned, last review and how well everything is known
   readonly stats: ReviewStats
 }
 
@@ -134,7 +134,12 @@ export function useChapterListViewModel(userId: string, courseId: string) {
     const ofCourse = chapters.filter((it) => it.courseId === courseId)
     const numbers = course.numberedChapters ? chapterNumbers(ofCourse) : new Map<string, number>()
     const progress = chaptersProgress(definitions ?? [])
-    const stats = reviewStatsByChapter(definitions ?? [], flashcards ?? [])
+    // Both at once: with the definitions alone, a chapter could look learned
+    // until its flashcards come
+    const stats =
+      definitions === null || flashcards === null
+        ? new Map<string, ReviewStats>()
+        : reviewStatsByChapter(definitions, flashcards)
     const teacherNames = new Map(course.teachers.map((it) => [it.id, it.name]))
     const byId = new Map(ofCourse.map((it) => [it.id, it]))
     const chapterIds = new Set(ofCourse.map((it) => it.id))

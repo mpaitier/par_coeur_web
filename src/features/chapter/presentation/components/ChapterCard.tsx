@@ -7,8 +7,12 @@ import { chapterPath } from '../../../../navigation/routes'
 import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
 import { VisibilityLabel } from '../../../../shared/components/VisibilityLabel'
 import type { LearningProgress } from '../../../learning/domain/entities/LearningLevel'
+import { isAllLearned } from '../../../learning/domain/entities/Mastery'
 import type { ReviewStats } from '../../../learning/domain/usecases/reviewStats'
+import { LearnedBadge } from '../../../learning/presentation/components/LearnedBadge'
+import { learnedLabel } from '../../../learning/presentation/components/learnedLabel'
 import { groupReviewLabel } from '../../../learning/presentation/components/levelLabels'
+import { MasteryBar } from '../../../learning/presentation/components/MasteryBar'
 import type { Chapter } from '../../domain/entities/Chapter'
 import { chapterTitle } from '../../domain/usecases/ChapterOrder'
 import styles from './ChapterCard.module.css'
@@ -28,8 +32,8 @@ interface ChapterCardProps {
   readonly onDelete: () => void
 }
 
-// The title opens the chapter. Title, learned definitions, visibility and teachers of a chapter, like
-// ChapterCard.kt, with the flashcards learned and the last review.
+// The title opens the chapter. Title with a badge once everything is learned, learned definitions and
+// flashcards with their bar, last review, visibility and teachers, like ChapterCard.kt.
 export function ChapterCard({
   chapter,
   number,
@@ -43,25 +47,23 @@ export function ChapterCard({
   onDelete,
 }: ChapterCardProps) {
   const title = chapterTitle(chapter, number)
+  const learned = learnedLabel(progress, stats.flashcards)
   return (
     <article
       className={highlighted ? `${styles.card} ${styles.highlighted}` : styles.card}
       aria-label={title}
     >
       <div className={styles.body}>
-        <h2 className={styles.title}>
-          <Link to={chapterPath(chapter.id)} className={styles.link}>
-            {title}
-          </Link>
-        </h2>
-        <p className={styles.line}>
-          Définitions apprises : {progress.learned} / {progress.total}
-        </p>
-        {stats.flashcards.total > 0 && (
-          <p className={styles.line}>
-            Flashcards apprises : {stats.flashcards.learned} / {stats.flashcards.total}
-          </p>
-        )}
+        <div className={styles.heading}>
+          <h2 className={styles.title}>
+            <Link to={chapterPath(chapter.id)} className={styles.link}>
+              {title}
+            </Link>
+          </h2>
+          {isAllLearned(stats.mastery) && <LearnedBadge />}
+        </div>
+        {learned !== null && <p className={styles.line}>{learned}</p>}
+        <MasteryBar mastery={stats.mastery} />
         <p className={styles.line}>{groupReviewLabel(stats.lastReviewedAt)}</p>
         <div className={styles.footer}>
           <span className={styles.line}>

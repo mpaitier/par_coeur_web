@@ -105,6 +105,10 @@ Dans la fenêtre Exercice, chaque onglet propose une définition ou une flashcar
 
 L'ordre de création des définitions vient du champ `createdAt` (millisecondes), écrit par le site et par l'app depuis cette version. Les définitions plus anciennes valent 0 : elles passent en premier, par ordre alphabétique entre elles. Les définitions ajoutées d'un coup, par l'import d'une sauvegarde, reçoivent des dates qui se suivent dans l'ordre du fichier.
 
+### Chapitres et cours appris
+
+La carte d'un chapitre ou d'un cours a une barre de couleur : vert pour ce qui est appris, bleu pour une flashcard trouvée avec l'indice, orange pour « presque » et pour une définition en cours de niveau, rouge pour faux, gris pour ce qui n'a jamais été fait. Une définition est apprise au niveau 4, une flashcard quand son dernier résultat est « Vrai ». Quand tout est appris, « Appris » s'affiche à côté du titre ; une flashcard ratée ensuite le retire. Un cours compte aussi ses chapitres appris, sans les chapitres vides.
+
 ### Profs des chapitres
 
 Ces deux fonctions n'existent que sur le site pour l'instant. Quand un cours a des profs, la fenêtre « Nouveau chapitre » les propose sous le titre, à cocher. Les profs choisis sont enregistrés dans `teacherIds`, comme avec « Profs du chapitre » sur un chapitre existant, donc l'app les affiche aussi.

@@ -5,6 +5,8 @@ import {
   testCourse,
   testDeadline,
   testDefinitionText,
+  testFlashcardProgress,
+  testFlashcardText,
   testProgress,
   testYear,
 } from '../../../test/builders'
@@ -92,7 +94,7 @@ test('a chapter shows its learned definitions and teachers', async () => {
     progress: [testProgress()],
   })
   const card = await screen.findByRole('article', { name: 'Diodes' })
-  expect(within(card).getByText('Définitions apprises : 1 / 2')).toBeInTheDocument()
+  expect(within(card).getByText('Appris : 1 / 2 définitions')).toBeInTheDocument()
   expect(within(card).getByText('Profs : Mme Curie')).toBeInTheDocument()
 })
 
@@ -252,4 +254,43 @@ test('a course whose chapters have no teacher keeps one list', async () => {
   })
   expect(await screen.findByRole('article', { name: 'Diodes' })).toBeInTheDocument()
   expect(screen.queryByRole('region', { name: 'Sans prof' })).not.toBeInTheDocument()
+})
+
+test('a chapter has its badge once every definition and flashcard is learned', async () => {
+  const right = [{ result: 'RIGHT' as const, reviewedAt: 1 }]
+  atCourse({
+    chapters: [
+      testChapter({ id: 'all', title: 'Tout su' }),
+      testChapter({ id: 'some', title: 'En cours' }),
+      testChapter({ id: 'empty', title: 'Vide' }),
+    ],
+    definitions: [testDefinitionText({ chapterId: 'all' })],
+    progress: [testProgress()],
+    flashcards: [
+      testFlashcardText({ id: 'a', chapterId: 'all' }),
+      testFlashcardText({ id: 'b', chapterId: 'some' }),
+      testFlashcardText({ id: 'c', chapterId: 'some' }),
+      testFlashcardText({ id: 'd', chapterId: 'some' }),
+    ],
+    flashcardProgress: [
+      testFlashcardProgress({ flashcardId: 'a', reviews: right }),
+      testFlashcardProgress({ flashcardId: 'b', reviews: right }),
+      testFlashcardProgress({ flashcardId: 'c', reviews: [{ result: 'HINT', reviewedAt: 1 }] }),
+    ],
+  })
+  const all = within(await screen.findByRole('article', { name: 'Tout su' }))
+  expect(await all.findByText('Appris')).toBeInTheDocument()
+  expect(all.getByText('Appris : 1 / 1 définition · 1 / 1 flashcard')).toBeInTheDocument()
+  expect(all.getByRole('img', { name: '2 appris' })).toBeInTheDocument()
+
+  const some = within(screen.getByRole('article', { name: 'En cours' }))
+  expect(some.queryByText('Appris')).not.toBeInTheDocument()
+  expect(
+    some.getByRole('img', { name: '1 appris, 1 avec l’indice, 1 à découvrir' }),
+  ).toBeInTheDocument()
+
+  // Nothing to learn is not learned
+  const empty = within(screen.getByRole('article', { name: 'Vide' }))
+  expect(empty.queryByText(/Appris/)).not.toBeInTheDocument()
+  expect(empty.queryByRole('img')).not.toBeInTheDocument()
 })

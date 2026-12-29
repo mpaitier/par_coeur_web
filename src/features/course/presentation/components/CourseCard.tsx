@@ -10,8 +10,12 @@ import { ActionsMenu } from '../../../../shared/components/ActionsMenu'
 import { VisibilityLabel } from '../../../../shared/components/VisibilityLabel'
 import type { Deadline } from '../../../deadline/domain/entities/Deadline'
 import type { LearningProgress } from '../../../learning/domain/entities/LearningLevel'
+import { isAllLearned } from '../../../learning/domain/entities/Mastery'
 import type { ReviewStats } from '../../../learning/domain/usecases/reviewStats'
+import { LearnedBadge } from '../../../learning/presentation/components/LearnedBadge'
+import { learnedLabel } from '../../../learning/presentation/components/learnedLabel'
 import { groupReviewLabel } from '../../../learning/presentation/components/levelLabels'
+import { MasteryBar } from '../../../learning/presentation/components/MasteryBar'
 import type { Course } from '../../domain/entities/Course'
 import styles from './CourseCard.module.css'
 
@@ -19,6 +23,8 @@ interface CourseCardProps {
   readonly course: Course
   readonly progress: LearningProgress
   readonly stats: ReviewStats
+  // Chapters fully learned, out of those with something to learn
+  readonly learnedChapters: LearningProgress
   readonly nextDeadline: Deadline | undefined
   readonly today: string
   readonly onEdit: () => void
@@ -28,12 +34,14 @@ interface CourseCardProps {
   readonly onDelete: () => void
 }
 
-// The name opens the course. Colored stripe, name, learned definitions, visibility and next deadline of
-// a course, like CourseCard.kt, with the flashcards learned and the last review.
+// The name opens the course. Colored stripe, name with a badge once everything is learned, learned
+// definitions, flashcards and chapters with their bar, last review, visibility, teachers and next
+// deadline, like CourseCard.kt.
 export function CourseCard({
   course,
   progress,
   stats,
+  learnedChapters,
   nextDeadline,
   today,
   onEdit,
@@ -42,21 +50,25 @@ export function CourseCard({
   onToggleVisibility,
   onDelete,
 }: CourseCardProps) {
+  const learned = learnedLabel(progress, stats.flashcards)
   return (
     <article className={styles.card} aria-label={course.name}>
       <div className={styles.stripe} style={{ background: toHexColor(course.color) }} />
       <div className={styles.body}>
-        <h2 className={styles.name}>
-          <Link to={coursePath(course.id)} className={styles.link}>
-            {course.name}
-          </Link>
-        </h2>
-        <p className={styles.line}>
-          Définitions apprises : {progress.learned} / {progress.total}
-        </p>
-        {stats.flashcards.total > 0 && (
+        <div className={styles.heading}>
+          <h2 className={styles.name}>
+            <Link to={coursePath(course.id)} className={styles.link}>
+              {course.name}
+            </Link>
+          </h2>
+          {isAllLearned(stats.mastery) && <LearnedBadge />}
+        </div>
+        {learned !== null && <p className={styles.line}>{learned}</p>}
+        <MasteryBar mastery={stats.mastery} />
+        {learnedChapters.total > 0 && (
           <p className={styles.line}>
-            Flashcards apprises : {stats.flashcards.learned} / {stats.flashcards.total}
+            {learnedChapters.learned} / {learnedChapters.total}{' '}
+            {learnedChapters.total > 1 ? 'chapitres appris' : 'chapitre appris'}
           </p>
         )}
         <div className={styles.reviewRow}>
