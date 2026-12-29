@@ -9,6 +9,8 @@ interface BigFlashcardProps {
   readonly back: ReactNode
   // Glow around the turned card: the color of the result
   readonly glow?: string | undefined
+  // Line around the card before it is turned: the color of its last result
+  readonly edge?: string | undefined
   // Direction the card leaves to once judged: left (wrong), down (almost), right (right)
   readonly leaving?: SwipeDirection | null
   // Directions the card can be swiped to, with the glow each one shows while
@@ -67,6 +69,7 @@ export function BigFlashcard({
   front,
   back,
   glow,
+  edge,
   leaving = null,
   swipeColors,
   onSwipe,
@@ -134,7 +137,9 @@ export function BigFlashcard({
   // On both faces: the turned card can show its question again
   const glowStyle = shownGlow
     ? { boxShadow: `0 0 0 3px ${shownGlow}, 0 0 18px ${shownGlow}` }
-    : undefined
+    : edge
+      ? { boxShadow: `0 0 0 3px ${edge}` }
+      : undefined
   const transform =
     drag?.dragging && leaving === null
       ? `translate(${drag.x}px, ${drag.y}px) rotate(${(drag.x / Math.max(drag.width, 1)) * MAX_ROTATION}deg)`

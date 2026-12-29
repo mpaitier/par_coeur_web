@@ -17,18 +17,13 @@ import { FlashcardFields } from './FlashcardFields'
 
 interface EditFlashcardDialogProps {
   readonly flashcard: FlashcardDraft
-  // When given, the images of the question can be changed too (on the page
-  // of the flashcard; the training only fixes a typo)
-  readonly imageEditing?: {
+  // The images of the question, and what the user can still add
+  readonly imageEditing: {
     readonly original: readonly ElementImage[]
     readonly quota: ImageQuota
   }
-  // images is undefined without imageEditing. The dialog stays open when the
-  // images fail, with the reason.
-  readonly onConfirm: (
-    draft: FlashcardDraft,
-    images: readonly ImageInput[] | undefined,
-  ) => Promise<SaveOutcome>
+  // The dialog stays open when the images fail, with the reason
+  readonly onConfirm: (draft: FlashcardDraft, images: readonly ImageInput[]) => Promise<SaveOutcome>
   readonly onDismiss: () => void
 }
 
@@ -42,7 +37,7 @@ export function EditFlashcardDialog({
   const [draft, setDraft] = useState(flashcard)
   const [advanced, setAdvanced] = useState(() => usesAdvancedEdition(flashcard))
   const [images, setImages] = useState<readonly ImageInput[]>(() =>
-    (imageEditing?.original ?? []).map((image) => ({ kind: 'existing', image })),
+    imageEditing.original.map((image) => ({ kind: 'existing', image })),
   )
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<ImageError | null>(null)
@@ -53,7 +48,7 @@ export function EditFlashcardDialog({
     if (!canSave) return
     setSaving(true)
     setError(null)
-    const outcome = await onConfirm(draft, imageEditing ? images : undefined)
+    const outcome = await onConfirm(draft, images)
     setSaving(false)
     if (outcome.status === 'FAILED') setError(outcome.error)
   }
@@ -82,19 +77,17 @@ export function EditFlashcardDialog({
           advanced={advanced}
           onAdvancedChange={setAdvanced}
         />
-        {imageEditing && (
-          <ImageEditor
-            title="Images de la question"
-            images={images}
-            onChange={(value) => {
-              setImages(value)
-              setError(null)
-            }}
-            quota={imageEditing.quota}
-            original={imageEditing.original}
-            disabled={saving}
-          />
-        )}
+        <ImageEditor
+          title="Images de la question"
+          images={images}
+          onChange={(value) => {
+            setImages(value)
+            setError(null)
+          }}
+          quota={imageEditing.quota}
+          original={imageEditing.original}
+          disabled={saving}
+        />
         {error && (
           <p className={styles.error} role="alert">
             {imageErrorMessage(error)}

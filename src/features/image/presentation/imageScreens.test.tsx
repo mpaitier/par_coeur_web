@@ -217,3 +217,35 @@ test('the (i) button explains how to host an image and paste its link', async ()
   expect(within(link).getByLabelText('Adresse de l’image')).toHaveFocus()
   expect(within(link).getByRole('button', { name: hosting })).toBeInTheDocument()
 })
+
+test('an image is added to the question from the correction of its training', async () => {
+  const { user, flashcardRepository, imageRepository } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=flashcard-1',
+    flashcards: [testFlashcardText()],
+  })
+  const images = imageRepository as FakeImageRepository
+  await user.type(await screen.findByLabelText('Ma réponse'), 'Le watt')
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  await user.click(screen.getByRole('button', { name: 'Modifier' }))
+  const dialog = screen.getByRole('dialog', { name: 'Modifier la flashcard' })
+  await user.upload(within(dialog).getByLabelText('Choisir des images sur l’appareil'), photo())
+
+  // The window stays open when the image cannot be sent
+  images.failUploads = true
+  await user.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent('Vérifie ta connexion')
+  expect((await flashcardRepository.getFlashcards(U))[0]?.images).toEqual([])
+
+  images.failUploads = false
+  await user.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
+  expect(
+    await screen.findByRole('button', { name: 'Ouvrir l’image 1 en grand' }),
+  ).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  const [flashcard] = await flashcardRepository.getFlashcards(U)
+  expect(flashcard?.images.map((it) => it.origin)).toEqual(['UPLOAD'])
+  // Still on the correction, the answer kept
+  expect(screen.getByRole('region', { name: 'Ton verdict' })).toBeInTheDocument()
+  expect(screen.getByLabelText('Ma réponse')).toHaveValue('Le watt')
+})

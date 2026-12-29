@@ -33,6 +33,9 @@ export interface FlashcardRepository {
     result: FlashcardResult,
     reviewedAt: number,
   ): Promise<void>
+  // Changes the result of the last review and keeps its date. Nothing happens
+  // without a review.
+  correctLastReview(userId: string, id: string, result: FlashcardResult): Promise<void>
   // Deletes the flashcards and their history
   deleteFlashcards(userId: string, ids: ReadonlySet<string>): Promise<void>
 }

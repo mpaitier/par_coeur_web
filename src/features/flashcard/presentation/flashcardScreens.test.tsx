@@ -664,3 +664,174 @@ test('the turned card is judged with the arrow keys', async () => {
   expect(await screen.findByText(/Vrai : 2 sur 4/)).toBeInTheDocument()
   expect(await resultsOf('exact')).toEqual(['RIGHT'])
 })
+
+test('going back shows a judged card as it was left, and changes its verdict', async () => {
+  const { user, stores } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=a,b&i=0',
+    flashcards: [
+      testFlashcardText({ id: 'a', question: 'Q1', answer: 'Le volt' }),
+      testFlashcardText({ id: 'b', question: 'Q2', answer: 'L’ampère' }),
+    ],
+    flashcardProgress: [
+      testFlashcardProgress({ flashcardId: 'a', reviews: [{ result: 'WRONG', reviewedAt: 1 }] }),
+    ],
+  })
+  const resultsOf = async (id: string) => (await reviewsOf(stores, id)).map((it) => it.result)
+  await user.type(await screen.findByLabelText('Ma réponse'), 'Volt')
+  expect(screen.getByRole('button', { name: 'Carte précédente' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Carte suivante' })).toBeDisabled()
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  await user.click(screen.getByRole('button', { name: 'Non' }))
+  await screen.findByText('Carte 2 sur 2')
+  await user.type(screen.getByLabelText('Ma réponse'), 'Brouillon')
+
+  // The answer and the verdict are still there, and looking changes nothing
+  await user.click(screen.getByRole('button', { name: 'Carte précédente' }))
+  await screen.findByText('Carte 1 sur 2')
+  expect(screen.getByLabelText('Ma réponse')).toHaveValue('Volt')
+  expect(screen.getByText('Ton verdict : Faux. Tu peux le changer.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Non' })).toHaveAttribute('aria-pressed', 'true')
+  await user.click(screen.getByRole('button', { name: 'Carte suivante' }))
+  await screen.findByText('Carte 2 sur 2')
+  expect(screen.getByLabelText('Ma réponse')).toHaveValue('Brouillon')
+  expect(await resultsOf('a')).toEqual(['WRONG', 'WRONG'])
+
+  // Another verdict replaces the one of this round only
+  await user.click(screen.getByRole('button', { name: 'Carte précédente' }))
+  await user.click(await screen.findByRole('button', { name: 'Oui' }))
+  await screen.findByText('Carte 2 sur 2')
+  expect(await resultsOf('a')).toEqual(['WRONG', 'RIGHT'])
+
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  await user.click(screen.getByRole('button', { name: 'Un peu' }))
+  expect(await screen.findByText('Vrai : 1 sur 2')).toBeInTheDocument()
+
+  // The last card too, from the recap
+  await user.click(screen.getByRole('button', { name: 'Revenir à la dernière carte' }))
+  await user.click(await screen.findByRole('button', { name: 'Oui' }))
+  expect(await screen.findByText('Vrai : 2 sur 2')).toBeInTheDocument()
+  expect(await resultsOf('b')).toEqual(['RIGHT'])
+})
+
+// Result and done of each piece of the progress bar
+const stepsOf = () =>
+  [...screen.getByRole('progressbar', { name: 'Avancement de la série' }).children].map((it) => [
+    it.getAttribute('data-result'),
+    it.getAttribute('data-done') === 'true',
+  ])
+
+test('the bar gives each judged card its color, and the cards left are counted', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=a,b,c&i=0',
+    flashcards: ['a', 'b', 'c'].map((id) => testFlashcardText({ id, question: id })),
+  })
+  expect(await screen.findByText('Encore 3 cartes à faire')).toBeInTheDocument()
+  expect(stepsOf()).toEqual([
+    [null, false],
+    [null, false],
+    [null, false],
+  ])
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  await user.click(screen.getByRole('button', { name: 'Non' }))
+  await screen.findByText('Carte 2 sur 3')
+  await user.type(screen.getByLabelText('Ma réponse'), 'Volt')
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  await user.click(screen.getByRole('button', { name: 'Un peu' }))
+  await screen.findByText('Carte 3 sur 3')
+  expect(screen.getByText('Encore 1 carte à faire')).toBeInTheDocument()
+  expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2')
+  expect(stepsOf()).toEqual([
+    ['WRONG', true],
+    ['ALMOST', true],
+    [null, false],
+  ])
+})
+
+test('a reloaded round keeps the cards already done in the bar', async () => {
+  renderApp({
+    ...base,
+    path: '/flashcard-training?ids=a,b&i=1',
+    flashcards: ['a', 'b'].map((id) => testFlashcardText({ id, question: id })),
+    flashcardProgress: [
+      testFlashcardProgress({ flashcardId: 'a', reviews: [{ result: 'RIGHT', reviewedAt: 1 }] }),
+    ],
+  })
+  expect(await screen.findByText('Encore 1 carte à faire')).toBeInTheDocument()
+  expect(stepsOf()[0]).toEqual(['RIGHT', true])
+})
+
+test('each question shows its last result before it is answered', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=a,b,c&i=0',
+    flashcards: ['a', 'b', 'c'].map((id) => testFlashcardText({ id, question: id })),
+    flashcardProgress: [
+      testFlashcardProgress({
+        flashcardId: 'a',
+        reviews: [
+          { result: 'RIGHT', reviewedAt: 1 },
+          { result: 'ALMOST', reviewedAt: 2 },
+        ],
+      }),
+      testFlashcardProgress({ flashcardId: 'b', reviews: [{ result: 'WRONG', reviewedAt: 1 }] }),
+    ],
+  })
+  const previousOf = () =>
+    [...screen.getByRole('progressbar').children].map((it) => it.getAttribute('data-previous'))
+  expect(await screen.findByText('La dernière fois : presque')).toBeInTheDocument()
+  expect(previousOf()).toEqual(['ALMOST', 'WRONG', null])
+  expect(stepsOf().every(([result, done]) => result === null && done === false)).toBe(true)
+
+  // Judged: the bar shows the new result, the card still says the one before
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  await user.click(screen.getByRole('button', { name: 'Non' }))
+  expect(await screen.findByText('La dernière fois : faux')).toBeInTheDocument()
+  expect(previousOf()).toEqual(['ALMOST', 'WRONG', null])
+  expect(stepsOf()[0]).toEqual(['WRONG', true])
+
+  // Never reviewed: nothing to say
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  await user.click(screen.getByRole('button', { name: 'Non' }))
+  await screen.findByText('Carte 3 sur 3')
+  expect(screen.queryByText(/La dernière fois/)).not.toBeInTheDocument()
+})
+
+test('the space bar turns the training card, except while writing', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=flashcard-1',
+    flashcards: [testFlashcardText()],
+  })
+  const field = await screen.findByLabelText('Ma réponse')
+  await user.type(field, 'Le watt')
+  expect(field).toHaveValue('Le watt')
+  expect(screen.queryByRole('region', { name: 'Ton verdict' })).not.toBeInTheDocument()
+
+  field.blur()
+  await user.keyboard(' ')
+  expect(screen.getByRole('region', { name: 'Ton verdict' })).toBeInTheDocument()
+  const question = screen.getByText('Unité de la tension ?').closest('[aria-hidden]')
+  expect(question).toHaveAttribute('aria-hidden', 'true')
+  await user.keyboard(' ')
+  expect(question).toHaveAttribute('aria-hidden', 'false')
+
+  // On a button, only the button is pressed
+  screen.getByRole('button', { name: 'Revoir la réponse' }).focus()
+  await user.keyboard(' ')
+  expect(question).toHaveAttribute('aria-hidden', 'true')
+})
+
+test('the space bar turns the card of the flashcard page', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/flashcards/flashcard-1',
+    flashcards: [testFlashcardText()],
+  })
+  await screen.findByRole('button', { name: 'Cliquer sur la carte pour afficher la réponse' })
+  await user.keyboard(' ')
+  expect(
+    screen.getByRole('button', { name: 'Cliquer sur la carte pour la masquer' }),
+  ).toBeInTheDocument()
+})

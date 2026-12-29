@@ -15,7 +15,9 @@ import { RESULT_COLORS, RESULT_LABELS } from '../components/resultLabels'
 import { ImageAside } from '../../../image/presentation/components/ImageAside'
 import { ImageGallery } from '../../../image/presentation/components/ImageGallery'
 import { ResultBadge } from '../components/ResultMark'
+import { RoundProgress } from '../components/RoundProgress'
 import { useArrowSwipe } from '../components/useArrowSwipe'
+import { useSpaceToTurn } from '../components/useSpaceToTurn'
 import { useFlashcardTrainingViewModel } from '../viewmodels/useFlashcardTrainingViewModel'
 import styles from './FlashcardScreens.module.css'
 
@@ -25,6 +27,13 @@ const JUDGE_LABELS: Record<FlashcardResult, string> = {
   HINT: 'Oui, avec l’indice',
   RIGHT: 'Oui',
 }
+const remainingLabel = (remaining: number): string =>
+  remaining === 0
+    ? 'Toutes les cartes sont faites'
+    : remaining === 1
+      ? 'Encore 1 carte à faire'
+      : `Encore ${remaining} cartes à faire`
+
 // The card leaves to the left when wrong, down when almost, right when right,
 // and is swiped the same way
 const LEAVE: Record<FlashcardResult, SwipeDirection> = {
@@ -41,12 +50,17 @@ const RESULT_OF: Record<SwipeDirection, FlashcardResult> = {
 
 // A round of flashcards, like FlashcardTrainingScreen.kt: write the answer,
 // turn the card over, judge it with a button, by swiping the card or with the
-// left, down and right arrow keys. An exact answer only gets "Oui", an empty
+// left, down and right arrow keys. The space bar turns the card too, outside
+// the answer field. An exact answer only gets "Oui", an empty
 // one only "Non". Before turning the card, the (i) button shows the hint (a
 // right answer is then blue, "avec l'indice") and a switch adds the answer
 // template at the end of the answer, for good. Once turned, a click on the
 // card or its button shows the question again, and the card is judged from
-// either side. At the end, the recap and "Refaire les ratées".
+// either side. Above the card, a bar has one piece per card of the round, in
+// the color of its result, or of its last one, lighter, while it is still to
+// do; the question side says it too. Two arrows go back to the cards already judged,
+// shown as they were left, to read them again or change their verdict. At the
+// end, the recap and "Refaire les ratées".
 export function FlashcardTrainingScreen() {
   const user = useCurrentUser()
   const [params] = useSearchParams()
@@ -67,8 +81,11 @@ export function FlashcardTrainingScreen() {
       }),
     [navigate, location.state],
   )
-  const onNext = useCallback(() => goTo(idsParam.split(','), index + 1), [goTo, idsParam, index])
-  const vm = useFlashcardTrainingViewModel(user.id, ids, index, onNext)
+  const onShow = useCallback(
+    (position: number) => goTo(idsParam.split(','), position),
+    [goTo, idsParam],
+  )
+  const vm = useFlashcardTrainingViewModel(user.id, ids, index, onShow)
   const [editing, setEditing] = useState(false)
   const finish = () => void navigate(from)
 
@@ -90,6 +107,8 @@ export function FlashcardTrainingScreen() {
     choices.map((result) => LEAVE[result]),
     swipeTo,
   )
+  // To the answer, then to the question and back during the correction
+  useSpaceToTurn(vm.showRecap ? undefined : vm.checked ? vm.turn : vm.validate)
 
   if (vm.showRecap) {
     const right = vm.outcomes.filter((it) => it.result === 'RIGHT').length
@@ -126,6 +145,9 @@ export function FlashcardTrainingScreen() {
               Refaire les ratées ({vm.missedIds.length})
             </Button>
           )}
+          <Button variant="text" fullWidth onClick={vm.goBack}>
+            Revenir à la dernière carte
+          </Button>
           <Button fullWidth onClick={finish}>
             Terminer
           </Button>
@@ -161,9 +183,34 @@ export function FlashcardTrainingScreen() {
       <div className={styles.page}>
         <main className={styles.content}>
           {vm.total > 1 && (
-            <p className={styles.position}>
-              Carte {vm.position} sur {vm.total}
-            </p>
+            <div className={styles.round}>
+              <RoundProgress steps={vm.steps} current={index} />
+              {/* The arrows never take the focus of a click: a key pressed next is for the card */}
+              <nav
+                className={styles.neighbors}
+                aria-label="Cartes de la série"
+                onMouseDown={(event) => event.preventDefault()}
+              >
+                <IconButton
+                  icon="chevronLeft"
+                  label="Carte précédente"
+                  disabled={!vm.canGoBack}
+                  onClick={vm.goBack}
+                />
+                <p className={styles.place}>
+                  <span>
+                    Carte {vm.position} sur {vm.total}
+                  </span>
+                  <span>{remainingLabel(vm.remaining)}</span>
+                </p>
+                <IconButton
+                  icon="chevron"
+                  label={vm.position < vm.total ? 'Carte suivante' : 'Récapitulatif'}
+                  disabled={!vm.canGoForward}
+                  onClick={vm.goForward}
+                />
+              </nav>
+            </div>
           )}
           <BigFlashcard
             key={`${index}-${flashcard.id}`}
@@ -171,11 +218,10 @@ export function FlashcardTrainingScreen() {
             leaving={vm.leaving ? LEAVE[vm.leaving] : null}
             glow={
               vm.checked
-                ? vm.exact
-                  ? RESULT_COLORS[vm.rightResult]
-                  : RESULT_COLORS.WRONG
+                ? RESULT_COLORS[vm.result ?? (vm.exact ? vm.rightResult : 'WRONG')]
                 : undefined
             }
+            edge={vm.previous ? RESULT_COLORS[vm.previous] : undefined}
             swipeColors={
               vm.checked
                 ? Object.fromEntries(
@@ -207,6 +253,18 @@ export function FlashcardTrainingScreen() {
                     />
                   )}
                 </div>
+                {vm.previous && (
+                  <p className={styles.lastTime}>
+                    <span aria-hidden="true" className={styles.lastTimeMark}>
+                      <ResultBadge
+                        result={vm.previous}
+                        label={RESULT_LABELS[vm.previous]}
+                        size={18}
+                      />
+                    </span>
+                    La dernière fois : {RESULT_LABELS[vm.previous].toLowerCase()}
+                  </p>
+                )}
                 <MarkdownText markdown={flashcard.question} className={styles.cardMarkdown} />
                 {vm.hintShown && (
                   <aside className={styles.hintBox} aria-label="Indice">
@@ -245,14 +303,26 @@ export function FlashcardTrainingScreen() {
             }
           />
           {!vm.checked ? (
-            <Button fullWidth onClick={vm.validate}>
-              Retourner la carte
-            </Button>
+            <>
+              <Button fullWidth onClick={vm.validate}>
+                Retourner la carte
+              </Button>
+              <p className={`${styles.swipeHint} ${styles.keyboardOnly}`}>
+                La barre d’espace retourne aussi la carte, hors de la zone de réponse.
+              </p>
+            </>
           ) : (
             <section className={styles.judge} aria-label="Ton verdict">
+              {vm.result !== null && vm.leaving === null && choices.length === 1 && (
+                <h2>Ton verdict : {RESULT_LABELS[vm.result]}.</h2>
+              )}
               {!vm.exact && vm.answer.trim() !== '' && (
                 <>
-                  <h2>Pas tout à fait la réponse attendue. Tu la connaissais ?</h2>
+                  <h2>
+                    {vm.result !== null && vm.leaving === null
+                      ? `Ton verdict : ${RESULT_LABELS[vm.result]}. Tu peux le changer.`
+                      : 'Pas tout à fait la réponse attendue. Tu la connaissais ?'}
+                  </h2>
                   <p className={styles.swipeHint}>
                     Tu peux aussi glisser la carte
                     <span className={styles.keyboardOnly}> ou utiliser les flèches du clavier</span>
@@ -267,6 +337,7 @@ export function FlashcardTrainingScreen() {
                     type="button"
                     className={styles.judgeButton}
                     style={{ background: RESULT_COLORS[result] }}
+                    aria-pressed={vm.result === null ? undefined : vm.result === result}
                     disabled={vm.leaving !== null}
                     onClick={() => vm.judge(result)}
                   >
@@ -282,11 +353,11 @@ export function FlashcardTrainingScreen() {
       {editing && (
         <EditFlashcardDialog
           flashcard={flashcard}
-          onConfirm={(draft) => {
-            // Only the texts: the images are kept
-            setEditing(false)
-            vm.editFlashcard(draft)
-            return Promise.resolve({ status: 'SAVED', label: draft.question })
+          imageEditing={{ original: flashcard.images, quota: vm.imageQuota }}
+          onConfirm={async (draft, images) => {
+            const outcome = await vm.editFlashcard(draft, images)
+            if (outcome.status === 'SAVED') setEditing(false)
+            return outcome
           }}
           onDismiss={() => setEditing(false)}
         />

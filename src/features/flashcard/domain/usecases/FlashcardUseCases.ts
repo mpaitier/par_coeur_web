@@ -237,6 +237,20 @@ export class ReviewFlashcardUseCase {
   }
 }
 
+// Changes the verdict of a flashcard already judged in the round, when the user
+// goes back to it: its last review is corrected, not followed by another one
+export class CorrectReviewUseCase {
+  readonly #repository: FlashcardRepository
+
+  constructor(repository: FlashcardRepository) {
+    this.#repository = repository
+  }
+
+  execute(userId: string, flashcardId: string, result: FlashcardResult): Promise<void> {
+    return this.#repository.correctLastReview(userId, flashcardId, result)
+  }
+}
+
 // Draws the flashcards of a series among those the filter keeps: one at
 // random, or all of them in a random, creation or alphabetical order. Same as
 // PickFlashcardsUseCase.kt.

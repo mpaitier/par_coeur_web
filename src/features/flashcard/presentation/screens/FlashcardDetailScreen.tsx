@@ -27,6 +27,7 @@ import { plainQuestion, type FlashcardNeighbors } from '../../domain/usecases/Fl
 import { BigFlashcard } from '../components/BigFlashcard'
 import { EditFlashcardDialog } from '../components/EditFlashcardDialog'
 import { FlashcardHistory } from '../components/FlashcardHistory'
+import { useSpaceToTurn } from '../components/useSpaceToTurn'
 import { useSwipeToFlip } from '../components/useSwipeToFlip'
 import { useFlashcardDetailViewModel } from '../viewmodels/useFlashcardDetailViewModel'
 import styles from './FlashcardScreens.module.css'
@@ -35,7 +36,7 @@ import styles from './FlashcardScreens.module.css'
 const IDLE_MILLIS = 12_000
 
 // A flashcard in full size, its history, edit and delete. Same as
-// FlashcardDetailScreen.kt: a click or a swipe sideways turns it, a line above
+// FlashcardDetailScreen.kt: a click, a swipe sideways or the space bar turns it, a line above
 // the card says so and keeps its place, so the card never moves. Left alone on
 // the question side, the line says to swipe and the card starts to turn, then
 // lies back, again and again. Arrows open the flashcard before or after, in
@@ -56,6 +57,7 @@ function FlashcardDetail({ flashcardId }: { readonly flashcardId: string }) {
   const [deleting, setDeleting] = useState(false)
   const flip = () => setFlipped((value) => !value)
   const swipe = useSwipeToFlip(flip)
+  useSpaceToTurn(flip)
   // Each touch or key starts the wait before the swipe hint again; the hint
   // shows once the wait of the current moment is over
   const [touches, setTouches] = useState(0)
@@ -192,7 +194,7 @@ function FlashcardDetail({ flashcardId }: { readonly flashcardId: string }) {
           flashcard={flashcard}
           imageEditing={{ original: flashcard.images, quota: vm.imageQuota }}
           onConfirm={async (draft, images) => {
-            const outcome = await vm.update(draft, images ?? [])
+            const outcome = await vm.update(draft, images)
             if (outcome.status === 'SAVED') setEditing(false)
             return outcome
           }}
