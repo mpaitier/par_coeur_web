@@ -664,3 +664,52 @@ test('the turned card is judged with the arrow keys', async () => {
   expect(await screen.findByText(/Vrai : 2 sur 4/)).toBeInTheDocument()
   expect(await resultsOf('exact')).toEqual(['RIGHT'])
 })
+
+test('going back shows a judged card as it was left, and changes its verdict', async () => {
+  const { user, stores } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=a,b&i=0',
+    flashcards: [
+      testFlashcardText({ id: 'a', question: 'Q1', answer: 'Le volt' }),
+      testFlashcardText({ id: 'b', question: 'Q2', answer: 'L’ampère' }),
+    ],
+    flashcardProgress: [
+      testFlashcardProgress({ flashcardId: 'a', reviews: [{ result: 'WRONG', reviewedAt: 1 }] }),
+    ],
+  })
+  const resultsOf = async (id: string) => (await reviewsOf(stores, id)).map((it) => it.result)
+  await user.type(await screen.findByLabelText('Ma réponse'), 'Volt')
+  expect(screen.getByRole('button', { name: 'Carte précédente' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Carte suivante' })).toBeDisabled()
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  await user.click(screen.getByRole('button', { name: 'Non' }))
+  await screen.findByText('Carte 2 sur 2')
+  await user.type(screen.getByLabelText('Ma réponse'), 'Brouillon')
+
+  // The answer and the verdict are still there, and looking changes nothing
+  await user.click(screen.getByRole('button', { name: 'Carte précédente' }))
+  await screen.findByText('Carte 1 sur 2')
+  expect(screen.getByLabelText('Ma réponse')).toHaveValue('Volt')
+  expect(screen.getByText('Ton verdict : Faux. Tu peux le changer.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Non' })).toHaveAttribute('aria-pressed', 'true')
+  await user.click(screen.getByRole('button', { name: 'Carte suivante' }))
+  await screen.findByText('Carte 2 sur 2')
+  expect(screen.getByLabelText('Ma réponse')).toHaveValue('Brouillon')
+  expect(await resultsOf('a')).toEqual(['WRONG', 'WRONG'])
+
+  // Another verdict replaces the one of this round only
+  await user.click(screen.getByRole('button', { name: 'Carte précédente' }))
+  await user.click(await screen.findByRole('button', { name: 'Oui' }))
+  await screen.findByText('Carte 2 sur 2')
+  expect(await resultsOf('a')).toEqual(['WRONG', 'RIGHT'])
+
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  await user.click(screen.getByRole('button', { name: 'Un peu' }))
+  expect(await screen.findByText('Vrai : 1 sur 2')).toBeInTheDocument()
+
+  // The last card too, from the recap
+  await user.click(screen.getByRole('button', { name: 'Revenir à la dernière carte' }))
+  await user.click(await screen.findByRole('button', { name: 'Oui' }))
+  expect(await screen.findByText('Vrai : 2 sur 2')).toBeInTheDocument()
+  expect(await resultsOf('b')).toEqual(['RIGHT'])
+})

@@ -112,6 +112,17 @@ export class FlashcardRepositoryImpl implements FlashcardRepository {
     })
   }
 
+  correctLastReview(userId: string, id: string, result: FlashcardResult): Promise<void> {
+    return this.#progress.update(userId, (progress) =>
+      progress.map((it) => {
+        const last = it.reviews.at(-1)
+        return it.flashcardId === id && last !== undefined
+          ? { ...it, reviews: [...it.reviews.slice(0, -1), { ...last, result }] }
+          : it
+      }),
+    )
+  }
+
   async deleteFlashcards(userId: string, ids: ReadonlySet<string>): Promise<void> {
     if (ids.size === 0) return
     await this.#texts.update(userId, (texts) => texts.filter((it) => !ids.has(it.id)))

@@ -168,13 +168,6 @@
   font-size: 0.875rem;
 }
 
-.position {
-  margin: 0;
-  color: var(--on-surface-variant);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
 .mine {
   margin: 0;
   padding-top: 12px;
@@ -223,6 +216,12 @@
   font: inherit;
   font-weight: 500;
   cursor: pointer;
+}
+
+/* The verdict given before, on a card opened again */
+.judgeButton[aria-pressed='true'] {
+  outline: 3px solid var(--on-surface);
+  outline-offset: 2px;
 }
 
 .recapList {
