@@ -55,7 +55,8 @@ const RESULT_OF: Record<SwipeDirection, FlashcardResult> = {
 // template at the end of the answer, for good. Once turned, a click on the
 // card or its button shows the question again, and the card is judged from
 // either side. Above the card, a bar has one piece per card of the round, in
-// the color of its result, and two arrows go back to the cards already judged,
+// the color of its result, or of its last one, lighter, while it is still to
+// do; the question side says it too. Two arrows go back to the cards already judged,
 // shown as they were left, to read them again or change their verdict. At the
 // end, the recap and "Refaire les ratées".
 export function FlashcardTrainingScreen() {
@@ -216,6 +217,7 @@ export function FlashcardTrainingScreen() {
                 ? RESULT_COLORS[vm.result ?? (vm.exact ? vm.rightResult : 'WRONG')]
                 : undefined
             }
+            edge={vm.previous ? RESULT_COLORS[vm.previous] : undefined}
             swipeColors={
               vm.checked
                 ? Object.fromEntries(
@@ -247,6 +249,18 @@ export function FlashcardTrainingScreen() {
                     />
                   )}
                 </div>
+                {vm.previous && (
+                  <p className={styles.lastTime}>
+                    <span aria-hidden="true" className={styles.lastTimeMark}>
+                      <ResultBadge
+                        result={vm.previous}
+                        label={RESULT_LABELS[vm.previous]}
+                        size={18}
+                      />
+                    </span>
+                    La dernière fois : {RESULT_LABELS[vm.previous].toLowerCase()}
+                  </p>
+                )}
                 <MarkdownText markdown={flashcard.question} className={styles.cardMarkdown} />
                 {vm.hintShown && (
                   <aside className={styles.hintBox} aria-label="Indice">

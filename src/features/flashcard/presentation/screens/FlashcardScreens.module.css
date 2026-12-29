@@ -119,6 +119,20 @@
   cursor: default;
 }
 
+/* Last result of the card, before this round */
+.lastTime {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.lastTimeMark {
+  display: flex;
+}
+
 .side {
   color: var(--rose);
   font-size: 0.75rem;

@@ -16,8 +16,10 @@ export interface FlashcardOutcome {
   readonly result: FlashcardResult
 }
 
-// One card of the round: the result it got, null when it is still to do
+// One card of the round: the result it got, null when it is still to do, and
+// the one it had before the round, null when it was never reviewed
 export interface RoundStep {
+  readonly previous: FlashcardResult | null
   readonly result: FlashcardResult | null
   readonly done: boolean
 }
@@ -30,6 +32,8 @@ interface CardState {
   readonly checked: boolean
   // The verdict given in this round. The card can be opened again to change it.
   readonly result: FlashcardResult | null
+  // The last result before this round, kept once the card is judged
+  readonly previous: FlashcardResult | null
   // The question is shown again during the correction
   readonly questionShown: boolean
   // The user looked at the hint: a right answer then counts as HINT
@@ -42,6 +46,7 @@ const NEW_CARD: CardState = {
   answer: '',
   checked: false,
   result: null,
+  previous: null,
   questionShown: false,
   hintShown: false,
   templateAdded: false,
@@ -122,9 +127,11 @@ export function useFlashcardTrainingViewModel(
   // Every card of the round, for the progress bar. After a reload, the cards
   // done before have the result saved then.
   const steps = ids.map((flashcardId, position): RoundStep => {
-    const given = round.cards.get(position)?.result ?? null
+    const card = round.cards.get(position)
+    const given = card?.result ?? null
     const saved = byId.get(flashcardId)?.reviews.at(-1)?.result ?? null
     return {
+      previous: given === null ? saved : (card?.previous ?? null),
       result: given ?? (position < round.start ? saved : null),
       done: isDone(position),
     }
@@ -150,6 +157,8 @@ export function useFlashcardTrainingViewModel(
     checked: current.checked,
     exact,
     result: current.result,
+    // Last result of the card before this round
+    previous: steps[index]?.previous ?? null,
     leaving,
     questionShown: current.questionShown,
     hintShown: current.hintShown,
@@ -213,7 +222,7 @@ export function useFlashcardTrainingViewModel(
       else if (current.result !== result) {
         void actions.correct.execute(userId, flashcard.id, result)
       }
-      change({ result })
+      change({ result, previous: steps[index]?.previous ?? null })
       setJudged({ index, result })
     },
     // Fixes the flashcard from its correction; the answer is compared again

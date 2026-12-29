@@ -12,8 +12,16 @@ interface RoundProgressProps {
 const WIDE_GAP_MAX = 40
 const THIN_GAP_MAX = 120
 
+function colorOf({ previous, result }: RoundStep): string | undefined {
+  if (result !== null) return RESULT_COLORS[result]
+  return previous !== null
+    ? `color-mix(in srgb, ${RESULT_COLORS[previous]} 40%, var(--surface))`
+    : undefined
+}
+
 // The round at a glance: one piece per card, which takes the color of its
-// result. The card on screen has a taller piece.
+// result. A card still to do has the color of its last result, lighter. The
+// card on screen has a taller piece.
 export function RoundProgress({ steps, current }: RoundProgressProps) {
   const done = steps.filter((it) => it.done).length
   const gap = steps.length <= WIDE_GAP_MAX ? 3 : steps.length <= THIN_GAP_MAX ? 1 : 0
@@ -34,9 +42,10 @@ export function RoundProgress({ steps, current }: RoundProgressProps) {
           className={[styles.step, index === current ? styles.current : '']
             .filter(Boolean)
             .join(' ')}
+          data-previous={step.previous ?? undefined}
           data-result={step.result ?? undefined}
           data-done={step.done}
-          style={step.result ? { background: RESULT_COLORS[step.result] } : undefined}
+          style={{ background: colorOf(step) }}
         />
       ))}
     </div>

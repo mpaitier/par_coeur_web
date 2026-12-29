@@ -761,3 +761,39 @@ test('a reloaded round keeps the cards already done in the bar', async () => {
   expect(await screen.findByText('Encore 1 carte à faire')).toBeInTheDocument()
   expect(stepsOf()[0]).toEqual(['RIGHT', true])
 })
+
+test('each question shows its last result before it is answered', async () => {
+  const { user } = renderApp({
+    ...base,
+    path: '/flashcard-training?ids=a,b,c&i=0',
+    flashcards: ['a', 'b', 'c'].map((id) => testFlashcardText({ id, question: id })),
+    flashcardProgress: [
+      testFlashcardProgress({
+        flashcardId: 'a',
+        reviews: [
+          { result: 'RIGHT', reviewedAt: 1 },
+          { result: 'ALMOST', reviewedAt: 2 },
+        ],
+      }),
+      testFlashcardProgress({ flashcardId: 'b', reviews: [{ result: 'WRONG', reviewedAt: 1 }] }),
+    ],
+  })
+  const previousOf = () =>
+    [...screen.getByRole('progressbar').children].map((it) => it.getAttribute('data-previous'))
+  expect(await screen.findByText('La dernière fois : presque')).toBeInTheDocument()
+  expect(previousOf()).toEqual(['ALMOST', 'WRONG', null])
+  expect(stepsOf().every(([result, done]) => result === null && done === false)).toBe(true)
+
+  // Judged: the bar shows the new result, the card still says the one before
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  await user.click(screen.getByRole('button', { name: 'Non' }))
+  expect(await screen.findByText('La dernière fois : faux')).toBeInTheDocument()
+  expect(previousOf()).toEqual(['ALMOST', 'WRONG', null])
+  expect(stepsOf()[0]).toEqual(['WRONG', true])
+
+  // Never reviewed: nothing to say
+  await user.click(screen.getByRole('button', { name: 'Retourner la carte' }))
+  await user.click(screen.getByRole('button', { name: 'Non' }))
+  await screen.findByText('Carte 3 sur 3')
+  expect(screen.queryByText(/La dernière fois/)).not.toBeInTheDocument()
+})
