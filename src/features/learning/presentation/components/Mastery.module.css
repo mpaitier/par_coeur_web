@@ -1,0 +1,28 @@
+.bar {
+  display: flex;
+  height: 6px;
+  margin: 4px 0;
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+/* Wide enough to be seen, even for one flashcard out of hundreds */
+.part {
+  flex: 1 1 0;
+  min-width: 4px;
+  background: var(--outline-variant);
+}
+
+/* Fixed colors, like the results: the green means learned in every course */
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 10px 1px 6px;
+  border-radius: 999px;
+  background: #2e7d32;
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}

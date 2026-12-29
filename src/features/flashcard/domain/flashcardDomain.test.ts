@@ -285,6 +285,8 @@ test('review stats count learned flashcards and the last review', () => {
   expect(reviewStatsByChapter(definitions, flashcards).get('chapter-1')).toEqual({
     flashcards: { learned: 1, total: 2 },
     lastReviewedAt: 90,
+    // The definition and the first flashcard, then the other flashcard
+    mastery: { RIGHT: 2, HINT: 0, ALMOST: 1, WRONG: 0, NEW: 0 },
   })
   const byCourse = reviewStatsByCourse([testChapter()], definitions, flashcards)
   expect(byCourse.get('course-1')?.flashcards).toEqual({ learned: 1, total: 2 })

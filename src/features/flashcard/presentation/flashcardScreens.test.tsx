@@ -366,7 +366,7 @@ test('chapter and course cards count the learned flashcards', async () => {
     ],
   })
   const card = await screen.findByRole('article', { name: 'Diodes' })
-  expect(within(card).getByText('Flashcards apprises : 1 / 2')).toBeInTheDocument()
+  expect(within(card).getByText('Appris : 1 / 2 flashcards')).toBeInTheDocument()
   expect(within(card).getByText('Dernière révision : 8 déc. 2026')).toBeInTheDocument()
 })
 
