@@ -11,7 +11,7 @@ beforeEach(() => vi.useFakeTimers({ now: NOW }))
 afterEach(() => vi.useRealTimers())
 
 async function openForAMinute() {
-  const { imageRepository } = renderApp({ path: '/', user: testUser() })
+  const { imageRepository } = renderApp({ path: '/accueil', user: testUser() })
   await act(() => vi.advanceTimersByTimeAsync(60_000))
   return imageRepository as FakeImageRepository
 }

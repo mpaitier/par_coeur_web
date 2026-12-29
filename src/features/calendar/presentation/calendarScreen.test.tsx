@@ -25,7 +25,7 @@ const base = {
 }
 
 test('the menu opens the calendar, where today is marked and the past is closed', async () => {
-  const { user } = renderApp({ ...base, path: '/' })
+  const { user } = renderApp({ ...base, path: '/accueil' })
   await user.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }))
   await user.click(screen.getByRole('link', { name: 'Calendrier' }))
   const today = await dayButton('Décembre 2026', 'mercredi 9 décembre 2026')

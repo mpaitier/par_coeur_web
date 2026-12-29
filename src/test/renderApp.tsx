@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from '../App'
+import { Routes } from '../navigation/routes'
 import type { AppContainer } from '../core/di/AppContainer'
 import { InMemoryListStore } from '../core/storage/InMemoryListStore'
 import type { User } from '../features/auth/domain/entities/User'
@@ -134,7 +135,7 @@ interface RenderAppOptions extends TestData {
 // Renders the whole app at the given address. The repositories are the real
 // ones over memory stores, except auth and profile which are fakes.
 export function renderApp({
-  path = '/',
+  path = Routes.home,
   user = null,
   username = 'Marie',
   schools = [],

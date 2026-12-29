@@ -5,7 +5,7 @@ import { testUser } from '../test/FakeAuthRepository'
 import { renderApp } from '../test/renderApp'
 
 test('the menu marks the current screen, and closes with Escape or after a choice', async () => {
-  const { user } = renderApp({ user: testUser(), path: '/' })
+  const { user } = renderApp({ user: testUser(), path: '/accueil' })
   await user.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }))
   const menu = screen.getByRole('dialog', { name: 'Par cœur' })
   expect(within(menu).getByRole('link', { name: 'Cours' })).toHaveAttribute('aria-current', 'page')
@@ -97,7 +97,7 @@ test('inside a chapter, the tree is open down to its course', async () => {
 })
 
 test('the menu links to the latest release of the Android app, in a new tab', async () => {
-  const { user } = renderApp({ user: testUser(), path: '/' })
+  const { user } = renderApp({ user: testUser(), path: '/accueil' })
   await user.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }))
   const link = within(screen.getByRole('dialog', { name: 'Par cœur' })).getByRole('link', {
     name: 'Télécharger pour Android',

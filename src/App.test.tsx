@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import { renderApp } from './test/renderApp'
 
 test('a signed-out visitor is sent to the sign in', async () => {
-  renderApp({ path: '/' })
+  renderApp({ path: '/accueil' })
   expect(await screen.findByRole('heading', { name: 'Par cœur' })).toBeInTheDocument()
   expect(window.location.pathname).toBe('/sign-in')
 })

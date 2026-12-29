@@ -8,7 +8,7 @@ test('signing in opens the home', async () => {
   await user.type(screen.getByLabelText('Mot de passe'), 'secret')
   await user.click(screen.getByRole('button', { name: 'Se connecter' }))
   expect(await screen.findByText(/Aucune année pour l’instant/)).toBeInTheDocument()
-  expect(window.location.pathname).toBe('/')
+  expect(window.location.pathname).toBe('/accueil')
 })
 
 test('a wrong password shows the message of the app', async () => {

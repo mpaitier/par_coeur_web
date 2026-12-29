@@ -2,7 +2,7 @@ import type { YearPlace } from '../features/year/domain/entities/StudyYear'
 
 // Paths of the screens, in one place
 export const Routes = {
-  home: '/',
+  home: '/accueil',
   signIn: '/sign-in',
   signUp: '/sign-up',
   profileSetup: '/profile-setup',

@@ -20,13 +20,17 @@ test('the terms come first, then the page that was asked for', async () => {
 })
 
 test('the terms come before the profile step of a new account', async () => {
-  const { user } = renderApp({ path: '/', user: testUser(), username: '', termsVersion: 0 })
+  const { user } = renderApp({ path: '/accueil', user: testUser(), username: '', termsVersion: 0 })
   await user.click(await screen.findByRole('button', { name: 'J’accepte' }))
   expect(await screen.findByRole('heading', { name: 'Ton profil' })).toBeInTheDocument()
 })
 
 test('signing out is the other way out of the terms', async () => {
-  const { user, termsRepository } = renderApp({ path: '/', user: testUser(), termsVersion: 0 })
+  const { user, termsRepository } = renderApp({
+    path: '/accueil',
+    user: testUser(),
+    termsVersion: 0,
+  })
   await user.click(await screen.findByRole('button', { name: 'Se déconnecter' }))
   expect(await screen.findByRole('button', { name: 'Se connecter' })).toBeInTheDocument()
   expect(termsRepository.calls).toEqual([])
@@ -35,7 +39,7 @@ test('signing out is the other way out of the terms', async () => {
 test('terms already accepted are not asked again', async () => {
   renderApp({ path: '/terms-acceptance', user: testUser() })
   expect(await screen.findByText(/Aucune année pour l’instant/)).toBeInTheDocument()
-  expect(window.location.pathname).toBe('/')
+  expect(window.location.pathname).toBe('/accueil')
 })
 
 test('the privacy tab opens the terms and the privacy policy', async () => {
