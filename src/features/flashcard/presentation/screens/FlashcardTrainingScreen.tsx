@@ -353,11 +353,11 @@ export function FlashcardTrainingScreen() {
       {editing && (
         <EditFlashcardDialog
           flashcard={flashcard}
-          onConfirm={(draft) => {
-            // Only the texts: the images are kept
-            setEditing(false)
-            vm.editFlashcard(draft)
-            return Promise.resolve({ status: 'SAVED', label: draft.question })
+          imageEditing={{ original: flashcard.images, quota: vm.imageQuota }}
+          onConfirm={async (draft, images) => {
+            const outcome = await vm.editFlashcard(draft, images)
+            if (outcome.status === 'SAVED') setEditing(false)
+            return outcome
           }}
           onDismiss={() => setEditing(false)}
         />

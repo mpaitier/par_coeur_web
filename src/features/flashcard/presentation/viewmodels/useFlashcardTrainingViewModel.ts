@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAppContainer } from '../../../../core/di/AppContainer'
+import type { ImageInput } from '../../../image/domain/entities/ElementImage'
+import type { SaveOutcome } from '../../../image/presentation/viewmodels/useImageEditing'
 import type { Flashcard, FlashcardResult } from '../../domain/entities/Flashcard'
 import type { FlashcardDraft } from './flashcardDraft'
+import { useFlashcardEditing } from './useFlashcardEditing'
 import {
   CorrectReviewUseCase,
   isExactAnswer,
   ReviewFlashcardUseCase,
-  UpdateFlashcardUseCase,
 } from '../../domain/usecases/FlashcardUseCases'
 
 // What happened to one card of the round
@@ -78,10 +80,10 @@ export function useFlashcardTrainingViewModel(
     () => ({
       review: new ReviewFlashcardUseCase(flashcardRepository),
       correct: new CorrectReviewUseCase(flashcardRepository),
-      update: new UpdateFlashcardUseCase(flashcardRepository),
     }),
     [flashcardRepository],
   )
+  const editing = useFlashcardEditing(userId)
   const [flashcards, setFlashcards] = useState<readonly Flashcard[] | null>(null)
   const [round, setRound] = useState<Round>(() => ({ start: index, cards: new Map() }))
   // The card that was just judged, until another one is opened
@@ -225,19 +227,16 @@ export function useFlashcardTrainingViewModel(
       change({ result, previous: steps[index]?.previous ?? null })
       setJudged({ index, result })
     },
-    // Fixes the flashcard from its correction; the answer is compared again
+    // Fixes the flashcard and its images from its correction; the answer is compared again
     // with the fixed one, which can make it exact
-    editFlashcard: (draft: FlashcardDraft) => {
-      if (!flashcard || !current.checked || leaving !== null) return
-      void actions.update.execute(
-        userId,
-        flashcard.id,
-        draft.question,
-        draft.answer,
-        undefined,
-        draft,
-      )
-    },
+    editFlashcard: async (
+      draft: FlashcardDraft,
+      images: readonly ImageInput[],
+    ): Promise<SaveOutcome> =>
+      flashcard && current.checked && leaving === null
+        ? editing.save(flashcard, draft, images)
+        : { status: 'INVALID' },
+    imageQuota: editing.imageQuota,
     // The missed cards of the round, for "Refaire les ratées"
     missedIds: [
       ...new Set(outcomes.filter((it) => it.result === 'WRONG').map((it) => it.flashcardId)),
