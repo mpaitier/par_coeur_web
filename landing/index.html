@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Someone signed in goes straight to their courses: the app keeps this mark
+         (src/core/utils/signedInMark.ts) -->
+    <script>
+      try {
+        if (localStorage.getItem('signed_in') !== null) location.replace('/accueil')
+      } catch {
+        // Storage refused by the browser: the page stays
+      }
+    </script>
+    <title>Par cœur : apprendre ses définitions de cours en ligne</title>
+    <meta
+      name="description"
+      content="Par cœur est un site gratuit pour apprendre ses définitions de cours avec des textes à trous sur 4 niveaux et des flashcards. Import depuis Quizlet, Anki ou un CSV."
+    />
+    <link rel="canonical" href="https://par-coeur-83.web.app/" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="/presentation/bricolage-grotesque.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <meta name="theme-color" content="#4d1322" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content="Par cœur" />
+    <meta property="og:title" content="Par cœur : apprendre ses définitions de cours en ligne" />
+    <meta
+      property="og:description"
+      content="Textes à trous sur 4 niveaux et flashcards, à partir de ton propre cours. Gratuit."
+    />
+    <meta property="og:url" content="https://par-coeur-83.web.app/" />
+    <meta property="og:image" content="https://par-coeur-83.web.app/presentation/partage.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Par cœur",
+        "url": "https://par-coeur-83.web.app/",
+        "description": "Site pour apprendre ses définitions de cours avec des textes à trous et des flashcards.",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Tous, dans un navigateur",
+        "inLanguage": "fr",
+        "image": "https://par-coeur-83.web.app/presentation/partage.png",
+        "author": { "@type": "Person", "name": "Mathias Paitier" },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+      }
+    </script>
+    <style>
+      @font-face {
+        font-family: 'Bricolage Grotesque';
+        src: url('/presentation/bricolage-grotesque.woff2') format('woff2');
+        font-weight: 200 800;
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: light;
+        --cover: #4d1322;
+        --heart: #7a0a12;
+        --ink: #26171a;
+        --soft-ink: #5c484c;
+        --mark: #f3bcc3;
+        --rule: #d7e2ef;
+        --line: #e3d5d7;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: #ffffff;
+        color: var(--ink);
+        font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+        font-size: 1.125rem;
+        line-height: 1.55;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1,
+      h2 {
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.08;
+        text-wrap: balance;
+      }
+
+      h2 {
+        font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+      }
+
+      h3 {
+        font-size: 1.1875rem;
+        font-weight: 650;
+        line-height: 1.3;
+      }
+
+      a {
+        color: var(--heart);
+        text-underline-offset: 0.18em;
+      }
+
+      a:focus-visible,
+      input:focus-visible + label {
+        outline: 3px solid #2f6fd0;
+        outline-offset: 3px;
+      }
+
+      .wrap {
+        width: min(100% - 40px, 1120px);
+        margin-inline: auto;
+      }
+
+      .button {
+        display: inline-block;
+        padding: 13px 24px;
+        border: 2px solid transparent;
+        border-radius: 10px;
+        font-weight: 650;
+        text-decoration: none;
+      }
+
+      /* Cover: the bar of links, the pitch and the sheet to try */
+      .cover {
+        background: var(--cover);
+        color: #ffffff;
+      }
+
+      .cover a:focus-visible {
+        outline-color: #ffffff;
+      }
+
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-block: 18px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 1.25rem;
+        font-weight: 700;
+      }
+
+      .brand span {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        border-radius: 10px;
+        background: #ffffff;
+      }
+
+      .bar a {
+        color: #ffffff;
+        font-weight: 600;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+        align-items: center;
+        gap: 56px;
+        padding-block: 48px 88px;
+      }
+
+      h1 {
+        font-size: clamp(2.25rem, 1.6rem + 2.3vw, 3.375rem);
+      }
+
+      .pitch {
+        max-width: 34em;
+        margin-top: 22px;
+        color: #f6dfe2;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 30px;
+      }
+
+      .actions .button {
+        background: #ffffff;
+        color: var(--cover);
+      }
+
+      /* The sheet: one definition, erased a little more at each level */
+      .sheet {
+        margin: 0;
+        padding: 26px 28px 30px;
+        border: 0;
+        border-radius: 4px;
+        background: #ffffff;
+        color: var(--ink);
+      }
+
+      .sheet legend {
+        float: left;
+        width: 100%;
+        padding: 0;
+        margin-bottom: 14px;
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+
+      .sheet input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .sheet label {
+        display: inline-block;
+        margin: 0 4px 6px 0;
+        padding: 7px 14px;
+        border-radius: 8px;
+        color: var(--soft-ink);
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .sheet label:hover {
+        background: #f8eaec;
+      }
+
+      .sheet input:checked + label {
+        background: var(--heart);
+        color: #ffffff;
+      }
+
+      .sheet legend + input {
+        clear: both;
+      }
+
+      .level {
+        display: none;
+        min-height: 292px;
+      }
+
+      #niveau-1:checked ~ .level-1,
+      #niveau-2:checked ~ .level-2,
+      #niveau-3:checked ~ .level-3,
+      #niveau-4:checked ~ .level-4 {
+        display: block;
+      }
+
+      /* Ruled like a notebook, the text on the lines */
+      .text {
+        min-height: 168px;
+        margin-top: 10px;
+        background: repeating-linear-gradient(to bottom, transparent 0 40px, var(--rule) 40px 42px);
+        font-size: 1.3125rem;
+        line-height: 42px;
+      }
+
+      .hole {
+        display: inline-block;
+        min-width: 5.2em;
+        height: 30px;
+        padding-inline: 8px;
+        border-radius: 5px;
+        background: var(--mark);
+        font-weight: 650;
+        line-height: 30px;
+        vertical-align: middle;
+      }
+
+      .words {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 16px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .words li {
+        padding: 4px 14px;
+        border: 2px solid var(--mark);
+        border-radius: 8px;
+        font-size: 1.0625rem;
+        font-weight: 600;
+      }
+
+      .note {
+        margin-top: 16px;
+        color: var(--soft-ink);
+        font-size: 1.0625rem;
+      }
+
+      /* Each part of the page */
+      .part {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        align-items: center;
+        gap: 64px;
+        padding-block: 88px;
+      }
+
+      .part.flipped {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        border-top: 1px solid var(--line);
+      }
+
+      .part.flipped .words-side {
+        order: 2;
+      }
+
+      .words-side p {
+        max-width: 36em;
+        margin-top: 18px;
+      }
+
+      .shot {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+      }
+
+      .more {
+        padding-block: 80px;
+        background: #f3f6fa;
+      }
+
+      .more dl {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 32px 64px;
+        margin: 40px 0 0;
+      }
+
+      .more dt {
+        font-size: 1.1875rem;
+        font-weight: 650;
+      }
+
+      .more dd {
+        margin: 6px 0 0;
+        color: var(--soft-ink);
+      }
+
+      .questions {
+        display: grid;
+        grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+        gap: 40px 64px;
+        padding-block: 88px;
+      }
+
+      .questions h3:not(:first-child) {
+        margin-top: 30px;
+      }
+
+      .questions h3 + p {
+        max-width: 42em;
+        margin-top: 6px;
+        color: var(--soft-ink);
+      }
+
+      .last {
+        padding-block: 64px;
+        background: var(--cover);
+        color: #ffffff;
+      }
+
+      .last a:focus-visible {
+        outline-color: #ffffff;
+      }
+
+      .last .button {
+        margin-top: 26px;
+        background: #ffffff;
+        color: var(--cover);
+      }
+
+      footer {
+        padding-block: 28px 40px;
+        font-size: 1rem;
+      }
+
+      footer ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 28px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      @media (max-width: 860px) {
+        body {
+          font-size: 1.0625rem;
+        }
+
+        .hero,
+        .part,
+        .part.flipped,
+        .questions {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 36px;
+        }
+
+        .hero {
+          padding-block: 28px 56px;
+        }
+
+        .part.flipped .words-side {
+          order: 0;
+        }
+
+        .part,
+        .questions,
+        .more {
+          padding-block: 56px;
+        }
+
+        .more dl {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 24px;
+        }
+
+        .sheet {
+          padding: 20px 18px 24px;
+        }
+
+        .sheet label {
+          margin-right: 0;
+          padding: 7px 5px;
+          font-size: 0.8125rem;
+        }
+
+        .text {
+          font-size: 1.1875rem;
+        }
+
+        .hole {
+          min-width: 4.6em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cover">
+      <header class="wrap bar">
+        <div class="brand">
+          <span><img src="/presentation/logo.webp" alt="" width="36" height="36" /></span>
+          Par cœur
+        </div>
+        <a href="/sign-in">Se connecter</a>
+      </header>
+
+      <div class="wrap hero">
+        <div>
+          <h1>Apprends tes définitions de cours, un trou à la fois</h1>
+          <p class="pitch">
+            Par cœur transforme ton cours en textes à trous et en flashcards. Tu recopies une
+            définition une seule fois, puis tu la révises jusqu’à pouvoir la réécrire de mémoire.
+          </p>
+          <div class="actions">
+            <a class="button" href="/sign-up">Créer un compte gratuit</a>
+          </div>
+        </div>
+
+        <fieldset class="sheet">
+          <legend>Mitose</legend>
+          <input type="radio" name="niveau" id="niveau-1" checked />
+          <label for="niveau-1">Niveau 1</label>
+          <input type="radio" name="niveau" id="niveau-2" />
+          <label for="niveau-2">Niveau 2</label>
+          <input type="radio" name="niveau" id="niveau-3" />
+          <label for="niveau-3">Niveau 3</label>
+          <input type="radio" name="niveau" id="niveau-4" />
+          <label for="niveau-4">Niveau 4</label>
+
+          <div class="level level-1">
+            <p class="text">
+              <span class="hole"></span> d’une cellule <span class="hole"></span> en deux cellules
+              <span class="hole"></span> génétiquement <span class="hole"></span>.
+            </p>
+            <ul class="words">
+              <li>filles</li>
+              <li>identiques</li>
+              <li>Division</li>
+              <li>mère</li>
+            </ul>
+            <p class="note">Les mots sont donnés, il reste à les placer.</p>
+          </div>
+          <div class="level level-2">
+            <p class="text">
+              <span class="hole">D</span> d’une cellule <span class="hole">m</span> en deux cellules
+              <span class="hole">f</span> génétiquement <span class="hole">i</span>.
+            </p>
+            <p class="note">Il ne reste que la première lettre de chaque mot.</p>
+          </div>
+          <div class="level level-3">
+            <p class="text">
+              <span class="hole"></span> d’une cellule <span class="hole"></span> en deux cellules
+              <span class="hole"></span> génétiquement <span class="hole"></span>.
+            </p>
+            <p class="note">Plus aucune aide pour remplir les trous.</p>
+          </div>
+          <div class="level level-4">
+            <p class="text"></p>
+            <p class="note">La feuille est blanche : tu réécris toute la définition.</p>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+
+    <main>
+      <section class="wrap part">
+        <div class="words-side">
+          <h2>Des flashcards que tu corriges toi-même</h2>
+          <p>
+            Tu écris ta réponse, tu retournes la carte et tu compares. Si tu l’avais presque, tu le
+            dis : la carte garde ce résultat et te le rappelle à la série suivante.
+          </p>
+          <p>
+            Une série se fait au clavier ou au doigt. À la fin, tu peux relancer seulement les
+            cartes ratées.
+          </p>
+        </div>
+        <img
+          class="shot"
+          src="/presentation/flashcard.webp"
+          width="1240"
+          height="1320"
+          loading="lazy"
+          alt="Correction d’une flashcard sur l’anaphase : la réponse attendue, celle de l’élève, et les boutons Non, Un peu et Oui"
+        />
+      </section>
+
+      <section class="wrap part flipped">
+        <div class="words-side">
+          <h2>Tu vois ce qui est su et ce qui reste à revoir</h2>
+          <p>
+            Range tes cours par année et par semestre, puis découpe-les en chapitres. Chaque
+            chapitre a sa barre : en vert ce que tu sais, en orange ce que tu savais presque, en
+            rouge ce que tu as raté.
+          </p>
+          <p>
+            Ajoute la date du partiel à un cours, et le compte à rebours s’affiche à côté de son
+            nom.
+          </p>
+        </div>
+        <img
+          class="shot"
+          src="/presentation/chapitres.webp"
+          width="1240"
+          height="900"
+          loading="lazy"
+          alt="Trois chapitres d’un cours de biologie cellulaire avec leur barre de progression, dont un marqué Appris"
+        />
+      </section>
+
+      <section class="more">
+        <div class="wrap">
+          <h2>Importer, partager, exporter</h2>
+          <dl>
+            <div>
+              <dt>Import de listes</dt>
+              <dd>
+                Colle une liste ou ouvre un fichier : les CSV et les exports texte de Quizlet et
+                d’Anki sont acceptés.
+              </dd>
+            </div>
+            <div>
+              <dt>Librairie partagée</dt>
+              <dd>
+                Cherche un cours, un chapitre ou une flashcard partagés par d’autres et copie-les
+                chez toi.
+              </dd>
+            </div>
+            <div>
+              <dt>Images</dt>
+              <dd>
+                Un schéma d’anatomie ou un circuit se joint à une définition ou à la question d’une
+                flashcard.
+              </dd>
+            </div>
+            <div>
+              <dt>Export et sauvegarde</dt>
+              <dd>Tes listes et ton compte entier se téléchargent quand tu veux.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="wrap questions">
+        <h2>Questions fréquentes</h2>
+        <div>
+          <h3>Est-ce que Par cœur est gratuit ?</h3>
+          <p>Oui, le site et l’app Android sont gratuits.</p>
+
+          <h3>Pour quelles matières ?</h3>
+          <p>
+            Toutes celles où il faut retenir un texte exact : biologie, médecine, droit,
+            psychologie, électronique, vocabulaire. C’est toi qui ajoutes le contenu.
+          </p>
+
+          <h3>Faut-il installer quelque chose ?</h3>
+          <p>
+            Non, le site marche dans le navigateur, sur ordinateur comme sur téléphone. Il existe
+            aussi une
+            <a href="https://github.com/mpaitier/par_coeur/releases">app Android en bêta</a>, avec
+            le même compte et les mêmes cours.
+          </p>
+
+          <h3>Qui peut voir mes cours ?</h3>
+          <p>
+            Personne d’autre que toi, tant que tu ne choisis pas de les partager : un cours est
+            privé au départ.
+          </p>
+
+          <h3>Est-ce que je peux supprimer mon compte ?</h3>
+          <p>
+            Oui, depuis les paramètres, avec tout ce qu’il contient. La
+            <a href="/suppression-compte">page de suppression</a> détaille ce qui est effacé.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <div class="last">
+      <div class="wrap">
+        <h2>Commence par une définition</h2>
+        <a class="button" href="/sign-up">Créer un compte gratuit</a>
+      </div>
+    </div>
+
+    <footer class="wrap">
+      <ul>
+        <li><a href="/confidentialite">Politique de confidentialité</a></li>
+        <li><a href="/suppression-compte">Supprimer son compte</a></li>
+        <li><a href="mailto:mpaitier.apps@gmail.com">Contact</a></li>
+      </ul>
+    </footer>
+  </body>
+</html>

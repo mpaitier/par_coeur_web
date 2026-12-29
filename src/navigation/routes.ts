@@ -39,6 +39,11 @@ export const Routes = {
   privacyPolicy: '/confidentialite',
 } as const
 
+// The static page that presents the site to visitors and search engines
+// (landing/index.html), outside the router: opened with a plain link. It sends
+// anyone signed in to the home of the app.
+export const LANDING_PATH = '/'
+
 // A tab of the settings, the first one without a parameter
 export const settingsTabPath = (tab: string): string =>
   `${Routes.settings}?${new URLSearchParams({ tab }).toString()}`

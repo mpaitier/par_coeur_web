@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://par-coeur-83.web.app/sitemap.xml
