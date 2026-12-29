@@ -40,8 +40,8 @@ export const Routes = {
 } as const
 
 // The static page that presents the site to visitors and search engines
-// (landing/index.html), outside the router: opened with a plain link. It sends
-// anyone signed in to the home of the app.
+// (landing/index.html), outside the router: opened with a plain link. Its
+// links open the home of the app for someone signed in.
 export const LANDING_PATH = '/'
 
 // A tab of the settings, the first one without a parameter

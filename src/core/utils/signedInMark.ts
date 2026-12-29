@@ -1,5 +1,5 @@
 // Tells the landing page, which has no Firebase, that someone is signed in on
-// this browser: it then opens the app at once. The key is also written in
+// this browser: its links then open the app. The key is also written in
 // landing/index.html.
 export const SIGNED_IN_KEY = 'signed_in'
 

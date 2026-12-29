@@ -26,8 +26,10 @@ test('the page has one title, a description and valid structured data', () => {
   expect(JSON.parse(data)).toMatchObject({ '@type': 'WebApplication', name: 'Par cœur' })
 })
 
-test('its links lead to screens readable without an account', () => {
+test('its links lead to screens their reader can open', () => {
   const open: string[] = [
+    // For someone signed in
+    Routes.home,
     Routes.signIn,
     Routes.signUp,
     Routes.accountDeletion,
@@ -39,8 +41,12 @@ test('its links lead to screens readable without an account', () => {
   expect(inside.filter((it) => !open.includes(it))).toEqual([])
 })
 
-test('someone signed in is sent to the home of the app', () => {
+test('someone signed in stays on the page, with links to their courses', () => {
   const script = html.querySelector('script:not([type])')?.textContent ?? ''
   expect(script).toContain(`localStorage.getItem('${SIGNED_IN_KEY}')`)
-  expect(script).toContain(`location.replace('${Routes.home}')`)
+  expect(script).not.toContain('location')
+  const targets = (selector: string) =>
+    [...html.querySelectorAll(selector)].map((it) => it.getAttribute('href'))
+  expect(targets('.for-member')).toEqual([Routes.home, Routes.home, Routes.home])
+  expect(targets('.for-visitor')).toEqual([Routes.signIn, Routes.signUp, Routes.signUp])
 })

@@ -3,13 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Someone signed in goes straight to their courses: the app keeps this mark
-         (src/core/utils/signedInMark.ts) -->
+    <!-- Someone signed in gets links to their courses instead of the sign-in
+         and sign-up ones: the app keeps this mark (src/core/utils/signedInMark.ts) -->
     <script>
       try {
-        if (localStorage.getItem('signed_in') !== null) location.replace('/accueil')
+        if (localStorage.getItem('signed_in') !== null) {
+          document.documentElement.classList.add('signed-in')
+        }
       } catch {
-        // Storage refused by the browser: the page stays
+        // Storage refused by the browser: the page stays the one of a visitor
       }
     </script>
     <title>Par cœur : apprendre ses définitions de cours en ligne</title>
@@ -138,6 +140,12 @@
         border-radius: 10px;
         font-weight: 650;
         text-decoration: none;
+      }
+
+      /* Set by the script above: links of a visitor, or of someone signed in */
+      html:not(.signed-in) .for-member,
+      .signed-in .for-visitor {
+        display: none;
       }
 
       /* Cover: the bar of links, the pitch and the sheet to try */
@@ -474,7 +482,8 @@
           <span><img src="/presentation/logo.webp" alt="" width="36" height="36" /></span>
           Par cœur
         </div>
-        <a href="/sign-in">Se connecter</a>
+        <a class="for-visitor" href="/sign-in">Se connecter</a>
+        <a class="for-member" href="/accueil">Ouvrir mes cours</a>
       </header>
 
       <div class="wrap hero">
@@ -485,7 +494,8 @@
             définition une seule fois, puis tu la révises jusqu’à pouvoir la réécrire de mémoire.
           </p>
           <div class="actions">
-            <a class="button" href="/sign-up">Créer un compte gratuit</a>
+            <a class="button for-visitor" href="/sign-up">Créer un compte gratuit</a>
+            <a class="button for-member" href="/accueil">Ouvrir mes cours</a>
           </div>
         </div>
 
@@ -652,7 +662,8 @@
     <div class="last">
       <div class="wrap">
         <h2>Commence par une définition</h2>
-        <a class="button" href="/sign-up">Créer un compte gratuit</a>
+        <a class="button for-visitor" href="/sign-up">Créer un compte gratuit</a>
+        <a class="button for-member" href="/accueil">Ouvrir mes cours</a>
       </div>
     </div>
 

@@ -166,7 +166,7 @@ npm run deploy                  # build puis mise en ligne
 
 À l'adresse <https://par-coeur-83.web.app/>, un visiteur et Google trouvent une page statique qui présente le site : `landing/index.html`, sans React, avec sa police, ses captures et l'image de partage dans `public/presentation/`. L'accueil de l'app est à `/accueil`.
 
-Quand quelqu'un est connecté, l'app garde une marque `signed_in` dans le localStorage (`src/core/utils/signedInMark.ts`). La page la lit avant de s'afficher et ouvre directement `/accueil`. L'écran de connexion mène à la page de présentation.
+Quand quelqu'un est connecté, l'app garde une marque `signed_in` dans le localStorage (`src/core/utils/signedInMark.ts`). La page la lit et remplace « Se connecter » et « Créer un compte gratuit » par « Ouvrir mes cours », sans jamais rediriger. L'écran de connexion mène à la page de présentation.
 
 Au build, le plugin `landingPage` de `vite.config.ts` nomme la page de l'app `app.html` et met la présentation dans `index.html`. `npm run dev` et `npm run preview` suivent les mêmes adresses.
 
