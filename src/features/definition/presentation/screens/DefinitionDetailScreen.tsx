@@ -14,6 +14,7 @@ import {
 import { IconButton } from '../../../../shared/components/IconButton'
 import { Button } from '../../../../shared/components/Button'
 import { ConfirmDialog } from '../../../../shared/components/ConfirmDialog'
+import { ConfirmResetDialog } from '../../../../shared/components/ResetDialogs'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { VisibilityLabel } from '../../../../shared/components/VisibilityLabel'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
@@ -27,7 +28,7 @@ import type { ImageError, ImageInput } from '../../../image/domain/entities/Elem
 import { ImageEditor } from '../../../image/presentation/components/ImageEditor'
 import { ImageGallery } from '../../../image/presentation/components/ImageGallery'
 import { imageErrorMessage } from '../../../image/presentation/components/imageLabels'
-import { lastPracticedAt } from '../../domain/usecases/DefinitionUseCases'
+import { hasProgress, lastPracticedAt } from '../../domain/usecases/DefinitionUseCases'
 import { DefinitionFields } from '../components/DefinitionFields'
 import { HiddenDefinition } from '../components/HiddenDefinition'
 import { useDefinitionDetailViewModel } from '../viewmodels/useDefinitionDetailViewModel'
@@ -51,6 +52,7 @@ export function DefinitionDetailScreen() {
   const [revealed, setRevealed] = useState(false)
   const [draft, setDraft] = useState<Draft | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [resetting, setResetting] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<ImageError | null>(null)
   const { state } = vm
@@ -160,19 +162,40 @@ export function DefinitionDetailScreen() {
               <p className={styles.levelLabel}>{levelLabel(definition.level)}</p>
               <p className={styles.practice}>{lastPracticeLabel(lastPracticedAt(definition))}</p>
             </section>
-            <Button
-              className={styles.practiceButton}
-              onClick={() => {
-                const exerciseState: ExerciseState = { from: location.pathname }
-                void navigate(exercisePath([definition.id]), { state: exerciseState })
-              }}
-            >
-              {isLearned(definition.level) ? 'S’entraîner' : 'Passer au niveau suivant'}
-            </Button>
+            <div className={styles.practiceRow}>
+              <Button
+                className={styles.practiceButton}
+                onClick={() => {
+                  const exerciseState: ExerciseState = { from: location.pathname }
+                  void navigate(exercisePath([definition.id]), { state: exerciseState })
+                }}
+              >
+                {isLearned(definition.level) ? 'S’entraîner' : 'Passer au niveau suivant'}
+              </Button>
+              {hasProgress(definition) && (
+                <IconButton
+                  icon="replay"
+                  label="Réinitialiser l’apprentissage"
+                  className={styles.resetButton}
+                  onClick={() => setResetting(true)}
+                />
+              )}
+            </div>
             <VisibilityLabel isShared={definition.isShared} isPublic={definition.isPublic} />
           </>
         )}
       </main>
+      {resetting && (
+        <ConfirmResetDialog
+          title="Réinitialiser l’apprentissage ?"
+          message={`« ${definition.term} » repassera à « Pas commencée » et ses révisions seront effacées. Pour confirmer, maintenir le bouton 2 secondes.`}
+          onConfirm={() => {
+            setResetting(false)
+            void vm.resetLearning()
+          }}
+          onDismiss={() => setResetting(false)}
+        />
+      )}
       {deleting && (
         <ConfirmDialog
           title="Supprimer cette définition ?"

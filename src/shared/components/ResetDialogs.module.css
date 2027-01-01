@@ -1,0 +1,11 @@
+.message {
+  margin: 0;
+}
+
+/* Same width for both: their places do not depend on their texts */
+.buttons {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}

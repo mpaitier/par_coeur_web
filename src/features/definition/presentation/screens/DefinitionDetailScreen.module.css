@@ -35,8 +35,18 @@
   font-size: 0.875rem;
 }
 
+.practiceRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.resetButton {
+  border: 1px solid var(--outline);
+}
+
 .practiceButton {
-  align-self: center;
   padding-inline: 32px;
 }
 
