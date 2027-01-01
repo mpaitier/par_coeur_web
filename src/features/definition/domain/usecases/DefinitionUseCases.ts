@@ -20,6 +20,10 @@ export function definitionsOfChapter(
 export const lastPracticedAt = (definition: Definition): number | undefined =>
   definition.practiceDates.length === 0 ? undefined : Math.max(...definition.practiceDates)
 
+// Something to reset: a level passed, or an exercise done even if it was failed
+export const hasProgress = (definition: Definition): boolean =>
+  definition.level !== 'NOT_STARTED' || definition.practiceDates.length > 0
+
 // A new definition is public by default: in the library right away when its
 // chapter is. Same as AddDefinitionUseCase.kt. null when the term or the
 // content is blank. images are already stored (see PrepareImagesUseCase).

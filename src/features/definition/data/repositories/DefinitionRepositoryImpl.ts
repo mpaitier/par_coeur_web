@@ -141,6 +141,13 @@ export class DefinitionRepositoryImpl implements DefinitionRepository {
     })
   }
 
+  // A definition without progress document is not started: removing it is enough
+  resetProgress(userId: string, ids: ReadonlySet<string>): Promise<void> {
+    return this.#progress.update(userId, (progress) =>
+      progress.filter((it) => !ids.has(it.definitionId)),
+    )
+  }
+
   async deleteDefinitions(userId: string, ids: ReadonlySet<string>): Promise<void> {
     if (ids.size === 0) return
     await this.#texts.update(userId, (texts) => texts.filter((it) => !ids.has(it.id)))

@@ -34,6 +34,8 @@ export interface DefinitionRepository {
     level: LearningLevel,
     practicedAt: number,
   ): Promise<void>
+  // Back to NOT_STARTED with an empty history, for all these definitions at once
+  resetProgress(userId: string, ids: ReadonlySet<string>): Promise<void>
   updateVisibility(userId: string, changes: readonly VisibilityChange[]): Promise<void>
   // Deletes the texts and their progress
   deleteDefinitions(userId: string, ids: ReadonlySet<string>): Promise<void>
