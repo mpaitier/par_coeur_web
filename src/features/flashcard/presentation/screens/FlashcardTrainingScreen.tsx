@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { flashcardTrainingPath, Routes, type ExerciseState } from '../../../../navigation/routes'
+import { ConfettiExplosion } from '../../../../shared/components/confetti/ConfettiExplosion'
 import { Button } from '../../../../shared/components/Button'
 import { IconButton } from '../../../../shared/components/IconButton'
 import { MarkdownText } from '../../../../shared/components/markdown/MarkdownText'
@@ -48,6 +49,19 @@ const RESULT_OF: Record<SwipeDirection, FlashcardResult> = {
   right: 'RIGHT',
 }
 
+// Confetti over the training when it completes a chapter. They stay here, above
+// the exercise and its recap, to go on from one to the other.
+export function FlashcardTrainingScreen() {
+  const [celebrating, setCelebrating] = useState(false)
+  const celebrate = useCallback(() => setCelebrating(true), [])
+  return (
+    <>
+      <FlashcardTraining onChapterLearned={celebrate} />
+      {celebrating && <ConfettiExplosion onEnd={() => setCelebrating(false)} />}
+    </>
+  )
+}
+
 // A round of flashcards, like FlashcardTrainingScreen.kt: write the answer,
 // turn the card over, judge it with a button, by swiping the card or with the
 // left, down and right arrow keys. The space bar turns the card too, outside
@@ -61,7 +75,7 @@ const RESULT_OF: Record<SwipeDirection, FlashcardResult> = {
 // do; the question side says it too. Two arrows go back to the cards already judged,
 // shown as they were left, to read them again or change their verdict. At the
 // end, the recap and "Refaire les ratées".
-export function FlashcardTrainingScreen() {
+function FlashcardTraining({ onChapterLearned }: { readonly onChapterLearned: () => void }) {
   const user = useCurrentUser()
   const [params] = useSearchParams()
   const location = useLocation()
@@ -85,7 +99,7 @@ export function FlashcardTrainingScreen() {
     (position: number) => goTo(idsParam.split(','), position),
     [goTo, idsParam],
   )
-  const vm = useFlashcardTrainingViewModel(user.id, ids, index, onShow)
+  const vm = useFlashcardTrainingViewModel(user.id, ids, index, onShow, onChapterLearned)
   const [editing, setEditing] = useState(false)
   const finish = () => void navigate(from)
 

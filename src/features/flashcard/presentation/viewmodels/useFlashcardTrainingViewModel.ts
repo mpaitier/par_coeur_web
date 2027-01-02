@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAppContainer } from '../../../../core/di/AppContainer'
 import type { ImageInput } from '../../../image/domain/entities/ElementImage'
 import type { SaveOutcome } from '../../../image/presentation/viewmodels/useImageEditing'
-import type { Flashcard, FlashcardResult } from '../../domain/entities/Flashcard'
+import { statusOf, type Flashcard, type FlashcardResult } from '../../domain/entities/Flashcard'
+import { IsChapterLearnedUseCase } from '../../../learning/domain/usecases/IsChapterLearnedUseCase'
 import type { FlashcardDraft } from './flashcardDraft'
 import { useFlashcardEditing } from './useFlashcardEditing'
 import {
@@ -68,20 +69,23 @@ export const withTemplate = (answer: string, template: string): string =>
 
 // Same behaviour as FlashcardTrainingViewModel on Android. The round is in
 // the address (ids and index); its results stay here for the recap, and to
-// show a card again as it was left. onShow opens the card at an index.
+// show a card again as it was left. onShow opens the card at an index,
+// onChapterLearned is called after the result that completes a chapter.
 export function useFlashcardTrainingViewModel(
   userId: string,
   ids: readonly string[],
   index: number,
   onShow: (index: number) => void,
+  onChapterLearned: () => void,
 ) {
-  const { flashcardRepository } = useAppContainer()
+  const { definitionRepository, flashcardRepository } = useAppContainer()
   const actions = useMemo(
     () => ({
       review: new ReviewFlashcardUseCase(flashcardRepository),
       correct: new CorrectReviewUseCase(flashcardRepository),
+      isChapterLearned: new IsChapterLearnedUseCase(definitionRepository, flashcardRepository),
     }),
-    [flashcardRepository],
+    [definitionRepository, flashcardRepository],
   )
   const editing = useFlashcardEditing(userId)
   const [flashcards, setFlashcards] = useState<readonly Flashcard[] | null>(null)
@@ -103,6 +107,14 @@ export function useFlashcardTrainingViewModel(
   const current = round.cards.get(index) ?? NEW_CARD
   const change = (changes: Partial<CardState>) =>
     setRound({ ...round, cards: new Map(round.cards).set(index, { ...current, ...changes }) })
+  // Saves a verdict, the first one of the round or the one that replaces it
+  const save = async (card: Flashcard, result: FlashcardResult) => {
+    const action = current.result === null ? actions.review : actions.correct
+    await action.execute(userId, card.id, result)
+    // Only the result that makes the difference: training a learned flashcard does not count
+    if (statusOf(card) === 'RIGHT' || result !== 'RIGHT') return
+    if (await actions.isChapterLearned.execute(userId, card.chapterId)) onChapterLearned()
+  }
   const leaving = judged?.index === index ? judged.result : null
   const flashcard = byId.get(ids[index] ?? '')
   const exact = flashcard !== undefined && isExactAnswer(flashcard.answer, current.answer)
@@ -220,10 +232,7 @@ export function useFlashcardTrainingViewModel(
     judge: (verdict: FlashcardResult) => {
       if (!flashcard || !current.checked || leaving !== null) return
       const result = verdict === 'RIGHT' ? rightResult : verdict
-      if (current.result === null) void actions.review.execute(userId, flashcard.id, result)
-      else if (current.result !== result) {
-        void actions.correct.execute(userId, flashcard.id, result)
-      }
+      if (current.result !== result) void save(flashcard, result)
       change({ result, previous: steps[index]?.previous ?? null })
       setJudged({ index, result })
     },

@@ -8,9 +8,10 @@ import {
   type BlankPageResult,
   type Exercise,
 } from '../../domain/entities/Exercise'
-import type { LearningLevel } from '../../domain/entities/LearningLevel'
+import { isLearned, type LearningLevel } from '../../domain/entities/LearningLevel'
 import { buildExercise } from '../../domain/usecases/buildExercise'
 import { checkBlankPage, correctBlanks } from '../../domain/usecases/checkExercise'
+import { IsChapterLearnedUseCase } from '../../domain/usecases/IsChapterLearnedUseCase'
 import { ReviewDefinitionUseCase } from '../../domain/usecases/LearningUseCases'
 
 // What happened to one definition of a series: the last attempt counts.
@@ -187,14 +188,21 @@ function fullAnswers(state: AttemptState, exercise: Exercise): Map<number, strin
 // Same behaviour as ExerciseViewModel on Android: one exercise per
 // definition of the series, at its next step; every result is recorded as
 // soon as it is known, so a series stopped halfway keeps its progress.
-export function useExerciseViewModel(userId: string, ids: readonly string[], index: number) {
-  const { definitionRepository } = useAppContainer()
+// onChapterLearned is called after the result that completes a chapter.
+export function useExerciseViewModel(
+  userId: string,
+  ids: readonly string[],
+  index: number,
+  onChapterLearned: () => void,
+) {
+  const { definitionRepository, flashcardRepository } = useAppContainer()
   const actions = useMemo(
     () => ({
       review: new ReviewDefinitionUseCase(definitionRepository),
       update: new UpdateDefinitionUseCase(definitionRepository),
+      isChapterLearned: new IsChapterLearnedUseCase(definitionRepository, flashcardRepository),
     }),
-    [definitionRepository],
+    [definitionRepository, flashcardRepository],
   )
   const [definitions, setDefinitions] = useState<readonly Definition[] | null>(null)
   const [state, dispatch] = useReducer(reduce, EMPTY_ATTEMPT)
@@ -229,8 +237,11 @@ export function useExerciseViewModel(userId: string, ids: readonly string[], ind
           { position, term: reviewed.term, passed, level },
         ].sort((a, b) => a.position - b.position),
       )
+      // Only the result that makes the difference: training a learned definition does not count
+      if (isLearned(reviewed.level) || !isLearned(level)) return
+      if (await actions.isChapterLearned.execute(userId, reviewed.chapterId)) onChapterLearned()
     },
-    [actions, userId, index],
+    [actions, userId, index, onChapterLearned],
   )
 
   const exercise = state.exercise
