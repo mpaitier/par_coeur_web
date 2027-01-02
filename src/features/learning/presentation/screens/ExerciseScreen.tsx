@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { exercisePath, Routes, type ExerciseState } from '../../../../navigation/routes'
+import { ConfettiExplosion } from '../../../../shared/components/confetti/ConfettiExplosion'
 import { Button } from '../../../../shared/components/Button'
 import { Dialog } from '../../../../shared/components/Dialog'
 import { TextArea } from '../../../../shared/components/TextArea'
@@ -27,9 +28,22 @@ const INSTRUCTIONS: Record<ExerciseKind, string> = {
   BLANK_PAGE: 'Écris la définition de mémoire, au caractère près.',
 }
 
+// Confetti over the exercise when it completes a chapter. They stay here, above
+// the exercise and its recap, to go on from one to the other.
+export function ExerciseScreen() {
+  const [celebrating, setCelebrating] = useState(false)
+  const celebrate = useCallback(() => setCelebrating(true), [])
+  return (
+    <>
+      <Exercise onChapterLearned={celebrate} />
+      {celebrating && <ConfettiExplosion onEnd={() => setCelebrating(false)} />}
+    </>
+  )
+}
+
 // Exercise of the next step of a definition, then its correction, like
 // ExerciseScreen.kt. "Modifier" in the correction fixes the definition.
-export function ExerciseScreen() {
+function Exercise({ onChapterLearned }: { readonly onChapterLearned: () => void }) {
   const user = useCurrentUser()
   const [params] = useSearchParams()
   const location = useLocation()
@@ -39,7 +53,7 @@ export function ExerciseScreen() {
     Math.max(Number(params.get('i') ?? 0) || 0, 0),
     Math.max(ids.length - 1, 0),
   )
-  const vm = useExerciseViewModel(user.id, ids, index)
+  const vm = useExerciseViewModel(user.id, ids, index, onChapterLearned)
   const [editing, setEditing] = useState(false)
   const from = (location.state as ExerciseState | null)?.from ?? Routes.home
   const finish = () => void navigate(from)
