@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { Routes } from '../../../../navigation/routes'
+import { LANDING_PATH, Routes } from '../../../../navigation/routes'
 import { Button } from '../../../../shared/components/Button'
 import { TextField } from '../../../../shared/components/TextField'
 import { AuthErrorMessage } from '../components/AuthErrorMessage'
@@ -23,6 +23,9 @@ export function SignInScreen() {
           <Link to={Routes.signUp} className={styles.link}>
             Pas encore de compte ? Créer un compte
           </Link>
+          <a href={LANDING_PATH} className={styles.link}>
+            C’est quoi, Par cœur ?
+          </a>
         </>
       }
     >

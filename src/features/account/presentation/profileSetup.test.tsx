@@ -22,13 +22,13 @@ test('a new account goes through the profile step, then home', async () => {
   await user.click(screen.getByRole('button', { name: 'Terminer' }))
 
   expect(await screen.findByText(/Aucune année pour l’instant/)).toBeInTheDocument()
-  expect(window.location.pathname).toBe('/')
+  expect(window.location.pathname).toBe('/accueil')
   expect(profileRepository.calls).toEqual(['saveProfile:ISEN Nantes|2026', 'claimUsername:Marie'])
   expect(schoolRepository.schools).toEqual(['ISEN Nantes'])
 })
 
 test('an account without username is sent to the profile step', async () => {
-  renderApp({ path: '/', user: testUser(), username: '' })
+  renderApp({ path: '/accueil', user: testUser(), username: '' })
   expect(await screen.findByRole('heading', { name: 'Ton profil' })).toBeInTheDocument()
 })
 
@@ -92,13 +92,13 @@ test('known schools are suggested and can be picked', async () => {
 test('a user with a username cannot open the profile step', async () => {
   renderApp({ path: '/profile-setup', user: testUser() })
   expect(await screen.findByText(/Aucune année pour l’instant/)).toBeInTheDocument()
-  expect(window.location.pathname).toBe('/')
+  expect(window.location.pathname).toBe('/accueil')
 })
 
 test('without an answer from the server, the app opens after the wait', async () => {
   vi.useFakeTimers()
   try {
-    renderApp({ path: '/', user: testUser(), username: '', setupUnknown: true })
+    renderApp({ path: '/accueil', user: testUser(), username: '', setupUnknown: true })
     expect(screen.queryByText(/Aucune année pour l’instant/)).not.toBeInTheDocument()
     await act(() => vi.advanceTimersByTimeAsync(PROFILE_SETUP_WAIT_MILLIS))
     expect(screen.getByText(/Aucune année pour l’instant/)).toBeInTheDocument()

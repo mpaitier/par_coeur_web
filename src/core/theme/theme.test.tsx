@@ -17,7 +17,7 @@ test('the course theme keeps the hue only, and a grey course stays grey', () => 
 
 test('the saved theme is applied to the page', async () => {
   localStorage.setItem('theme_mode', 'DARK')
-  renderApp({ user: testUser(), path: '/' })
+  renderApp({ user: testUser(), path: '/accueil' })
   expect(await screen.findByText('Par cœur')).toBeInTheDocument()
   expect(root().dataset.theme).toBe('dark')
 })

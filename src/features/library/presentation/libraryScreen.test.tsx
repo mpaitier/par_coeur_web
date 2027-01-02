@@ -98,7 +98,7 @@ const base = {
 }
 
 test('the menu opens the library, which searches the items of others by kind', async () => {
-  const { user } = renderApp({ ...base, path: '/' })
+  const { user } = renderApp({ ...base, path: '/accueil' })
   await user.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }))
   await user.click(screen.getByRole('link', { name: 'Librairie' }))
   expect(screen.getByText(/La recherche porte sur les titres/)).toBeInTheDocument()

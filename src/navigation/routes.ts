@@ -2,7 +2,7 @@ import type { YearPlace } from '../features/year/domain/entities/StudyYear'
 
 // Paths of the screens, in one place
 export const Routes = {
-  home: '/',
+  home: '/accueil',
   signIn: '/sign-in',
   signUp: '/sign-up',
   profileSetup: '/profile-setup',
@@ -38,6 +38,11 @@ export const Routes = {
   // Privacy policy, readable without being signed in (Play Store)
   privacyPolicy: '/confidentialite',
 } as const
+
+// The static page that presents the site to visitors and search engines
+// (landing/index.html), outside the router: opened with a plain link. Its
+// links open the home of the app for someone signed in.
+export const LANDING_PATH = '/'
 
 // A tab of the settings, the first one without a parameter
 export const settingsTabPath = (tab: string): string =>

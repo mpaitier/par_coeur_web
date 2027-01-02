@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useAppContainer } from '../../../../core/di/AppContainer'
+import { markSignedIn } from '../../../../core/utils/signedInMark'
 import { ObserveProfileSetupUseCase } from '../../../account/domain/usecases/ObserveProfileSetupUseCase'
 import { ObserveTermsAcceptanceUseCase } from '../../../moderation/domain/usecases/TermsUseCases'
 import type { User } from '../../domain/entities/User'
@@ -26,6 +27,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [profileSetup, setProfileSetup] = useState<StepAnswer | null>(null)
 
   useEffect(() => new ObserveCurrentUserUseCase(authRepository).execute(setUser), [authRepository])
+
+  // Not while the session is being restored: the answer is not known yet
+  useEffect(() => {
+    if (user !== undefined) markSignedIn(user !== null)
+  }, [user])
 
   const userId = user?.id
   useEffect(() => {
