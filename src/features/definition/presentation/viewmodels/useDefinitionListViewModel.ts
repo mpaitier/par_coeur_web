@@ -26,6 +26,7 @@ import {
   useImageEditing,
   type SaveOutcome,
 } from '../../../image/presentation/viewmodels/useImageEditing'
+import { ResetLearningUseCase } from '../../../learning/domain/usecases/ResetLearningUseCase'
 
 export type DefinitionListUiState =
   | { readonly status: 'LOADING' }
@@ -55,6 +56,7 @@ export function useDefinitionListViewModel(userId: string, chapterId: string) {
   const actions = useMemo(
     () => ({
       observeCourses: new ObserveCoursesUseCase(courseRepository),
+      reset: new ResetLearningUseCase(definitionRepository),
       addDefinition: new AddDefinitionUseCase(definitionRepository, chapterRepository),
       addFlashcard: new AddFlashcardUseCase(flashcardRepository, chapterRepository),
     }),
@@ -110,6 +112,8 @@ export function useDefinitionListViewModel(userId: string, chapterId: string) {
       setFlashcardSort(next)
       settingsRepository.setFlashcardSort(next)
     },
+    // Every definition of the chapter back to the first level; the flashcards do not change
+    resetDefinitions: () => actions.reset.chapter(userId, chapterId),
     imageQuota: images.quota,
     // Sends the picked images, then saves the definition. The outcome gives
     // the saved term, to show it under the form.

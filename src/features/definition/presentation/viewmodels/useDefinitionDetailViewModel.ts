@@ -10,6 +10,7 @@ import {
   DeleteDefinitionUseCase,
   UpdateDefinitionUseCase,
 } from '../../domain/usecases/DefinitionUseCases'
+import { ResetLearningUseCase } from '../../../learning/domain/usecases/ResetLearningUseCase'
 
 export type DefinitionDetailUiState =
   | { readonly status: 'LOADING' }
@@ -22,6 +23,7 @@ export function useDefinitionDetailViewModel(userId: string, definitionId: strin
   const { definitionRepository, libraryEntryRepository } = useAppContainer()
   const actions = useMemo(
     () => ({
+      reset: new ResetLearningUseCase(definitionRepository),
       update: new UpdateDefinitionUseCase(definitionRepository),
       delete: new DeleteDefinitionUseCase(definitionRepository, libraryEntryRepository),
     }),
@@ -66,6 +68,8 @@ export function useDefinitionDetailViewModel(userId: string, definitionId: strin
       void images.release(before, prepared.images)
       return { status: 'SAVED', label: term.trim() }
     },
+    // Back to the first level, with an empty history
+    resetLearning: () => actions.reset.definition(userId, definitionId),
     delete: () => actions.delete.execute(userId, definitionId),
   }
 }

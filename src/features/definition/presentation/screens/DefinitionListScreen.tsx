@@ -9,7 +9,9 @@ import {
   Routes,
   type ExerciseState,
 } from '../../../../navigation/routes'
+import { Button } from '../../../../shared/components/Button'
 import { FloatingFab } from '../../../../shared/components/FloatingFab'
+import { Icon } from '../../../../shared/components/Icon'
 import { IconButton } from '../../../../shared/components/IconButton'
 import { TopBar } from '../../../../shared/components/TopBar'
 import { useCurrentUser } from '../../../auth/presentation/viewmodels/session'
@@ -21,6 +23,8 @@ import { ExerciseDialog } from '../../../learning/presentation/components/Exerci
 import { TermExportDialog } from '../../../transfer/presentation/components/TermExportDialog'
 import { DefinitionCard } from '../components/DefinitionCard'
 import { NewDefinitionDialog } from '../components/NewDefinitionDialog'
+import { ResetChapterDialogs } from '../components/ResetChapterDialogs'
+import { hasProgress } from '../../domain/usecases/DefinitionUseCases'
 import { useDefinitionListViewModel } from '../viewmodels/useDefinitionListViewModel'
 import styles from './DefinitionListScreen.module.css'
 
@@ -38,6 +42,7 @@ export function DefinitionListScreen() {
   const [creating, setCreating] = useState(false)
   const [exercising, setExercising] = useState(false)
   const [exporting, setExporting] = useState(false)
+  const [resetting, setResetting] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
   const { state } = vm
@@ -93,6 +98,13 @@ export function DefinitionListScreen() {
           {state.definitions.length === 0 && (
             <p className={styles.empty}>Aucune définition dans ce chapitre.</p>
           )}
+          {/* Nothing to reset while no definition is started */}
+          {state.definitions.some(hasProgress) && (
+            <Button variant="text" className={styles.reset} onClick={() => setResetting(true)}>
+              <Icon name="replay" size={18} />
+              Réinitialiser le chapitre
+            </Button>
+          )}
           <div className={styles.columns}>
             {state.definitions.map((definition) => (
               <DefinitionCard key={definition.id} definition={definition} />
@@ -126,6 +138,16 @@ export function DefinitionListScreen() {
         label={tab === 'definitions' ? 'Nouvelle définition' : 'Nouvelle flashcard'}
         onClick={() => setCreating(true)}
       />
+      {resetting && (
+        <ResetChapterDialogs
+          chapterTitle={state.chapter.title}
+          onConfirm={() => {
+            setResetting(false)
+            void vm.resetDefinitions()
+          }}
+          onDismiss={() => setResetting(false)}
+        />
+      )}
       {exporting && (
         <TermExportDialog
           target={{ kind: 'chapter', chapterId }}
