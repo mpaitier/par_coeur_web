@@ -29,3 +29,26 @@ export function ConfirmResetDialog({ title, message, onConfirm, onDismiss }: Res
     </Dialog>
   )
 }
+
+// Last question before a large reset. The buttons have swapped places: clicking
+// again where the first window was confirmed cancels. The focus goes to "Annuler".
+export function FinalResetDialog({ title, message, onConfirm, onDismiss }: ResetDialogProps) {
+  return (
+    <Dialog
+      title={title}
+      onDismiss={onDismiss}
+      actions={
+        <div className={styles.buttons}>
+          <Button variant="text" className={styles.reset} data-no-autofocus="" onClick={onConfirm}>
+            Réinitialiser
+          </Button>
+          <Button variant="text" onClick={onDismiss}>
+            Annuler
+          </Button>
+        </div>
+      }
+    >
+      <p className={styles.message}>{message}</p>
+    </Dialog>
+  )
+}

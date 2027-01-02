@@ -68,3 +68,38 @@ test('with the keyboard, the reset runs when the key held is released', async ()
   await wait(0)
   expect(await startedCount(stores)).toBe(0)
 })
+
+test('a chapter asks twice, with the buttons swapped the second time', async () => {
+  const { stores } = renderApp({
+    ...base,
+    path: '/chapters/chapter-1',
+    definitions: [testDefinitionText(), testDefinitionText({ id: 'definition-2', term: 'Zener' })],
+    progress: [testProgress(), testProgress({ definitionId: 'definition-2' })],
+  })
+  await wait(0)
+  const names = () =>
+    within(screen.getByRole('dialog'))
+      .getAllByRole('button')
+      .map((it) => it.textContent)
+  const hold = async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Réinitialiser le chapitre' }))
+    expect(names()).toEqual(['Annuler', 'Réinitialiser'])
+    fireEvent.pointerDown(resetButton(), { button: 0 })
+    await wait(2_000)
+    expect(names()).toEqual(['Réinitialiser', 'Annuler'])
+  }
+
+  await hold()
+  expect(await startedCount(stores)).toBe(2)
+  const cancel = screen.getByRole('button', { name: 'Annuler' })
+  expect(cancel).toHaveFocus()
+  fireEvent.click(cancel)
+  await wait(0)
+  expect(await startedCount(stores)).toBe(2)
+
+  await hold()
+  fireEvent.click(resetButton())
+  await wait(0)
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(await startedCount(stores)).toBe(0)
+})

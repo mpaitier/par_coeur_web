@@ -13,6 +13,10 @@
   text-align: center;
 }
 
+.reset {
+  align-self: flex-end;
+}
+
 .tabs {
   display: flex;
   max-width: 720px;
